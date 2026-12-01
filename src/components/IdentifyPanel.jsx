@@ -1,6 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { Search, Check, RefreshCw } from 'lucide-react';
-import { remoteSearchMovie, applyRemoteSearch } from '../services/jellyfinApi';
+import { remoteSearchMovie, applyRemoteSearch, updateItemMetadata, setPosterFromUrl, uploadPoster } from '../services/jellyfinApi';
+
+const FIELD =
+  'w-full min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-slate-100 focus:border-amber-500 focus:outline-none';
 
 const RELEASE_TOKENS =
   /\b(2160p|1080p|720p|480p|4k|uhd|hdr|dv|bluray|blu-ray|bdrip|brrip|web-?dl|webrip|hdtv|dvdrip|remux|x26[45]|h\.?26[45]|hevc|avc|aac|ac3|dts|truehd|atmos|ddp?\d?\.?\d?|\d\.\d|extended|unrated|remastered|proper|repack)\b/i;
@@ -72,6 +75,48 @@ export default function IdentifyPanel({ movies, connection, onReload, showToast 
       patch(m.id, { busy: false, error: err.message });
     }
   };
+
+  const saveManual = async (m) => {
+    const man = (state[m.id] || {}).manual || {};
+    patch(m.id, { busy: true, error: '' });
+    try {
+      await updateItemMetadata({
+        baseUrl: connection.baseUrl,
+        accessToken: connection.accessToken,
+        userId: connection.userId,
+        itemId: m.id,
+        fields: {
+          name: String(man.name || '').trim(),
+          year: man.year,
+          overview: String(man.overview || '').trim() || undefined,
+          genres: String(man.genres || '').split(',').map((g) => g.trim()).filter(Boolean),
+          tags: String(man.tags || '').split(',').map((g) => g.trim()).filter(Boolean),
+        },
+      });
+      if (man.file) {
+        await uploadPoster({ baseUrl: connection.baseUrl, accessToken: connection.accessToken, itemId: m.id, file: man.file });
+      } else if (String(man.posterUrl || '').trim()) {
+        await setPosterFromUrl({
+          baseUrl: connection.baseUrl,
+          accessToken: connection.accessToken,
+          itemId: m.id,
+          imageUrl: man.posterUrl.trim(),
+        });
+      }
+      patch(m.id, { busy: false, done: `${man.name || m.name} (kézi adatok)`, results: null, manual: null });
+      showToast('Kézi adatok elmentve a Jellyfinbe, zárolva a felülírás ellen.');
+    } catch (err) {
+      patch(m.id, { busy: false, error: err.message });
+    }
+  };
+
+  const setManual = (m, p) =>
+    setState((prev) => {
+      const cur = prev[m.id] || {};
+      const guess = guessFromName(m.name, m.year);
+      const base = cur.manual || { name: guess.title, year: guess.year, overview: '', genres: '', tags: '', posterUrl: '', file: null };
+      return { ...prev, [m.id]: { ...cur, manual: { ...base, ...p } } };
+    });
 
   const doneCount = Object.values(state).filter((s) => s.done).length;
 
@@ -173,6 +218,32 @@ export default function IdentifyPanel({ movies, connection, onReload, showToast 
                           {st.busy ? 'Keresés…' : 'Keresés'}
                         </button>
                       </div>
+                      <button
+                        type="button"
+                        onClick={() => (st.manual ? patch(m.id, { manual: null }) : setManual(m, {}))}
+                        className="text-[11px] text-amber-300 hover:text-amber-200 underline"
+                      >
+                        {st.manual ? 'Kézi kitöltés bezárása' : 'Nincs jó találat? Kézi kitöltés'}
+                      </button>
+                      {st.manual && (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <input id={`man-name-${m.id}`} className={FIELD} placeholder="Cím" value={st.manual.name} onChange={(e) => setManual(m, { name: e.target.value })} />
+                          <input id={`man-year-${m.id}`} className={FIELD} placeholder="Év" type="number" value={st.manual.year} onChange={(e) => setManual(m, { year: e.target.value })} />
+                          <input id={`man-genres-${m.id}`} className={FIELD} placeholder="Műfajok vesszővel (pl. Music, Documentary)" value={st.manual.genres} onChange={(e) => setManual(m, { genres: e.target.value })} />
+                          <input id={`man-tags-${m.id}`} className={FIELD} placeholder="Címkék vesszővel (pl. koncertfilm, metal)" value={st.manual.tags} onChange={(e) => setManual(m, { tags: e.target.value })} />
+                          <textarea id={`man-overview-${m.id}`} className={`${FIELD} sm:col-span-2`} rows={3} placeholder="Leírás" value={st.manual.overview} onChange={(e) => setManual(m, { overview: e.target.value })} />
+                          <input id={`man-poster-${m.id}`} className={FIELD} placeholder="Plakát képlinkje (https://…jpg)" value={st.manual.posterUrl} onChange={(e) => setManual(m, { posterUrl: e.target.value })} />
+                          <input id={`man-file-${m.id}`} type="file" accept="image/*" className="text-[11px] text-slate-300" onChange={(e) => setManual(m, { file: e.target.files?.[0] || null })} />
+                          <button
+                            type="button"
+                            disabled={st.busy}
+                            onClick={() => saveManual(m)}
+                            className="sm:col-span-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-bold px-3 py-1.5 text-xs transition"
+                          >
+                            {st.busy ? 'Mentés…' : 'Mentés a Jellyfinbe'}
+                          </button>
+                        </div>
+                      )}
                       {st.error && <p className="text-xs text-rose-400">{st.error}</p>}
                       {st.results && st.results.length === 0 && (
                         <p className="text-xs text-slate-400">

@@ -107,6 +107,20 @@ const canon = (v) => {
   return COUNTRY_ALIASES[k] || k;
 };
 const eq = (a, b) => canon(a) === canon(b);
+
+const HU_NAMES = {
+  italy: 'Olaszország', italian: 'olasz', france: 'Franciaország', french: 'francia', germany: 'Németország',
+  german: 'német', sweden: 'Svédország', swedish: 'svéd', norway: 'Norvégia', norwegian: 'norvég', denmark: 'Dánia',
+  danish: 'dán', finland: 'Finnország', finnish: 'finn', iceland: 'Izland', icelandic: 'izlandi', spain: 'Spanyolország',
+  spanish: 'spanyol', 'united states': 'USA', english: 'angol', 'united kingdom': 'Egyesült Királyság',
+  hungary: 'Magyarország', hungarian: 'magyar', japan: 'Japán', japanese: 'japán', korea: 'Dél-Korea', korean: 'koreai',
+  china: 'Kína', chinese: 'kínai', 'hong kong': 'Hongkong', cantonese: 'kantoni', russia: 'Oroszország', russian: 'orosz',
+  poland: 'Lengyelország', polish: 'lengyel', 'czech republic': 'Csehország', czech: 'cseh', iran: 'Irán', persian: 'perzsa',
+  mexico: 'Mexikó', brazil: 'Brazília', portuguese: 'portugál', belgium: 'Belgium', netherlands: 'Hollandia', dutch: 'holland',
+  austria: 'Ausztria', ireland: 'Írország', canada: 'Kanada', australia: 'Ausztrália', india: 'India', hindi: 'hindi',
+  turkey: 'Törökország', turkish: 'török', greece: 'Görögország', greek: 'görög', romania: 'Románia', romanian: 'román',
+};
+const huName = (v) => HU_NAMES[canon(v)] || v;
 const hasAny = (arr, wants) => wants.some((w) => arr.some((x) => eq(x, w)));
 
 // Szűrés a tárolt címkék alapján. Címke nélküli film a címke-alapú szűrőknél nem találat.
@@ -152,11 +166,12 @@ export function searchWithTags(filters, movies, tagMap) {
         untagged += 1;
         continue;
       }
-      // Nyelv: a film eredeti nyelve vagy a fájl tényleges hangsávja (nem a TMDB minden elhangzó nyelve).
-      const audio = [t.orig_lang, ...(movie.audioLanguages || [])].filter(Boolean);
+      // Nyelv: elsősorban a film eredeti nyelve. A Jellyfin-hangsávot csak akkor nézzük, ha az eredeti nyelv
+      // ismeretlen, mert a szinkronsávok (pl. magyar) különben hamis találatot adnának.
+      const langs = t.orig_lang ? [t.orig_lang] : [...t.spoken, ...(movie.audioLanguages || [])];
       if (f.set_in.length) {
         if (!hasAny(t.set_in, f.set_in)) continue;
-        reasons.push(`Játszódik: ${f.set_in.join(', ')}`);
+        reasons.push(`Játszódik: ${f.set_in.map(huName).join(', ')}`);
         score += 5;
       }
       if (f.places.length) {
@@ -166,20 +181,29 @@ export function searchWithTags(filters, movies, tagMap) {
       }
       if (f.produced_in.length) {
         if (!hasAny(t.produced_in, f.produced_in)) continue;
-        reasons.push(`Gyártás: ${f.produced_in.join(', ')}`);
-        score += 5;
+        reasons.push(
+          t.produced_in.length > 1
+            ? `Koprodukció: ${t.produced_in.map(huName).join(', ')}`
+            : `Gyártás: ${t.produced_in.map(huName).join(', ')}`
+        );
+        // Az egyedüli gyártó ország előrébb kerül, mint a sokországos koprodukció.
+        score += t.produced_in.length === 1 ? 6 : 3;
       }
       if (f.spoken.length) {
-        if (!hasAny(audio, f.spoken)) continue;
-        reasons.push(`Nyelv: ${f.spoken.join(', ')}`);
+        if (!hasAny(langs, f.spoken)) continue;
+        reasons.push(`Eredeti nyelv: ${f.spoken.map(huName).join(', ')}`);
         score += 5;
       }
       if (f.cinema.length) {
-        const ok = f.cinema.some(
-          (c) => (c.country && hasAny(t.produced_in, [c.country])) || (c.language && hasAny(audio, [c.language]))
+        // Nemzeti mozi: az eredeti nyelv dönt; ha az nem ismert, akkor a gyártó ország (koprodukció esetén csak ha egyedül).
+        const hit = f.cinema.find((c) =>
+          t.orig_lang
+            ? c.language && eq(t.orig_lang, c.language)
+            : c.country && hasAny(t.produced_in, [c.country]) && t.produced_in.length <= 2
         );
-        if (!ok) continue;
-        reasons.push(`Nemzeti mozi: ${f.cinema.map((c) => c.country || c.language).join(', ')}`);
+        if (!hit) continue;
+        const adj = huName(hit.language || hit.country);
+        reasons.push(`${adj.charAt(0).toUpperCase()}${adj.slice(1)} film${t.orig_lang ? ` (eredeti nyelv: ${huName(t.orig_lang)})` : ''}`);
         score += 5;
       }
       if (f.themes.length) {

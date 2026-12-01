@@ -215,3 +215,58 @@ export async function applyRemoteSearch({ baseUrl, accessToken, itemId, result }
   }
   if (!res.ok) throw new Error(`Jellyfin azonosítási hiba (${res.status})`);
 }
+
+// ---------- Kézi metaadat (ha sem a Jellyfin, sem a TMDB nem ismeri a filmet; admin jog kell) ----------
+async function jfFetch(baseUrl, accessToken, path, init = {}) {
+  const res = await fetch(`${baseUrl}${path}`, {
+    ...init,
+    headers: { ...CLIENT_HEADERS, 'X-Emby-Token': accessToken, ...(init.headers || {}) },
+  });
+  if (res.status === 401 || res.status === 403) {
+    throw new Error('A Jellyfin megtagadta a műveletet: ehhez admin jogú Jellyfin-felhasználó kell.');
+  }
+  return res;
+}
+
+export async function updateItemMetadata({ baseUrl, accessToken, userId, itemId, fields }) {
+  let res = await jfFetch(baseUrl, accessToken, `/Items/${itemId}?userId=${encodeURIComponent(userId)}`);
+  if (!res.ok) res = await jfFetch(baseUrl, accessToken, `/Users/${userId}/Items/${itemId}`);
+  if (!res.ok) throw new Error(`A film adatai nem tölthetők be (${res.status})`);
+  const item = await res.json();
+  const next = {
+    ...item,
+    Name: fields.name || item.Name,
+    ProductionYear: fields.year ? Number(fields.year) : item.ProductionYear,
+    Overview: fields.overview ?? item.Overview,
+    Genres: fields.genres?.length ? fields.genres : item.Genres,
+    Tags: fields.tags?.length ? fields.tags : item.Tags,
+    // Zárolás: a Jellyfin következő metaadat-frissítése ne írja felül a kézi adatokat.
+    LockData: true,
+  };
+  const up = await jfFetch(baseUrl, accessToken, `/Items/${itemId}`, { method: 'POST', body: JSON.stringify(next) });
+  if (!up.ok) throw new Error(`A mentés nem sikerült (${up.status})`);
+}
+
+export async function setPosterFromUrl({ baseUrl, accessToken, itemId, imageUrl }) {
+  const q = new URLSearchParams({ type: 'Primary', imageUrl });
+  const res = await jfFetch(baseUrl, accessToken, `/Items/${itemId}/RemoteImages/Download?${q.toString()}`, { method: 'POST' });
+  if (!res.ok) {
+    throw new Error(`A plakát letöltése nem sikerült (${res.status}). Ellenőrizd, hogy a link közvetlenül képre mutat-e.`);
+  }
+}
+
+export async function uploadPoster({ baseUrl, accessToken, itemId, file }) {
+  const dataUrl = await new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = () => reject(new Error('A kép beolvasása nem sikerült.'));
+    r.readAsDataURL(file);
+  });
+  const base64 = String(dataUrl).split(',')[1] || '';
+  const res = await jfFetch(baseUrl, accessToken, `/Items/${itemId}/Images/Primary`, {
+    method: 'POST',
+    headers: { 'Content-Type': file.type || 'image/jpeg' },
+    body: base64,
+  });
+  if (!res.ok) throw new Error(`A plakát feltöltése nem sikerült (${res.status})`);
+}
