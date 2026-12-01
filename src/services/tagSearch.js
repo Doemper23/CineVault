@@ -89,24 +89,37 @@ export async function runSync({ movies, tagMap, limit = null, onProgress }) {
       .map((m) => m.id)
   );
 
+  let failed = 0;
+  // Egy-egy hibás adag nem állítja le az egészet: kihagyjuk, a következő frissítés újra megpróbálja.
+  const call = async (tier, batch) => {
+    try {
+      return await invoke('cinevault-tag', { tier, movies: batch.map(toPayload) });
+    } catch (err) {
+      if (/egyenleg|kulcs|belépés|admin/i.test(err.message)) throw err;
+      failed += batch.length;
+      return null;
+    }
+  };
   for (let i = 0; i < todo.length; i += 12) {
-    const res = await invoke('cinevault-tag', { tier: 'standard', movies: todo.slice(i, i + 12).map(toPayload) });
-    tagged += res.tagged_now;
-    usedTmdb = res.used_tmdb;
-    for (const r of res.results || []) if ((r.confidence ?? 0) < LOW_CONFIDENCE) lowConf.add(r.id);
-    onProgress?.(`Címkézés: ${tagged} / ${todo.length}`);
+    const res = await call('standard', todo.slice(i, i + 12));
+    if (res) {
+      tagged += res.tagged_now;
+      usedTmdb = res.used_tmdb;
+      for (const r of res.results || []) if ((r.confidence ?? 0) < LOW_CONFIDENCE) lowConf.add(r.id);
+    }
+    onProgress?.(`Címkézés: ${tagged} / ${todo.length}${failed ? ` (${failed} kihagyva)` : ''}`);
   }
 
   const byId = new Map(movies.map((m) => [m.id, m]));
   const refine = [...lowConf].map((id) => byId.get(id)).filter(Boolean);
   let refined = 0;
   for (let i = 0; i < refine.length; i += 8) {
-    const res = await invoke('cinevault-tag', { tier: 'precise', movies: refine.slice(i, i + 8).map(toPayload) });
-    refined += res.tagged_now;
+    const res = await call('precise', refine.slice(i, i + 8));
+    if (res) refined += res.tagged_now;
     onProgress?.(`Pontosítás (Opus): ${refined} / ${refine.length}`);
   }
 
-  return { tagged, refined, attempted: todo.length + refine.length, remaining: todoAll.length - tagged, usedTmdb };
+  return { tagged, refined, failed, attempted: todo.length + refine.length, remaining: todoAll.length - tagged, usedTmdb };
 }
 
 // Országnevek egységesítése (a TMDB és a modell eltérő alakokat használ).

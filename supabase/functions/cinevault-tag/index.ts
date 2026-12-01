@@ -122,6 +122,36 @@ async function callClaude(apiKey: string, model: string, effort: string, system:
   return (d.content ?? []).filter((b: { type: string }) => b.type === 'text').map((b: { text: string }) => b.text).join('\n');
 }
 
+// A modell néha több JSON-tömböt vagy magyarázó szöveget is ír. Kigyűjtjük az összes legfelső szintű
+// tömböt/objektumot (idézőjeleken belül nem számolunk zárójelet), és ami értelmezhető, azt felhasználjuk.
+function extractObjects(text: string): Record<string, unknown>[] {
+  const out: Record<string, unknown>[] = [];
+  const push = (v: unknown) => {
+    if (Array.isArray(v)) v.forEach(push);
+    else if (v && typeof v === 'object' && 'id' in (v as Record<string, unknown>)) out.push(v as Record<string, unknown>);
+  };
+  let depth = 0, start = -1, inStr = false, esc = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inStr) {
+      if (esc) esc = false;
+      else if (c === '\\') esc = true;
+      else if (c === '"') inStr = false;
+      continue;
+    }
+    if (c === '"') { if (depth > 0) inStr = true; continue; }
+    if (c === '[' || c === '{') { if (depth === 0) start = i; depth++; }
+    else if ((c === ']' || c === '}') && depth > 0) {
+      depth--;
+      if (depth === 0 && start >= 0) {
+        try { push(JSON.parse(text.slice(start, i + 1))); } catch { /* ezt a darabot kihagyjuk */ }
+        start = -1;
+      }
+    }
+  }
+  return out;
+}
+
 const SYSTEM = `Filmek címkézője vagy egy kereső számára. Minden filmhez adj vissza címkéket. Csak érvényes JSON tömböt írj, semmi mást.
 Mezők filmenként:
 - id: a kapott id, változtatás nélkül
@@ -174,9 +204,8 @@ Deno.serve(async (req: Request) => {
     });
 
     const text = await callClaude(anthropicKey, tier.model, tier.effort, SYSTEM, JSON.stringify(payload));
-    const m = /\[[\s\S]*\]/.exec(text);
-    if (!m) throw new Error('A modell nem adott JSON-t.');
-    const parsed = JSON.parse(m[0]) as Record<string, unknown>[];
+    const parsed = extractObjects(text);
+    if (!parsed.length) throw new Error('A modell válaszából nem sikerült címkéket kiolvasni.');
     const ids = new Set(todo.map((x) => x.jellyfin_id));
     const rows = [];
     for (const p of parsed) {
