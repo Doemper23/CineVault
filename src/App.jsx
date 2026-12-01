@@ -185,6 +185,12 @@ export default function App() {
 
   const handleSbLogin = async () => {
     setLoginError('');
+    if (!loginEmail.includes('@')) {
+      setLoginError(
+        'Ide az e-mail címed kell (amivel a CineBro-ba regisztráltál), nem felhasználónév. A „cinebro” a Jellyfin-felhasználó neve, az itt nem működik.'
+      );
+      return;
+    }
     try {
       await signIn(loginEmail.trim(), loginPassword);
       setLoginPassword('');
@@ -716,14 +722,18 @@ export default function App() {
             className="w-full max-w-sm rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-3"
           >
             <h2 className="text-sm font-bold text-white">Okoskereső belépés</h2>
-            <p className="text-xs text-slate-400">A CineBro-fiókod e-mail címe és jelszava.</p>
+            <p className="text-xs text-slate-400">
+              A CineBro-fiókod <strong className="text-slate-200">e-mail címe</strong> és jelszava (nem a Jellyfin-belépés).
+            </p>
             <input
               id="sb-email"
               type="email"
               value={loginEmail}
               onChange={(e) => setLoginEmail(e.target.value)}
-              placeholder="E-mail cím"
-              autoComplete="username"
+              placeholder="pl. nev@gmail.com"
+              autoComplete="email"
+              inputMode="email"
+              autoCapitalize="none"
               className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
             />
             <input
