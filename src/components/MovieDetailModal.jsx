@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Star, Globe, Tag, Plus, Check, Eye } from 'lucide-react';
+import { X, Star, Globe, Tag, Plus, Check, Eye, ExternalLink } from 'lucide-react';
 
 export default function MovieDetailModal({
   movie,
@@ -7,6 +7,7 @@ export default function MovieDetailModal({
   isInAnyList,
   onOpenAddList,
   onTogglePlayed,
+  jellyfinUrl,
 }) {
   if (!movie) return null;
 
@@ -60,6 +61,18 @@ export default function MovieDetailModal({
             <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-3 py-1.5 text-xs font-bold text-emerald-300">
               Kritikusok: {movie.criticRating}%
             </span>
+          )}
+
+          {jellyfinUrl && (
+            <a
+              href={jellyfinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold bg-violet-500 hover:bg-violet-400 text-white transition"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              Megnézem Jellyfinben
+            </a>
           )}
 
           <button

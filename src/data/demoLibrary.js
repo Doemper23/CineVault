@@ -5,11 +5,14 @@ export const BASIC_GENRES = [
   { id: 'scifi', label: 'Sci-Fi', match: ['Sci-Fi', 'Science Fiction'] },
   { id: 'thriller', label: 'Thriller', match: ['Thriller', 'Mystery'] },
   { id: 'action', label: 'Akció', match: ['Action', 'Adventure', 'Akció'] },
-  { id: 'crime', label: 'Bűnügyi', match: ['Crime', 'Bűnügyi'] },
+  { id: 'crime', label: 'Krimi', match: ['Crime', 'Bűnügyi', 'Krimi'] },
   { id: 'romance', label: 'Romantikus', match: ['Romance', 'Romantikus'] },
   { id: 'documentary', label: 'Dokumentum', match: ['Documentary', 'Dokumentum'] },
   { id: 'animation', label: 'Animáció', match: ['Animation', 'Animáció'] },
   { id: 'horror', label: 'Horror', match: ['Horror'] },
+  { id: 'musical', label: 'Musical', match: ['Musical'], themes: ['musical'] },
+  { id: 'standup', label: 'Stand-up', match: ['Stand-up', 'Stand Up', 'Standup'], themes: ['standup'] },
+  { id: 'music', label: 'Zene', match: ['Music', 'Zene'], themes: ['music-documentary'] },
 ];
 
 export const JELLYFIN_SORT_OPTIONS = [

@@ -1,4 +1,8 @@
 import { supabase } from './supabaseClient';
+import { BASIC_GENRES } from '../data/demoLibrary';
+
+// Az Edge Function SCHEMA_VERSION értékével egyezzen; ennél régebbi címkék újracímkézésre kerülnek.
+export const TAG_SCHEMA_VERSION = 3;
 
 export async function signIn(email, password) {
   const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -16,7 +20,7 @@ export async function loadTags() {
   for (let from = 0; from < 20000; from += PAGE) {
     const { data, error } = await supabase
       .from('cb_movie_tags')
-      .select('jellyfin_id,set_in,places,produced_in,spoken,orig_lang,themes,keywords,confidence')
+      .select('jellyfin_id,set_in,places,produced_in,spoken,orig_lang,themes,keywords,confidence,schema_version,manual_override')
       .order('jellyfin_id')
       .range(from, from + PAGE - 1);
     if (error) throw new Error('A címkék betöltése nem sikerült: ' + error.message);
@@ -46,24 +50,38 @@ export async function parseQuery(query) {
   return data.filters;
 }
 
-// Kézi szinkron: előbb a Jellyfin -> cb_movies frissítés, aztán a hiányzó címkék pótlása.
-export async function runSync({ limit = null, onProgress }) {
-  onProgress?.('Jellyfin-könyvtár frissítése…');
-  let catalogWarning = '';
-  try {
-    await invoke('cinebro-sync', {});
-  } catch (err) {
-    // A címkézés a már szinkronizált cb_movies táblából is tud dolgozni.
-    catalogWarning = ` (A Jellyfin-frissítés nem sikerült: ${err.message} A meglévő adatbázis alapján folytattam.)`;
-    onProgress?.('Jellyfin-frissítés kihagyva, címkézés indul…');
+// Kézi szinkron: a CineVault élő Jellyfin-adataiból címkézi a hiányzó vagy elavult filmeket.
+export function moviesNeedingTags(movies, tagMap) {
+  return movies.filter((m) => {
+    const t = tagMap.get(m.id);
+    return !t || (t.schema_version < TAG_SCHEMA_VERSION && !t.manual_override);
+  });
+}
+
+export async function runSync({ movies, tagMap, limit = null, onProgress }) {
+  const todoAll = moviesNeedingTags(movies, tagMap);
+  const todo = limit ? todoAll.slice(0, limit) : todoAll;
+  const BATCH = 12;
+  let tagged = 0;
+  let usedTmdb = null;
+  for (let i = 0; i < todo.length; i += BATCH) {
+    const batch = todo.slice(i, i + BATCH).map((m) => ({
+      jellyfin_id: m.id,
+      title: m.name,
+      original_title: m.originalTitle !== m.name ? m.originalTitle : undefined,
+      year: m.year || undefined,
+      genres: m.genres,
+      tags: m.tags,
+      people: [m.director, ...m.actors].filter((x) => x && x !== 'Ismeretlen rendező'),
+      overview: m.hasOverview ? m.overview : undefined,
+      tmdb_id: m.tmdbId || undefined,
+    }));
+    const res = await invoke('cinevault-tag', { movies: batch });
+    tagged += res.tagged_now;
+    usedTmdb = res.used_tmdb;
+    onProgress?.(`Címkézés: ${tagged} / ${todo.length}`);
   }
-  let last = null;
-  for (let guard = 0; guard < 400; guard++) {
-    last = await invoke('cinevault-tag', { batch: 12, ...(limit ? { limit } : {}) });
-    onProgress?.(`Címkézés: ${last.tagged_total} / ${limit ? Math.min(limit, last.total) : last.total}`);
-    if (last.tagged_now === 0 || last.remaining === 0) break;
-  }
-  return { ...last, catalogWarning };
+  return { tagged, attempted: todo.length, remaining: todoAll.length - tagged, usedTmdb };
 }
 
 // Országnevek egységesítése (a TMDB és a modell eltérő alakokat használ).
@@ -98,6 +116,16 @@ export function searchWithTags(filters, movies, tagMap) {
     f.set_in.length || f.produced_in.length || f.spoken.length || f.cinema.length || f.places.length || f.themes.length;
   const picks = [];
   let untagged = 0;
+  // A kért műfajokat a CineVault alapzsánereire képezzük le (pl. Krimi = Crime/Bűnügyi).
+  const genreDefs = f.genres
+    .map((g) => {
+      const k = g.toLowerCase();
+      return (
+        BASIC_GENRES.find(
+          (d) => d.id !== 'all' && (d.label.toLowerCase() === k || d.match.some((x) => x.toLowerCase() === k))
+        ) || { match: [g] }
+      );
+    });
 
   for (const movie of movies) {
     if (f.watched === 'unwatched' && movie.played) continue;
@@ -105,7 +133,15 @@ export function searchWithTags(filters, movies, tagMap) {
     if (f.min_rating && movie.communityRating < f.min_rating) continue;
     if (f.year_min && movie.year < f.year_min) continue;
     if (f.year_max && movie.year > f.year_max) continue;
-    if (f.genres.length && !hasAny(movie.genres, f.genres)) continue;
+    if (genreDefs.length) {
+      const t0 = tagMap.get(movie.id);
+      const ok = genreDefs.some(
+        (g) =>
+          movie.genres.some((mg) => g.match.some((x) => mg.toLowerCase().includes(x.toLowerCase()))) ||
+          (g.themes && t0 && g.themes.some((th) => t0.themes.includes(th)))
+      );
+      if (!ok) continue;
+    }
 
     const t = tagMap.get(movie.id);
     const reasons = [];

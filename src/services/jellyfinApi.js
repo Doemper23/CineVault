@@ -60,6 +60,7 @@ export async function fetchJellyfinMovies({ baseUrl, accessToken, userId }) {
     'UserData',
     'OriginalTitle',
     'MediaStreams',
+    'ProviderIds',
   ].join(',');
 
   const PAGE_SIZE = 200;
@@ -139,6 +140,9 @@ export async function fetchJellyfinMovies({ baseUrl, accessToken, userId }) {
       posterUrl: item.ImageTags?.Primary
         ? `${baseUrl}/Items/${item.Id}/Images/Primary?fillHeight=600&fillWidth=400&quality=90&api_key=${accessToken}`
         : null,
+      tmdbId: item.ProviderIds?.Tmdb || item.ProviderIds?.tmdb || null,
+      imdbId: item.ProviderIds?.Imdb || item.ProviderIds?.imdb || null,
+      hasOverview: Boolean(item.Overview),
       audioLanguages: [
         ...new Set(
           (item.MediaStreams || [])
@@ -177,4 +181,37 @@ export async function syncListToJellyfinCollection({ baseUrl, accessToken, listN
   }
 
   return await res.json();
+}
+
+// ---------- Azonosítás (Jellyfin saját metaadat-keresője; admin jog kell) ----------
+export async function remoteSearchMovie({ baseUrl, accessToken, itemId, name, year, tmdbId, imdbId }) {
+  const providerIds = {};
+  if (tmdbId) providerIds.Tmdb = String(tmdbId);
+  if (imdbId) providerIds.Imdb = String(imdbId);
+  const res = await fetch(`${baseUrl}/Items/RemoteSearch/Movie`, {
+    method: 'POST',
+    headers: { ...CLIENT_HEADERS, 'X-Emby-Token': accessToken },
+    body: JSON.stringify({
+      SearchInfo: { Name: name || '', Year: year || null, ProviderIds: providerIds },
+      ItemId: itemId,
+      IncludeDisabledProviders: true,
+    }),
+  });
+  if (res.status === 401 || res.status === 403) {
+    throw new Error('A Jellyfin megtagadta a keresést: ehhez admin jogú Jellyfin-felhasználó kell.');
+  }
+  if (!res.ok) throw new Error(`Jellyfin keresési hiba (${res.status})`);
+  return await res.json();
+}
+
+export async function applyRemoteSearch({ baseUrl, accessToken, itemId, result }) {
+  const res = await fetch(`${baseUrl}/Items/RemoteSearch/Apply/${itemId}?replaceAllImages=true`, {
+    method: 'POST',
+    headers: { ...CLIENT_HEADERS, 'X-Emby-Token': accessToken },
+    body: JSON.stringify(result),
+  });
+  if (res.status === 401 || res.status === 403) {
+    throw new Error('A Jellyfin megtagadta a módosítást: ehhez admin jogú Jellyfin-felhasználó kell.');
+  }
+  if (!res.ok) throw new Error(`Jellyfin azonosítási hiba (${res.status})`);
 }

@@ -32,7 +32,8 @@ import SortModal from './components/SortModal';
 import AddToListModal from './components/AddToListModal';
 import MovieDetailModal from './components/MovieDetailModal';
 import { supabase } from './services/supabaseClient';
-import { signIn, signOut, loadTags, parseQuery, runSync, searchWithTags } from './services/tagSearch';
+import { signIn, signOut, loadTags, parseQuery, runSync, searchWithTags, TAG_SCHEMA_VERSION } from './services/tagSearch';
+import IdentifyPanel from './components/IdentifyPanel';
 import ServerConnectModal from './components/ServerConnectModal';
 
 const STORAGE_LISTS_KEY = 'cinevault_custom_lists_v1';
@@ -122,6 +123,7 @@ export default function App() {
           accessToken: saved.accessToken,
           userId: saved.userId,
           baseUrl: saved.baseUrl,
+          serverId: saved.serverId,
         });
       } catch {
         if (!cancelled) setIsServerModalOpen(true);
@@ -173,21 +175,50 @@ export default function App() {
   };
 
   const handleSync = async (limit) => {
+    if (connection.mode !== 'live') {
+      setSyncStatus('Előbb csatlakozz a Jellyfin szerverhez, a címkézés az élő könyvtárból dolgozik.');
+      return;
+    }
     setSyncBusy(true);
     setSyncStatus('Indítás…');
     try {
-      const res = await runSync({ limit, onProgress: setSyncStatus });
+      const res = await runSync({ movies, tagMap, limit, onProgress: setSyncStatus });
       await refreshTags();
       setSyncStatus(
-        `Kész: ${res.tagged_total} / ${res.total} film címkézve${res.remaining ? `, ${res.remaining} még hátra` : ''}.${
-          res.used_tmdb === false ? ' (TMDB nélkül futott.)' : ''
-        }${res.catalogWarning || ''}`
+        res.attempted === 0
+          ? 'Nincs új vagy elavult címkéjű film, minden naprakész.'
+          : `Kész: ${res.tagged} film címkézve${res.remaining ? `, ${res.remaining} még hátra` : ''}.${
+              res.usedTmdb === false ? ' (TMDB nélkül futott.)' : ''
+            }`
       );
     } catch (err) {
-      setSyncStatus('Hiba: ' + err.message);
+      await refreshTags();
+      setSyncStatus('Hiba: ' + err.message + ' Az eddig elkészült címkék megmaradtak, a szinkron folytatható.');
     } finally {
       setSyncBusy(false);
     }
+  };
+
+  const taggedCount = useMemo(
+    () => movies.filter((m) => (tagMap.get(m.id)?.schema_version ?? 0) >= TAG_SCHEMA_VERSION).length,
+    [movies, tagMap]
+  );
+
+  const jellyfinItemUrl = (movie) => {
+    if (connection.mode !== 'live' || !movie || String(movie.id).startsWith('demo-')) return null;
+    const base = (connection.serverUrl || '').replace(/\/+$/, '');
+    const sid = connection.serverId ? `&serverId=${encodeURIComponent(connection.serverId)}` : '';
+    return `${base}/web/#/details?id=${encodeURIComponent(movie.id)}${sid}`;
+  };
+
+  const reloadLibrary = async () => {
+    if (connection.mode !== 'live') return;
+    const liveMovies = await fetchJellyfinMovies({
+      baseUrl: connection.baseUrl,
+      accessToken: connection.accessToken,
+      userId: connection.userId,
+    });
+    setMovies(liveMovies);
   };
 
   const [addListMovie, setAddListMovie] = useState(null);
@@ -232,6 +263,7 @@ export default function App() {
       accessToken: auth.accessToken,
       userId: auth.userId,
       baseUrl: auth.baseUrl,
+      serverId: auth.serverId,
     });
     try {
       localStorage.setItem(
@@ -281,9 +313,9 @@ export default function App() {
 
     const list = movies.filter((m) => {
       if (genreDef && genreDef.id !== 'all') {
-        const hasGenre = m.genres.some((g) =>
-          genreDef.match.some((target) => g.toLowerCase().includes(target.toLowerCase()))
-        );
+        const hasGenre =
+          m.genres.some((g) => genreDef.match.some((target) => g.toLowerCase().includes(target.toLowerCase()))) ||
+          Boolean(genreDef.themes && genreDef.themes.some((th) => tagMap.get(m.id)?.themes?.includes(th)));
         if (!hasGenre) return false;
       }
 
@@ -330,7 +362,7 @@ export default function App() {
     });
 
     return sorted;
-  }, [movies, searchQuery, selectedGenre, sortBy, sortOrder, randomSeed]);
+  }, [movies, searchQuery, selectedGenre, sortBy, sortOrder, randomSeed, tagMap]);
 
   const availableCountries = useMemo(() => {
     const set = new Set();
@@ -726,7 +758,7 @@ export default function App() {
               ) : (
                 <div className="space-y-2">
                   <p className="text-xs text-slate-400">
-                    Belépve: {sbUser.email}. Címkézett filmek: {tagMap.size} / {movies.length}.
+                    Belépve: {sbUser.email}. Címkézett filmek: {taggedCount} / {movies.length}.
                   </p>
                   <div className="flex flex-wrap gap-2">
                     <button
@@ -761,6 +793,10 @@ export default function App() {
                 vagy hagyja jóvá.
               </p>
             </section>
+
+            {connection.mode === 'live' && (
+              <IdentifyPanel movies={movies} connection={connection} onReload={reloadLibrary} showToast={showToast} />
+            )}
 
             <section className="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/40 border border-indigo-500/30 p-5">
               <div className="flex items-center gap-2 mb-2">
@@ -1368,6 +1404,7 @@ export default function App() {
         isInAnyList={detailMovie ? isMovieInAnyList(detailMovie.id) : false}
         onOpenAddList={setAddListMovie}
         onTogglePlayed={handleTogglePlayed}
+        jellyfinUrl={jellyfinItemUrl(detailMovie)}
       />
 
       <ServerConnectModal
