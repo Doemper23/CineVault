@@ -52,8 +52,8 @@ export default function MovieDetailModal({
 
         <div className="flex flex-wrap items-center gap-2.5 my-4">
           {movie.communityRating > 0 && (
-            <span className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500/15 border border-amber-500/30 px-3 py-1.5 text-xs font-bold text-amber-300">
-              <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+            <span className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500/15 border border-brand-500/30 px-3 py-1.5 text-xs font-bold text-brand-300">
+              <Star className="w-3.5 h-3.5 fill-brand-400 text-brand-400" />
               IMDb: {movie.communityRating.toFixed(1)}
             </span>
           )}
@@ -93,7 +93,7 @@ export default function MovieDetailModal({
             onClick={() => onOpenAddList(movie)}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
               isInAnyList
-                ? 'bg-amber-500 text-slate-950'
+                ? 'bg-gradient-to-r from-blue-500 to-violet-600 text-white'
                 : 'bg-indigo-600 hover:bg-indigo-500 text-white'
             }`}
           >
@@ -130,11 +130,11 @@ export default function MovieDetailModal({
 
           {movie.tags?.length > 0 && (
             <div className="flex items-center gap-1.5 flex-wrap pt-1">
-              <Tag className="w-3.5 h-3.5 text-amber-400" />
+              <Tag className="w-3.5 h-3.5 text-brand-400" />
               {movie.tags.map((t) => (
                 <span
                   key={t}
-                  className="rounded-full bg-amber-500/10 border border-amber-500/25 px-2.5 py-0.5 text-amber-300"
+                  className="rounded-full bg-brand-500/10 border border-brand-500/25 px-2.5 py-0.5 text-brand-300"
                 >
                   #{t}
                 </span>

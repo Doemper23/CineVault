@@ -3,7 +3,7 @@ import { Search, Check, RefreshCw } from 'lucide-react';
 import { remoteSearchMovie, applyRemoteSearch, updateItemMetadata, setPosterFromUrl, uploadPoster } from '../services/jellyfinApi';
 
 const FIELD =
-  'w-full min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-slate-100 focus:border-amber-500 focus:outline-none';
+  'w-full min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-slate-100 focus:border-brand-500 focus:outline-none';
 
 const RELEASE_TOKENS =
   /\b(2160p|1080p|720p|480p|4k|uhd|hdr|dv|bluray|blu-ray|bdrip|brrip|web-?dl|webrip|hdtv|dvdrip|remux|x26[45]|h\.?26[45]|hevc|avc|aac|ac3|dts|truehd|atmos|ddp?\d?\.?\d?|\d\.\d|extended|unrated|remastered|proper|repack)\b/i;
@@ -198,7 +198,7 @@ export default function IdentifyPanel({ movies, connection, onReload, showToast 
                           value={form.title}
                           onChange={(e) => patch(m.id, { title: e.target.value })}
                           onKeyDown={(e) => e.key === 'Enter' && search(m)}
-                          className="flex-1 min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-slate-100 focus:border-amber-500 focus:outline-none"
+                          className="flex-1 min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-slate-100 focus:border-brand-500 focus:outline-none"
                         />
                         <input
                           id={`identify-year-${m.id}`}
@@ -206,13 +206,13 @@ export default function IdentifyPanel({ movies, connection, onReload, showToast 
                           value={form.year}
                           placeholder="Év"
                           onChange={(e) => patch(m.id, { year: e.target.value })}
-                          className="w-24 rounded-lg bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-slate-100 focus:border-amber-500 focus:outline-none"
+                          className="w-24 rounded-lg bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-slate-100 focus:border-brand-500 focus:outline-none"
                         />
                         <button
                           type="button"
                           disabled={st.busy}
                           onClick={() => search(m)}
-                          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-slate-950 font-bold px-3 py-1.5 text-xs transition"
+                          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-500 to-violet-600 hover:from-blue-400 hover:to-violet-500 disabled:opacity-40 text-white font-bold px-3 py-1.5 text-xs transition"
                         >
                           <Search className="w-3.5 h-3.5" />
                           {st.busy ? 'Keresés…' : 'Keresés'}
@@ -221,7 +221,7 @@ export default function IdentifyPanel({ movies, connection, onReload, showToast 
                       <button
                         type="button"
                         onClick={() => (st.manual ? patch(m.id, { manual: null }) : setManual(m, {}))}
-                        className="text-[11px] text-amber-300 hover:text-amber-200 underline"
+                        className="text-[11px] text-brand-300 hover:text-brand-200 underline"
                       >
                         {st.manual ? 'Kézi kitöltés bezárása' : 'Nincs jó találat? Kézi kitöltés'}
                       </button>
@@ -258,7 +258,7 @@ export default function IdentifyPanel({ movies, connection, onReload, showToast 
                               type="button"
                               disabled={st.busy}
                               onClick={() => apply(m, r)}
-                              className="text-left rounded-lg border border-slate-700 hover:border-amber-500 bg-slate-900 p-2 transition min-w-0"
+                              className="text-left rounded-lg border border-slate-700 hover:border-brand-500 bg-slate-900 p-2 transition min-w-0"
                             >
                               {r.ImageUrl ? (
                                 <img

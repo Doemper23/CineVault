@@ -60,11 +60,11 @@ export default function SortModal({
                 {isActive && (
                   <span className="inline-flex items-center">
                     {option.id === 'Random' ? (
-                      <Shuffle className="w-4 h-4 text-amber-600" />
+                      <Shuffle className="w-4 h-4 text-brand-600" />
                     ) : sortOrder === 'asc' ? (
-                      <ArrowUp className="w-4 h-4 text-amber-600 stroke-[2.5]" />
+                      <ArrowUp className="w-4 h-4 text-brand-600 stroke-[2.5]" />
                     ) : (
-                      <ArrowDown className="w-4 h-4 text-amber-600 stroke-[2.5]" />
+                      <ArrowDown className="w-4 h-4 text-brand-600 stroke-[2.5]" />
                     )}
                   </span>
                 )}

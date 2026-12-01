@@ -49,7 +49,7 @@ export default function ServerConnectModal({
       >
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <Server className="w-5 h-5 text-amber-400" />
+            <Server className="w-5 h-5 text-brand-400" />
             <h2 className="text-lg font-bold text-white">Jellyfin Szerver Kapcsolat</h2>
           </div>
           <button
@@ -69,7 +69,7 @@ export default function ServerConnectModal({
               required
               value={serverUrl}
               onChange={(e) => setServerUrl(e.target.value)}
-              className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
+              className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-slate-100 focus:border-brand-500 focus:outline-none"
             />
           </div>
 
@@ -80,7 +80,7 @@ export default function ServerConnectModal({
               required
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
+              className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-slate-100 focus:border-brand-500 focus:outline-none"
             />
           </div>
 
@@ -92,7 +92,7 @@ export default function ServerConnectModal({
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Add meg a Jellyfin jelszavad..."
-              className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-600 focus:border-amber-500 focus:outline-none"
+              className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-600 focus:border-brand-500 focus:outline-none"
             />
           </div>
 
@@ -101,7 +101,7 @@ export default function ServerConnectModal({
               type="checkbox"
               checked={useProxy}
               onChange={(e) => setUseProxy(e.target.checked)}
-              className="mt-0.5 rounded border-slate-700 bg-slate-900 text-amber-500 focus:ring-amber-500"
+              className="mt-0.5 rounded border-slate-700 bg-slate-900 text-brand-500 focus:ring-brand-500"
             />
             <div className="text-xs">
               <span className="font-semibold text-slate-200 block">
@@ -124,7 +124,7 @@ export default function ServerConnectModal({
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-bold py-2.5 px-4 text-sm transition"
+              className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-500 to-violet-600 hover:from-blue-400 hover:to-violet-500 disabled:opacity-50 text-white font-bold py-2.5 px-4 text-sm transition"
             >
               <CheckCircle2 className="w-4 h-4" />
               {loading ? 'Csatlakozás...' : 'Belépés és szinkron'}

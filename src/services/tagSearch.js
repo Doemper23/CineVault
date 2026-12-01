@@ -52,7 +52,7 @@ export async function parseQuery(query) {
   return data.filters;
 }
 
-// Kézi szinkron: a CineVault élő Jellyfin-adataiból címkézi a hiányzó vagy elavult filmeket.
+// Kézi szinkron: a Dömetéka élő Jellyfin-adataiból címkézi a hiányzó vagy elavult filmeket.
 export function moviesNeedingTags(movies, tagMap) {
   return movies.filter((m) => {
     const t = tagMap.get(m.id);
@@ -172,7 +172,7 @@ export function searchWithTags(filters, movies, tagMap) {
     tagBased || f.genres.length || f.text_terms.length || f.year_min || f.year_max || f.min_rating || f.watched !== 'any';
   // Ha az értelmezés egyetlen szűrőt sem adott, ne adjuk vissza a teljes könyvtárat „találatként”.
   if (!hasAnyFilter) return { picks: [], untagged: 0, empty: true };
-  // A kért műfajokat a CineVault alapzsánereire képezzük le (pl. Krimi = Crime/Bűnügyi).
+  // A kért műfajokat a Dömetéka alapzsánereire képezzük le (pl. Krimi = Crime/Bűnügyi).
   const genreDefs = f.genres
     .map((g) => {
       const k = g.toLowerCase();

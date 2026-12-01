@@ -678,12 +678,12 @@ export default function App() {
             onClick={() => setActiveTab('library')}
             className="flex items-center gap-2.5 cursor-pointer"
           >
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 shadow-lg shadow-amber-500/20">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-violet-600 flex items-center justify-center text-white shadow-lg shadow-violet-500/30">
               <Film className="w-5 h-5 stroke-[2.4]" />
             </div>
             <div>
               <h1 className="text-base sm:text-lg font-extrabold tracking-tight text-white leading-none">
-                CineVault <span className="text-amber-400 font-semibold">for Jellyfin</span>
+                <span className="bg-gradient-to-r from-blue-400 to-violet-400 bg-clip-text text-transparent">Dömetéka</span>
               </h1>
               <p className="text-[11px] text-slate-400 mt-0.5 hidden sm:block">
                 Személyes mozikatalógus & okos gyűjteménykezelő
@@ -697,7 +697,7 @@ export default function App() {
             className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold border transition ${
               connection.mode === 'live'
                 ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25'
-                : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-amber-500/50 hover:text-amber-300'
+                : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-brand-500/50 hover:text-brand-300'
             }`}
           >
             <span
@@ -713,7 +713,7 @@ export default function App() {
             disabled={syncBusy}
             onClick={() => (sbUser ? handleSync(null) : setSbLoginOpen(true))}
             title={syncStatus || 'Új és elavult filmek címkézése az okoskeresőhöz'}
-            className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold border transition bg-slate-900 border-slate-700 text-slate-300 hover:border-amber-500/50 hover:text-amber-300 disabled:opacity-70"
+            className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold border transition bg-slate-900 border-slate-700 text-slate-300 hover:border-brand-500/50 hover:text-brand-300 disabled:opacity-70"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${syncBusy ? 'animate-spin' : ''}`} />
             <span>{sbUser ? (syncBusy ? syncStatus || 'Frissítés…' : 'Adatbázis frissítése') : 'Okoskereső belépés'}</span>
@@ -743,7 +743,7 @@ export default function App() {
               autoComplete="email"
               inputMode="email"
               autoCapitalize="none"
-              className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
+              className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-slate-100 focus:border-brand-500 focus:outline-none"
             />
             <input
               id="sb-password"
@@ -753,13 +753,13 @@ export default function App() {
               onKeyDown={(e) => e.key === 'Enter' && handleSbLogin()}
               placeholder="Jelszó"
               autoComplete="current-password"
-              className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
+              className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-slate-100 focus:border-brand-500 focus:outline-none"
             />
             {loginError && <p className="text-xs text-rose-400">{loginError}</p>}
             <button
               type="button"
               onClick={handleSbLogin}
-              className="w-full rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2 text-sm transition"
+              className="w-full rounded-xl bg-gradient-to-r from-blue-500 to-violet-600 hover:from-blue-400 hover:to-violet-500 text-white font-bold px-4 py-2 text-sm transition"
             >
               Belépés
             </button>
@@ -768,7 +768,7 @@ export default function App() {
       )}
 
       {toast && (
-        <div className="fixed top-20 right-4 z-50 rounded-xl bg-slate-900 border border-amber-500/50 px-4 py-2.5 text-xs font-medium text-amber-200 shadow-2xl">
+        <div className="fixed top-20 right-4 z-50 rounded-xl bg-slate-900 border border-brand-500/50 px-4 py-2.5 text-xs font-medium text-brand-200 shadow-2xl">
           {toast}
         </div>
       )}
@@ -784,7 +784,7 @@ export default function App() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Keresés cím, rendező, színész vagy év alapján..."
-                  className="w-full rounded-xl bg-slate-900 border border-slate-800 pl-10 pr-9 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:border-amber-500 focus:outline-none"
+                  className="w-full rounded-xl bg-slate-900 border border-slate-800 pl-10 pr-9 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:border-brand-500 focus:outline-none"
                 />
                 {searchQuery && (
                   <button
@@ -803,7 +803,7 @@ export default function App() {
                   onClick={() => setIsSortModalOpen(true)}
                   className="inline-flex items-center gap-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 px-3.5 py-2.5 text-xs sm:text-sm font-medium text-slate-200 transition"
                 >
-                  <ArrowUpDown className="w-4 h-4 text-amber-400" />
+                  <ArrowUpDown className="w-4 h-4 text-brand-400" />
                   <span>{currentSortLabel}</span>
                 </button>
 
@@ -828,7 +828,7 @@ export default function App() {
                     onClick={() => setSelectedGenre(genre.id)}
                     className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                       active
-                        ? 'bg-amber-500 text-slate-950 shadow-sm'
+                        ? 'bg-gradient-to-r from-blue-500 to-violet-600 text-white shadow-sm'
                         : 'bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700'
                     }`}
                   >
@@ -847,7 +847,7 @@ export default function App() {
                     setSelectedGenre('all');
                     setSearchQuery('');
                   }}
-                  className="text-amber-400 hover:underline"
+                  className="text-brand-400 hover:underline"
                 >
                   Szűrők törlése
                 </button>
@@ -881,7 +881,7 @@ export default function App() {
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row gap-2.5">
               <div className="relative flex-1">
-                <Sparkles className="w-4 h-4 text-amber-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Sparkles className="w-4 h-4 text-brand-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   id="smart-search"
                   type="text"
@@ -889,7 +889,7 @@ export default function App() {
                   onChange={(e) => setSmartQuery(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handleSmartSearch()}
                   placeholder="Okoskeresés, pl. Olaszország, magyar film, koncertfilmek, gasztro..."
-                  className="w-full rounded-xl bg-slate-900 border border-slate-800 pl-10 pr-9 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:border-amber-500 focus:outline-none"
+                  className="w-full rounded-xl bg-slate-900 border border-slate-800 pl-10 pr-9 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:border-brand-500 focus:outline-none"
                 />
                 {smartQuery && (
                   <button
@@ -908,7 +908,7 @@ export default function App() {
                 type="button"
                 onClick={() => handleSmartSearch()}
                 disabled={smartLoading || !smartQuery.trim()}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-slate-950 font-bold px-5 py-2.5 text-sm transition"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-500 to-violet-600 hover:from-blue-400 hover:to-violet-500 disabled:opacity-40 text-white font-bold px-5 py-2.5 text-sm transition"
               >
                 <Search className="w-4 h-4" />
                 {smartLoading ? 'Keresés…' : 'Keresés'}
@@ -1055,7 +1055,7 @@ export default function App() {
                     }}
                     className={`shrink-0 rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold border transition ${
                       active
-                        ? 'bg-amber-500 text-slate-950 border-amber-400'
+                        ? 'bg-gradient-to-r from-blue-500 to-violet-600 text-white border-brand-400'
                         : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700'
                     }`}
                   >
@@ -1067,7 +1067,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => handleCreateListWithMovie(`Új lista #${customLists.length + 1}`, null)}
-                className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-dashed border-slate-700 px-3.5 py-2 text-xs font-semibold text-amber-400 transition"
+                className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-dashed border-slate-700 px-3.5 py-2 text-xs font-semibold text-brand-400 transition"
               >
                 <Plus className="w-4 h-4" />
                 Új lista
@@ -1127,7 +1127,7 @@ export default function App() {
                           {activeCustomList.tags.map((t) => (
                             <span
                               key={t}
-                              className="rounded-full bg-amber-500/10 border border-amber-500/30 px-2.5 py-0.5 text-[11px] text-amber-300"
+                              className="rounded-full bg-brand-500/10 border border-brand-500/30 px-2.5 py-0.5 text-[11px] text-brand-300"
                             >
                               #{t}
                             </span>
@@ -1227,7 +1227,7 @@ export default function App() {
                   Állítsd sorrendbe a megnézendő filmeket, és fűzz hozzájuk személyes megjegyzést.
                 </p>
               </div>
-              <span className="rounded-full bg-amber-500/15 border border-amber-500/30 px-3 py-1 text-xs font-bold text-amber-300">
+              <span className="rounded-full bg-brand-500/15 border border-brand-500/30 px-3 py-1 text-xs font-bold text-brand-300">
                 {watchlist.length} film
               </span>
             </div>
@@ -1270,10 +1270,10 @@ export default function App() {
 
                       <div className="flex-1 min-w-0 space-y-1.5">
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-bold text-amber-400">#{idx + 1}</span>
+                          <span className="text-xs font-bold text-brand-400">#{idx + 1}</span>
                           <h3
                             onClick={() => setDetailMovie(movie)}
-                            className="text-sm font-bold text-white truncate cursor-pointer hover:text-amber-300"
+                            className="text-sm font-bold text-white truncate cursor-pointer hover:text-brand-300"
                           >
                             {movie.name}
                           </h3>
@@ -1285,7 +1285,7 @@ export default function App() {
                           value={entry.note || ''}
                           onChange={(e) => updateWatchlistNote(movie.id, e.target.value)}
                           placeholder="Személyes megjegyzés (pl. kivel nézed, hangulat)..."
-                          className="w-full rounded-lg bg-slate-950 border border-slate-800 px-3 py-1.5 text-xs text-slate-200 placeholder-slate-600 focus:border-amber-500 focus:outline-none"
+                          className="w-full rounded-lg bg-slate-950 border border-slate-800 px-3 py-1.5 text-xs text-slate-200 placeholder-slate-600 focus:border-brand-500 focus:outline-none"
                         />
                       </div>
 
@@ -1343,7 +1343,7 @@ export default function App() {
                 onClick={() => setActiveTab(item.id)}
                 className={`relative flex flex-col items-center justify-center rounded-xl py-1.5 transition ${
                   active
-                    ? 'bg-amber-500/15 text-amber-400'
+                    ? 'bg-brand-500/15 text-brand-400'
                     : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/70'
                 }`}
               >
@@ -1353,7 +1353,7 @@ export default function App() {
                     <span
                       className={`absolute -top-1.5 -right-3 rounded-full px-1.5 text-[10px] font-bold ${
                         active
-                          ? 'bg-amber-500 text-slate-950'
+                          ? 'bg-gradient-to-r from-blue-500 to-violet-600 text-white'
                           : 'bg-slate-800 text-slate-300'
                       }`}
                     >

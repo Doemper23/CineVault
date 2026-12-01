@@ -12,7 +12,7 @@ export default function MoviePosterCard({
   const [c1, c2, c3] = movie.palette || ['#1e293b', '#f59e0b', '#fef3c7'];
 
   return (
-    <div className="group relative flex flex-col rounded-xl bg-slate-900/80 border border-slate-800/90 overflow-hidden shadow-lg hover:border-amber-500/50 transition-all duration-200">
+    <div className="group relative flex flex-col rounded-xl bg-slate-900/80 border border-slate-800/90 overflow-hidden shadow-lg hover:border-brand-500/50 transition-all duration-200">
       <div
         onClick={() => onSelectMovie(movie)}
         className="relative aspect-[2/3] w-full cursor-pointer overflow-hidden bg-slate-950"
@@ -141,8 +141,8 @@ export default function MoviePosterCard({
 
         <div className="absolute top-2 left-2 right-2 flex items-center justify-between gap-1 pointer-events-none">
           {movie.communityRating > 0 ? (
-            <span className="inline-flex items-center gap-1 rounded-md bg-slate-950/85 backdrop-blur-md px-2 py-0.5 text-xs font-bold text-amber-400 border border-amber-500/30">
-              <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+            <span className="inline-flex items-center gap-1 rounded-md bg-slate-950/85 backdrop-blur-md px-2 py-0.5 text-xs font-bold text-brand-400 border border-brand-500/30">
+              <Star className="w-3 h-3 fill-brand-400 text-brand-400" />
               {movie.communityRating.toFixed(1)}
             </span>
           ) : (
@@ -166,8 +166,8 @@ export default function MoviePosterCard({
             }}
             className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold shadow-md backdrop-blur-md transition active:scale-95 ${
               isInAnyList
-                ? 'bg-amber-500 text-slate-950 hover:bg-amber-400'
-                : 'bg-slate-900/90 text-slate-100 border border-slate-700 hover:border-amber-400 hover:text-amber-300'
+                ? 'bg-gradient-to-r from-blue-500 to-violet-600 text-white hover:from-blue-400 hover:to-violet-500'
+                : 'bg-slate-900/90 text-slate-100 border border-slate-700 hover:border-brand-400 hover:text-brand-300'
             }`}
           >
             {isInAnyList ? <Check className="w-3.5 h-3.5 stroke-[2.5]" /> : <Plus className="w-3.5 h-3.5" />}
@@ -180,7 +180,7 @@ export default function MoviePosterCard({
         onClick={() => onSelectMovie(movie)}
         className="flex flex-col gap-0.5 p-2.5 cursor-pointer bg-slate-900/95"
       >
-        <h3 className="text-xs sm:text-sm font-semibold text-slate-100 truncate group-hover:text-amber-400 transition-colors">
+        <h3 className="text-xs sm:text-sm font-semibold text-slate-100 truncate group-hover:text-brand-400 transition-colors">
           {movie.name}
         </h3>
         <div className="flex items-center justify-between text-[11px] text-slate-400">
