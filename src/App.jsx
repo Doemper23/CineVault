@@ -35,39 +35,23 @@ import ServerConnectModal from './components/ServerConnectModal';
 
 const STORAGE_LISTS_KEY = 'cinevault_custom_lists_v1';
 const STORAGE_WATCHLIST_KEY = 'cinevault_watchlist_v1';
+const STORAGE_SESSION_KEY = 'cinevault_session_v1';
 
-const INITIAL_LISTS = [
-  {
-    id: 'list-italian',
-    name: 'Olasz klasszikusok & életérzés',
-    description: 'Római éjszakák, szicíliai nosztalgia és olasz mesterek.',
-    tags: ['olasz', 'európai', 'klasszikus'],
-    movieIds: ['demo-1', 'demo-2', 'demo-13', 'demo-14', 'demo-15', 'demo-16'],
-  },
-  {
-    id: 'list-gastro',
-    name: 'Gasztro mozi esték',
-    description: 'Éhesen nem ajánlott: séfek, éttermek és felejthetetlen fogások.',
-    tags: ['gasztro', 'étterem', 'főzés'],
-    movieIds: ['demo-3', 'demo-4', 'demo-5', 'demo-6', 'demo-7', 'demo-8', 'demo-9'],
-  },
-];
+const DEFAULT_SERVER_URL = 'https://doemper.ocean.usbx.me/jellyfin';
 
-const INITIAL_WATCHLIST = [
-  { movieId: 'demo-3', note: 'Hétvégi vacsora mellé kötelező', addedAt: '2026-04-01' },
-  { movieId: 'demo-5', note: 'Eredeti japán hanggal', addedAt: '2026-04-04' },
-  { movieId: 'demo-18', note: 'Wong Kar-wai maraton nyitánya', addedAt: '2026-04-08' },
-];
+const INITIAL_LISTS = [];
+
+const INITIAL_WATCHLIST = [];
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('library');
 
-  const [movies, setMovies] = useState(DEMO_MOVIES);
+  const [movies, setMovies] = useState([]);
   const [connection, setConnection] = useState({
-    mode: 'demo',
-    serverUrl: 'https://doemper.ocean.usbx.me/jellyfin',
+    mode: 'disconnected',
+    serverUrl: DEFAULT_SERVER_URL,
     username: 'doemper',
-    useProxy: false,
+    useProxy: import.meta.env.PROD,
     accessToken: '',
     userId: '',
     baseUrl: '',
@@ -107,6 +91,45 @@ export default function App() {
     localStorage.setItem(STORAGE_WATCHLIST_KEY, JSON.stringify(watchlist));
   }, [watchlist]);
 
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      let saved = null;
+      try {
+        saved = JSON.parse(localStorage.getItem(STORAGE_SESSION_KEY) || 'null');
+      } catch {
+        saved = null;
+      }
+      if (!saved?.accessToken) {
+        setIsServerModalOpen(true);
+        return;
+      }
+      try {
+        const liveMovies = await fetchJellyfinMovies({
+          baseUrl: saved.baseUrl,
+          accessToken: saved.accessToken,
+          userId: saved.userId,
+        });
+        if (cancelled) return;
+        setMovies(liveMovies);
+        setConnection({
+          mode: 'live',
+          serverUrl: saved.serverUrl,
+          username: saved.username,
+          useProxy: saved.useProxy,
+          accessToken: saved.accessToken,
+          userId: saved.userId,
+          baseUrl: saved.baseUrl,
+        });
+      } catch {
+        if (!cancelled) setIsServerModalOpen(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const [addListMovie, setAddListMovie] = useState(null);
   const [detailMovie, setDetailMovie] = useState(null);
 
@@ -140,7 +163,7 @@ export default function App() {
       accessToken: auth.accessToken,
       userId: auth.userId,
     });
-    setMovies(liveMovies.length > 0 ? liveMovies : DEMO_MOVIES);
+    setMovies(liveMovies);
     setConnection({
       mode: 'live',
       serverUrl,
@@ -150,10 +173,23 @@ export default function App() {
       userId: auth.userId,
       baseUrl: auth.baseUrl,
     });
+    try {
+      localStorage.setItem(
+        STORAGE_SESSION_KEY,
+        JSON.stringify({ serverUrl, username, useProxy, ...auth })
+      );
+    } catch {
+      /* ignore */
+    }
     showToast(`Csatlakozva: ${liveMovies.length} film betöltve a Jellyfin szerverről.`);
   };
 
   const handleSwitchToDemo = () => {
+    try {
+      localStorage.removeItem(STORAGE_SESSION_KEY);
+    } catch {
+      /* ignore */
+    }
     setMovies(DEMO_MOVIES);
     setConnection((prev) => ({ ...prev, mode: 'demo', accessToken: '', userId: '' }));
     showToast('Váltás Demo Könyvtár módra.');
@@ -457,7 +493,7 @@ export default function App() {
               }`}
             />
             <Server className="w-3.5 h-3.5" />
-            <span>{connection.mode === 'live' ? 'Jellyfin Élő' : 'Demo Könyvtár'}</span>
+            <span>{connection.mode === 'live' ? 'Jellyfin Élő' : connection.mode === 'demo' ? 'Demo Könyvtár' : 'Nincs kapcsolat'}</span>
           </button>
         </div>
       </header>

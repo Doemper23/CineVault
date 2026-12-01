@@ -53,28 +53,40 @@ export async function fetchJellyfinMovies({ baseUrl, accessToken, userId }) {
     'OriginalTitle',
   ].join(',');
 
-  const params = new URLSearchParams({
-    IncludeItemTypes: 'Movie',
-    Recursive: 'true',
-    Fields: fields,
-    SortBy: 'SortName',
-    SortOrder: 'Ascending',
-    Limit: '500',
-  });
+  const PAGE_SIZE = 500;
+  const items = [];
+  let startIndex = 0;
+  let total = Infinity;
 
-  const res = await fetch(`${baseUrl}/Users/${userId}/Items?${params.toString()}`, {
-    headers: {
-      ...CLIENT_HEADERS,
-      'X-Emby-Token': accessToken,
-    },
-  });
+  while (startIndex < total) {
+    const params = new URLSearchParams({
+      IncludeItemTypes: 'Movie',
+      Recursive: 'true',
+      Fields: fields,
+      SortBy: 'SortName',
+      SortOrder: 'Ascending',
+      StartIndex: String(startIndex),
+      Limit: String(PAGE_SIZE),
+    });
 
-  if (!res.ok) {
-    throw new Error(`Könyvtár lekérési hiba (${res.status})`);
+    const res = await fetch(`${baseUrl}/Users/${userId}/Items?${params.toString()}`, {
+      headers: {
+        ...CLIENT_HEADERS,
+        'X-Emby-Token': accessToken,
+      },
+    });
+
+    if (!res.ok) {
+      throw new Error(`Könyvtár lekérési hiba (${res.status})`);
+    }
+
+    const data = await res.json();
+    const page = data.Items || [];
+    items.push(...page);
+    total = typeof data.TotalRecordCount === 'number' ? data.TotalRecordCount : items.length;
+    if (page.length === 0) break;
+    startIndex += page.length;
   }
-
-  const data = await res.json();
-  const items = data.Items || [];
 
   const palettes = [
     ['#1e3a8a', '#3b82f6', '#dbeafe'],
