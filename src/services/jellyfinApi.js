@@ -1,7 +1,25 @@
+// Minden böngésző saját, tartós eszközazonosítót kap. A Jellyfin egy eszközazonosítóhoz egyszerre egy
+// bejelentkezést tart meg: a korábbi közös azonosító miatt egy másik eszközön (pl. telefonon) való belépés
+// érvénytelenítette a többi böngésző munkamenetét, ezért kellett újra és újra belépni.
+function getDeviceId() {
+  const KEY = 'cinevault_device_id';
+  try {
+    let id = localStorage.getItem(KEY);
+    if (!id) {
+      id = `cinevault-${crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2)}`;
+      localStorage.setItem(KEY, id);
+    }
+    return id;
+  } catch {
+    return 'cinevault-web-client-01';
+  }
+}
+
+const DEVICE_ID = getDeviceId();
+
 const CLIENT_HEADERS = {
   'Content-Type': 'application/json',
-  'X-Emby-Authorization':
-    'MediaBrowser Client="CineVault", Device="WebBrowser", DeviceId="cinevault-web-client-01", Version="1.0.0"',
+  'X-Emby-Authorization': `MediaBrowser Client="CineVault", Device="WebBrowser", DeviceId="${DEVICE_ID}", Version="1.0.0"`,
 };
 
 export function resolveBaseUrl(serverUrl, useProxy = false) {
@@ -87,7 +105,7 @@ export async function fetchJellyfinMovies({ baseUrl, accessToken, userId }) {
     });
 
     if (!res.ok) {
-      throw new Error(`Könyvtár lekérési hiba (${res.status})`);
+      throw Object.assign(new Error(`Könyvtár lekérési hiba (${res.status})`), { status: res.status });
     }
 
     const data = await res.json();

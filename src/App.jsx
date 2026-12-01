@@ -125,8 +125,21 @@ export default function App() {
           baseUrl: saved.baseUrl,
           serverId: saved.serverId,
         });
-      } catch {
-        if (!cancelled) setIsServerModalOpen(true);
+      } catch (err) {
+        if (cancelled) return;
+        if (err?.status === 401 || err?.status === 403) {
+          // A token lejárt vagy visszavonták: csak ekkor kell újra belépni.
+          try {
+            localStorage.removeItem(STORAGE_SESSION_KEY);
+          } catch {
+            /* ignore */
+          }
+          setIsServerModalOpen(true);
+        } else {
+          // Hálózati vagy szerverhiba: a mentett belépés megmarad, a következő megnyitáskor újra próbálja.
+          setConnection((prev) => ({ ...prev, ...saved, mode: 'disconnected' }));
+          showToast('A Jellyfin szerver most nem érhető el. A belépésed megmaradt, frissítsd később az oldalt.');
+        }
       }
     })();
     return () => {
