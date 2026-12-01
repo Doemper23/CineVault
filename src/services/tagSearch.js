@@ -10,12 +10,20 @@ export async function signOut() {
 }
 
 export async function loadTags() {
-  const { data, error } = await supabase
-    .from('cb_movie_tags')
-    .select('jellyfin_id,set_in,places,produced_in,spoken,themes,keywords,confidence')
-    .range(0, 4999);
-  if (error) throw new Error('A címkék betöltése nem sikerült: ' + error.message);
-  return new Map((data || []).map((t) => [t.jellyfin_id, t]));
+  // A Supabase egy lekérdezésben legfeljebb 1000 sort ad, ezért lapozunk.
+  const PAGE = 1000;
+  const rows = [];
+  for (let from = 0; from < 20000; from += PAGE) {
+    const { data, error } = await supabase
+      .from('cb_movie_tags')
+      .select('jellyfin_id,set_in,places,produced_in,spoken,orig_lang,themes,keywords,confidence')
+      .order('jellyfin_id')
+      .range(from, from + PAGE - 1);
+    if (error) throw new Error('A címkék betöltése nem sikerült: ' + error.message);
+    rows.push(...(data || []));
+    if (!data || data.length < PAGE) break;
+  }
+  return new Map(rows.map((t) => [t.jellyfin_id, t]));
 }
 
 async function invoke(name, body) {
@@ -58,7 +66,29 @@ export async function runSync({ limit = null, onProgress }) {
   return { ...last, catalogWarning };
 }
 
-const eq = (a, b) => a.toLowerCase() === b.toLowerCase();
+// Országnevek egységesítése (a TMDB és a modell eltérő alakokat használ).
+const COUNTRY_ALIASES = {
+  'united states of america': 'united states',
+  usa: 'united states',
+  us: 'united states',
+  america: 'united states',
+  uk: 'united kingdom',
+  'great britain': 'united kingdom',
+  england: 'united kingdom',
+  'hong kong sar china': 'hong kong',
+  'south korea': 'korea',
+  'republic of korea': 'korea',
+  czechia: 'czech republic',
+  'russian federation': 'russia',
+  'soviet union': 'russia',
+  'west germany': 'germany',
+  'east germany': 'germany',
+};
+const canon = (v) => {
+  const k = String(v).trim().toLowerCase();
+  return COUNTRY_ALIASES[k] || k;
+};
+const eq = (a, b) => canon(a) === canon(b);
 const hasAny = (arr, wants) => wants.some((w) => arr.some((x) => eq(x, w)));
 
 // Szűrés a tárolt címkék alapján. Címke nélküli film a címke-alapú szűrőknél nem találat.
@@ -86,7 +116,8 @@ export function searchWithTags(filters, movies, tagMap) {
         untagged += 1;
         continue;
       }
-      const audio = [...t.spoken, ...(movie.audioLanguages || [])];
+      // Nyelv: a film eredeti nyelve vagy a fájl tényleges hangsávja (nem a TMDB minden elhangzó nyelve).
+      const audio = [t.orig_lang, ...(movie.audioLanguages || [])].filter(Boolean);
       if (f.set_in.length) {
         if (!hasAny(t.set_in, f.set_in)) continue;
         reasons.push(`Játszódik: ${f.set_in.join(', ')}`);
