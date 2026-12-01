@@ -24,6 +24,8 @@ import { BASIC_GENRES, DEMO_MOVIES, JELLYFIN_SORT_OPTIONS } from './data/demoLib
 import {
   authenticateJellyfin,
   fetchJellyfinMovies,
+  fetchMovieDetails,
+  mergeDetails,
   syncListToJellyfinCollection,
 } from './services/jellyfinApi';
 import { generateSmartListFromPrompt } from './services/smartListEngine';
@@ -120,30 +122,12 @@ export default function App() {
       };
       // 1) Azonnal: a legutóbb betöltött könyvtár a böngésző gyorsítótárából.
       const cached = await readLibrary(saved.userId);
-      if (!cancelled && cached?.movies?.length) {
-        setMovies(cached.movies);
-        setConnection(liveConnection);
-      }
-      // 2) A háttérben: friss lista a Jellyfinből.
+      if (cancelled) return;
+      if (cached?.movies?.length) setMovies(cached.movies);
+      setConnection(liveConnection);
+      // 2) A háttérben: friss lista a Jellyfinből (előbb könnyű lista, aztán a részletek).
       try {
-        const liveMovies = await fetchJellyfinMovies({
-          baseUrl: saved.baseUrl,
-          accessToken: saved.accessToken,
-          userId: saved.userId,
-        });
-        if (cancelled) return;
-        setMovies(liveMovies);
-        writeLibrary(saved.userId, liveMovies);
-        setConnection({
-          mode: 'live',
-          serverUrl: saved.serverUrl,
-          username: saved.username,
-          useProxy: saved.useProxy,
-          accessToken: saved.accessToken,
-          userId: saved.userId,
-          baseUrl: saved.baseUrl,
-          serverId: saved.serverId,
-        });
+        await loadLibrary(liveConnection, cached?.movies, () => cancelled);
       } catch (err) {
         if (cancelled) return;
         if (err?.status === 401 || err?.status === 403) {
@@ -158,7 +142,7 @@ export default function App() {
           setIsServerModalOpen(true);
         } else {
           // Hálózati vagy szerverhiba: a mentett belépés megmarad, a következő megnyitáskor újra próbálja.
-          if (!cached?.movies?.length) setConnection((prev) => ({ ...prev, ...saved, mode: 'disconnected' }));
+          if (!cached?.movies?.length) setConnection((prev) => ({ ...prev, mode: 'disconnected' }));
           showToast('A Jellyfin szerver most nem érhető el. A belépésed megmaradt, frissítsd később az oldalt.');
         }
       }
@@ -245,15 +229,40 @@ export default function App() {
     return `${base}/web/#/details?id=${encodeURIComponent(movie.id)}${sid}`;
   };
 
+  const [libraryStatus, setLibraryStatus] = useState('');
+
+  // Könyvtár betöltése két lépésben, időméréssel. A korábbi (gyorsítótárból jövő) részleteket megtartja,
+  // amíg a frissek meg nem érkeznek.
+  async function loadLibrary(conn, previous, isCancelled = () => false) {
+    const args = { baseUrl: conn.baseUrl, accessToken: conn.accessToken, userId: conn.userId };
+    setLibraryStatus('Könyvtár betöltése…');
+    try {
+      const t0 = performance.now();
+      const light = await fetchJellyfinMovies(args);
+      if (isCancelled()) return null;
+      const prevDetails = new Map(
+        (previous || [])
+          .filter((m) => m.detailsLoaded)
+          .map((m) => [m.id, { director: m.director, actors: m.actors, overview: m.overview, hasOverview: m.hasOverview, detailsLoaded: true }])
+      );
+      setMovies(mergeDetails(light, prevDetails));
+      const lightSec = ((performance.now() - t0) / 1000).toFixed(1);
+      setLibraryStatus('Szereplők és leírások betöltése…');
+      const t1 = performance.now();
+      const details = await fetchMovieDetails(args);
+      if (isCancelled()) return null;
+      const full = mergeDetails(light, details);
+      setMovies(full);
+      writeLibrary(conn.userId, full);
+      return { count: full.length, lightSec, detailSec: ((performance.now() - t1) / 1000).toFixed(1) };
+    } finally {
+      setLibraryStatus('');
+    }
+  }
+
   const reloadLibrary = async () => {
     if (connection.mode !== 'live') return;
-    const liveMovies = await fetchJellyfinMovies({
-      baseUrl: connection.baseUrl,
-      accessToken: connection.accessToken,
-      userId: connection.userId,
-    });
-    setMovies(liveMovies);
-    writeLibrary(connection.userId, liveMovies);
+    await loadLibrary(connection, movies);
   };
 
   const [addListMovie, setAddListMovie] = useState(null);
@@ -283,15 +292,10 @@ export default function App() {
   };
 
   const handleConnectLive = async ({ serverUrl, username, password, useProxy }) => {
+    const t0 = performance.now();
     const auth = await authenticateJellyfin({ serverUrl, username, password, useProxy });
-    const liveMovies = await fetchJellyfinMovies({
-      baseUrl: auth.baseUrl,
-      accessToken: auth.accessToken,
-      userId: auth.userId,
-    });
-    setMovies(liveMovies);
-    writeLibrary(auth.userId, liveMovies);
-    setConnection({
+    const authSec = ((performance.now() - t0) / 1000).toFixed(1);
+    const conn = {
       mode: 'live',
       serverUrl,
       username,
@@ -300,16 +304,19 @@ export default function App() {
       userId: auth.userId,
       baseUrl: auth.baseUrl,
       serverId: auth.serverId,
-    });
+    };
+    setConnection(conn);
     try {
-      localStorage.setItem(
-        STORAGE_SESSION_KEY,
-        JSON.stringify({ serverUrl, username, useProxy, ...auth })
-      );
+      localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify({ serverUrl, username, useProxy, ...auth }));
     } catch {
       /* ignore */
     }
-    showToast(`Csatlakozva: ${liveMovies.length} film betöltve a Jellyfin szerverről.`);
+    // A belépés kész: az ablak bezárul, a könyvtár a háttérben töltődik.
+    const cached = await readLibrary(auth.userId);
+    if (cached?.movies?.length) setMovies(cached.movies);
+    loadLibrary(conn, cached?.movies)
+      .then((r) => showToast(`Belépés ${authSec} mp · ${r.count} film ${r.lightSec} mp alatt, részletek ${r.detailSec} mp alatt.`))
+      .catch((err) => showToast('A könyvtár betöltése nem sikerült: ' + err.message));
   };
 
   const handleSwitchToDemo = () => {
@@ -640,7 +647,7 @@ export default function App() {
               }`}
             />
             <Server className="w-3.5 h-3.5" />
-            <span>{connection.mode === 'live' ? 'Jellyfin Élő' : connection.mode === 'demo' ? 'Demo Könyvtár' : 'Nincs kapcsolat'}</span>
+            <span>{libraryStatus || (connection.mode === 'live' ? 'Jellyfin Élő' : connection.mode === 'demo' ? 'Demo Könyvtár' : 'Nincs kapcsolat')}</span>
           </button>
         </div>
       </header>

@@ -29,7 +29,7 @@ export default function IdentifyPanel({ movies, connection, onReload, showToast 
 
   const candidates = useMemo(() => {
     const unidentified = movies.filter((m) => !m.tmdbId || looksLikeFileName(m.name));
-    const sparse = movies.filter((m) => m.tmdbId && !looksLikeFileName(m.name) && (!m.hasOverview || m.genres.length === 0));
+    const sparse = movies.filter((m) => m.detailsLoaded && m.tmdbId && !looksLikeFileName(m.name) && (!m.hasOverview || m.genres.length === 0));
     return { unidentified, sparse };
   }, [movies]);
 

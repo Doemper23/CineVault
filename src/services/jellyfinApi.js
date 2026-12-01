@@ -62,13 +62,14 @@ const LANG_NAMES = {
   tha: 'Thai', fas: 'Persian', per: 'Persian', ron: 'Romanian', rum: 'Romanian', cat: 'Catalan', isl: 'Icelandic',
 };
 
-export async function fetchJellyfinMovies({ baseUrl, accessToken, userId }) {
+// Két lépésben töltünk: a könnyű lista (cím, év, műfaj, plakát) gyorsan megjelenik, a nehéz mezők
+// (szereplők, leírás) utána érkeznek a fetchMovieDetails-szel.
+export async function fetchJellyfinMovies({ baseUrl, accessToken, userId, withDetails = false }) {
   const fields = [
-    'Overview',
+    ...(withDetails ? ['Overview', 'People'] : []),
     'Genres',
     'Tags',
     'ProductionLocations',
-    'People',
     'CommunityRating',
     'CriticRating',
     'OfficialRating',
@@ -149,9 +150,9 @@ export async function fetchJellyfinMovies({ baseUrl, accessToken, userId }) {
       genres: item.Genres || [],
       tags: item.Tags || [],
       countries: item.ProductionLocations || [],
-      director: directors.join(', ') || 'Ismeretlen rendező',
+      director: withDetails ? directors.join(', ') || 'Ismeretlen rendező' : '',
       actors,
-      overview: item.Overview || 'Nincs elérhető szinopszis a Jellyfin metaadatokban.',
+      overview: withDetails ? item.Overview || 'Nincs elérhető szinopszis a Jellyfin metaadatokban.' : '',
       played: Boolean(item.UserData?.Played),
       hasPrimaryImage: Boolean(item.ImageTags?.Primary),
       posterUrl: item.ImageTags?.Primary
@@ -160,6 +161,7 @@ export async function fetchJellyfinMovies({ baseUrl, accessToken, userId }) {
       tmdbId: item.ProviderIds?.Tmdb || item.ProviderIds?.tmdb || null,
       imdbId: item.ProviderIds?.Imdb || item.ProviderIds?.imdb || null,
       hasOverview: Boolean(item.Overview),
+      detailsLoaded: withDetails,
       audioLanguages: [
         ...new Set(
           (item.MediaStreams || [])
@@ -171,6 +173,18 @@ export async function fetchJellyfinMovies({ baseUrl, accessToken, userId }) {
       palette: palettes[idx % palettes.length],
     };
   });
+}
+
+export async function fetchMovieDetails({ baseUrl, accessToken, userId }) {
+  const full = await fetchJellyfinMovies({ baseUrl, accessToken, userId, withDetails: true });
+  return new Map(
+    full.map((m) => [m.id, { director: m.director, actors: m.actors, overview: m.overview, hasOverview: m.hasOverview, detailsLoaded: true }])
+  );
+}
+
+export function mergeDetails(movies, details) {
+  if (!details) return movies;
+  return movies.map((m) => (details.has(m.id) ? { ...m, ...details.get(m.id) } : m));
 }
 
 export async function syncListToJellyfinCollection({ baseUrl, accessToken, listName, movieIds }) {
