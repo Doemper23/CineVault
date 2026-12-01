@@ -19,6 +19,7 @@ import {
   X,
   Wand2,
   Tag,
+  RefreshCw,
 } from 'lucide-react';
 import { BASIC_GENRES, DEMO_MOVIES, JELLYFIN_SORT_OPTIONS } from './data/demoLibrary';
 import {
@@ -187,6 +188,7 @@ export default function App() {
     try {
       await signIn(loginEmail.trim(), loginPassword);
       setLoginPassword('');
+      setSbLoginOpen(false);
     } catch (err) {
       setLoginError(err.message);
     }
@@ -202,16 +204,19 @@ export default function App() {
     try {
       const res = await runSync({ movies, tagMap, limit, onProgress: setSyncStatus });
       await refreshTags();
-      setSyncStatus(
+      const msg =
         res.attempted === 0
           ? 'Nincs új vagy elavult címkéjű film, minden naprakész.'
           : `Kész: ${res.tagged} film címkézve${res.remaining ? `, ${res.remaining} még hátra` : ''}.${
               res.usedTmdb === false ? ' (TMDB nélkül futott.)' : ''
-            }`
-      );
+            }`;
+      setSyncStatus(msg);
+      showToast(msg);
     } catch (err) {
       await refreshTags();
-      setSyncStatus('Hiba: ' + err.message + ' Az eddig elkészült címkék megmaradtak, a szinkron folytatható.');
+      const msg = 'Hiba: ' + err.message + ' Az eddig elkészült címkék megmaradtak, a frissítés folytatható.';
+      setSyncStatus(msg);
+      showToast(msg);
     } finally {
       setSyncBusy(false);
     }
@@ -230,6 +235,13 @@ export default function App() {
   };
 
   const [libraryStatus, setLibraryStatus] = useState('');
+  const [smartQuery, setSmartQuery] = useState('');
+  const [smartLoading, setSmartLoading] = useState(false);
+  const [smartResult, setSmartResult] = useState(null);
+  const [createListOpen, setCreateListOpen] = useState(false);
+  const [newListName, setNewListName] = useState('');
+  const [showIdentify, setShowIdentify] = useState(false);
+  const [sbLoginOpen, setSbLoginOpen] = useState(false);
 
   // Könyvtár betöltése két lépésben, időméréssel. A korábbi (gyorsítótárból jövő) részleteket megtartja,
   // amíg a frissek meg nem érkeznek.
@@ -433,6 +445,38 @@ export default function App() {
       return true;
     });
   }, [movies, ruleCountry, ruleTag, ruleMinRating, ruleWatchedFilter]);
+
+  const handleSmartSearch = async () => {
+    const query = smartQuery.trim();
+    if (!query) return;
+    setSmartLoading(true);
+    setCreateListOpen(false);
+    try {
+      if (sbUser && tagMap.size > 0) {
+        const filters = await parseQuery(query);
+        const { picks, untagged } = searchWithTags(filters, movies, tagMap);
+        setSmartResult({ title: filters.title || query, note: filters.note, picks, untagged, source: 'tags' });
+      } else {
+        const r = await generateSmartListFromPrompt(query, movies);
+        setSmartResult({ title: r.suggestedTitle || query, note: '', picks: r.picks, untagged: 0, source: 'local' });
+      }
+    } catch (err) {
+      showToast('A keresés nem sikerült: ' + err.message);
+    } finally {
+      setSmartLoading(false);
+    }
+  };
+
+  const handleCreateSmartList = () => {
+    if (!smartResult || !newListName.trim()) return;
+    handleSaveCuratedList(
+      newListName.trim(),
+      `Okoskeresés: „${smartQuery.trim()}”`,
+      [],
+      smartResult.picks.map((p) => p.movie.id)
+    );
+    setCreateListOpen(false);
+  };
 
   const handleRunAiPrompt = async (customQuery) => {
     const query = (customQuery ?? aiPrompt).trim();
@@ -649,8 +693,60 @@ export default function App() {
             <Server className="w-3.5 h-3.5" />
             <span>{libraryStatus || (connection.mode === 'live' ? 'Jellyfin Élő' : connection.mode === 'demo' ? 'Demo Könyvtár' : 'Nincs kapcsolat')}</span>
           </button>
+          <button
+            type="button"
+            disabled={syncBusy}
+            onClick={() => (sbUser ? handleSync(null) : setSbLoginOpen(true))}
+            title={syncStatus || 'Új és elavult filmek címkézése az okoskeresőhöz'}
+            className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold border transition bg-slate-900 border-slate-700 text-slate-300 hover:border-amber-500/50 hover:text-amber-300 disabled:opacity-70"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${syncBusy ? 'animate-spin' : ''}`} />
+            <span>{sbUser ? (syncBusy ? syncStatus || 'Frissítés…' : 'Adatbázis frissítése') : 'Okoskereső belépés'}</span>
+          </button>
         </div>
       </header>
+
+      {sbLoginOpen && !sbUser && (
+        <div
+          onClick={() => setSbLoginOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-3"
+          >
+            <h2 className="text-sm font-bold text-white">Okoskereső belépés</h2>
+            <p className="text-xs text-slate-400">A CineBro-fiókod e-mail címe és jelszava.</p>
+            <input
+              id="sb-email"
+              type="email"
+              value={loginEmail}
+              onChange={(e) => setLoginEmail(e.target.value)}
+              placeholder="E-mail cím"
+              autoComplete="username"
+              className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
+            />
+            <input
+              id="sb-password"
+              type="password"
+              value={loginPassword}
+              onChange={(e) => setLoginPassword(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleSbLogin()}
+              placeholder="Jelszó"
+              autoComplete="current-password"
+              className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
+            />
+            {loginError && <p className="text-xs text-rose-400">{loginError}</p>}
+            <button
+              type="button"
+              onClick={handleSbLogin}
+              className="w-full rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2 text-sm transition"
+            >
+              Belépés
+            </button>
+          </div>
+        </div>
+      )}
 
       {toast && (
         <div className="fixed top-20 right-4 z-50 rounded-xl bg-slate-900 border border-amber-500/50 px-4 py-2.5 text-xs font-medium text-amber-200 shadow-2xl">
@@ -763,335 +859,165 @@ export default function App() {
         )}
 
         {activeTab === 'advanced' && (
-          <div className="space-y-6">
-            <section className="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-3">
-              <h2 className="text-sm font-bold text-white">Okoskeresés: címkeadatbázis</h2>
-              {!sbUser ? (
-                <div className="space-y-2">
-                  <p className="text-xs text-slate-400">
-                    Lépj be a CineBro-fiókoddal, hogy a keresés a címkézett adatbázist használja.
-                  </p>
-                  <div className="flex flex-col sm:flex-row gap-2">
-                    <input
-                      type="email"
-                      value={loginEmail}
-                      onChange={(e) => setLoginEmail(e.target.value)}
-                      placeholder="E-mail"
-                      autoComplete="username"
-                      className="flex-1 rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
-                    />
-                    <input
-                      type="password"
-                      value={loginPassword}
-                      onChange={(e) => setLoginPassword(e.target.value)}
-                      onKeyDown={(e) => e.key === 'Enter' && handleSbLogin()}
-                      placeholder="Jelszó"
-                      autoComplete="current-password"
-                      className="flex-1 rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
-                    />
-                    <button
-                      type="button"
-                      onClick={handleSbLogin}
-                      className="rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2 text-sm transition"
-                    >
-                      Belépés
-                    </button>
-                  </div>
-                  {loginError && <p className="text-xs text-rose-400">{loginError}</p>}
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  <p className="text-xs text-slate-400">
-                    Belépve: {sbUser.email}. Címkézett filmek: {taggedCount} / {movies.length}.
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      disabled={syncBusy}
-                      onClick={() => handleSync(30)}
-                      className="rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-100 font-semibold px-3.5 py-2 text-xs transition"
-                    >
-                      Próba (30 film)
-                    </button>
-                    <button
-                      type="button"
-                      disabled={syncBusy}
-                      onClick={() => handleSync(null)}
-                      className="rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-slate-950 font-bold px-3.5 py-2 text-xs transition"
-                    >
-                      Szinkron (összes új film)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => signOut()}
-                      className="rounded-xl border border-slate-700 text-slate-300 px-3.5 py-2 text-xs hover:border-slate-500 transition"
-                    >
-                      Kilépés
-                    </button>
-                  </div>
-                  {syncStatus && <p className="text-xs text-amber-300">{syncStatus}</p>}
-                </div>
-              )}
-              <p className="text-[10px] text-slate-500">
-                A filmadatok egy része a TMDB-ből származik. Ez a termék a TMDB API-t használja, de a TMDB nem támogatja
-                vagy hagyja jóvá.
-              </p>
-            </section>
-
-            {connection.mode === 'live' && (
-              <IdentifyPanel movies={movies} connection={connection} onReload={reloadLibrary} showToast={showToast} />
-            )}
-
-            <section className="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/40 border border-indigo-500/30 p-5">
-              <div className="flex items-center gap-2 mb-2">
-                <Wand2 className="w-5 h-5 text-amber-400" />
-                <h2 className="text-base sm:text-lg font-bold text-white">
-                  AI Okos Lista & Collection Generátor
-                </h2>
-              </div>
-              <p className="text-xs text-slate-400 mb-4">
-                Írd le természetes nyelven, milyen hangulatú, nemzetiségű vagy témájú listát állítson össze a katalógusodból.
-              </p>
-
-              <div className="flex flex-col sm:flex-row gap-2.5 mb-3">
+          <div className="space-y-4">
+            <div className="flex flex-col sm:flex-row gap-2.5">
+              <div className="relative flex-1">
+                <Sparkles className="w-4 h-4 text-amber-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
+                  id="smart-search"
                   type="text"
-                  value={aiPrompt}
-                  onChange={(e) => setAiPrompt(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleRunAiPrompt()}
-                  placeholder="Pl. Olasz filmek, Gasztro filmek, Meg nem nézett európai drámák 7.5 felett..."
-                  className="flex-1 rounded-xl bg-slate-950 border border-slate-800 px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:border-amber-500 focus:outline-none"
+                  value={smartQuery}
+                  onChange={(e) => setSmartQuery(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && handleSmartSearch()}
+                  placeholder="Okoskeresés, pl. Olaszország, magyar film, koncertfilmek, gasztro..."
+                  className="w-full rounded-xl bg-slate-900 border border-slate-800 pl-10 pr-9 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:border-amber-500 focus:outline-none"
                 />
-                <button
-                  type="button"
-                  onClick={() => handleRunAiPrompt()}
-                  disabled={aiLoading || !aiPrompt.trim()}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-slate-950 font-bold px-5 py-2.5 text-sm transition"
-                >
-                  <Sparkles className="w-4 h-4" />
-                  {aiLoading ? 'Válogatás...' : 'Lista generálása'}
-                </button>
-              </div>
-
-              <div className="flex flex-wrap gap-1.5">
-                {[
-                  'Olasz filmek',
-                  'Gasztro filmek',
-                  'Meg nem nézett európai drámák 7.5 felett',
-                  '90-es évek kultfilmjei',
-                  'Ázsiai mozi',
-                ].map((sample) => (
-                  <button
-                    key={sample}
-                    type="button"
-                    onClick={() => handleRunAiPrompt(sample)}
-                    className="rounded-full bg-slate-950/80 hover:bg-slate-800 border border-slate-800 px-3 py-1 text-xs text-slate-300 transition"
-                  >
-                    {sample}
-                  </button>
-                ))}
-              </div>
-
-              {aiResult && (
-                <div className="mt-5 pt-5 border-t border-slate-800/80 space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                      <h3 className="text-sm font-bold text-amber-300">{aiResult.description}</h3>
-                      <p className="text-xs text-slate-400">
-                        Kattints a pipára, ha mentés előtt kivennél vagy visszatennél egy filmet.
-                      </p>
-                    </div>
-
-                    {aiResult.picks.length > 0 && (
-                      <div className="flex items-center gap-2">
-                        <input
-                          type="text"
-                          value={aiSaveName}
-                          onChange={(e) => setAiSaveName(e.target.value)}
-                          className="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:border-amber-500 focus:outline-none"
-                        />
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleSaveCuratedList(
-                              aiSaveName,
-                              aiResult.description,
-                              ['ai-válogatás'],
-                              selectedAiIds
-                            )
-                          }
-                          disabled={selectedAiIds.length === 0}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-bold px-3.5 py-2 text-xs transition shrink-0"
-                        >
-                          <Plus className="w-3.5 h-3.5" />
-                          Mentés ({selectedAiIds.length})
-                        </button>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5">
-                    {aiResult.picks.map(({ movie, reason }) => {
-                      const checked = selectedAiIds.includes(movie.id);
-                      return (
-                        <div key={movie.id} className="relative">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setSelectedAiIds((prev) =>
-                                prev.includes(movie.id)
-                                  ? prev.filter((id) => id !== movie.id)
-                                  : [...prev, movie.id]
-                              )
-                            }
-                            className={`absolute -top-2 -right-2 z-20 w-7 h-7 rounded-full flex items-center justify-center shadow-lg border transition ${
-                              checked
-                                ? 'bg-emerald-500 border-emerald-300 text-slate-950'
-                                : 'bg-slate-900 border-slate-600 text-slate-400'
-                            }`}
-                            title="Belevétel a mentendő listába"
-                          >
-                            <Check className="w-4 h-4 stroke-[2.8]" />
-                          </button>
-                          <div className={checked ? '' : 'opacity-45'}>
-                            <MoviePosterCard
-                              movie={movie}
-                              isInAnyList={isMovieInAnyList(movie.id)}
-                              onOpenAddList={setAddListMovie}
-                              onSelectMovie={setDetailMovie}
-                              badgeText={reason}
-                            />
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </section>
-
-            <section className="rounded-2xl bg-slate-900/90 border border-slate-800 p-5 space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Tag className="w-4 h-4 text-amber-400" />
-                  <h2 className="text-base font-bold text-white">Manuális Címke & Szabályépítő</h2>
-                </div>
-                {(ruleCountry || ruleTag || ruleMinRating > 0 || ruleWatchedFilter !== 'all') && (
+                {smartQuery && (
                   <button
                     type="button"
                     onClick={() => {
-                      setRuleCountry('');
-                      setRuleTag('');
-                      setRuleMinRating(0);
-                      setRuleWatchedFilter('all');
+                      setSmartQuery('');
+                      setSmartResult(null);
                     }}
-                    className="text-xs text-amber-400 hover:underline"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
                   >
-                    Szabályok alaphelyzetbe
+                    <X className="w-4 h-4" />
                   </button>
                 )}
               </div>
+              <button
+                type="button"
+                onClick={() => handleSmartSearch()}
+                disabled={smartLoading || !smartQuery.trim()}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-slate-950 font-bold px-5 py-2.5 text-sm transition"
+              >
+                <Search className="w-4 h-4" />
+                {smartLoading ? 'Keresés…' : 'Keresés'}
+              </button>
+            </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                <div>
-                  <label className="block text-xs text-slate-400 mb-1">Gyártási ország</label>
-                  <select
-                    value={ruleCountry}
-                    onChange={(e) => setRuleCountry(e.target.value)}
-                    className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
-                  >
-                    <option value="">Bármely ország</option>
-                    {availableCountries.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+            {!sbUser && (
+              <p className="text-xs text-slate-400">
+                Az okoskereséshez lépj be a CineBro-fiókoddal a fejléc „Okoskereső belépés” gombjával. Addig egyszerű
+                kulcsszavas keresés fut.
+              </p>
+            )}
 
-                <div>
-                  <label className="block text-xs text-slate-400 mb-1">Címke (#tag)</label>
-                  <select
-                    value={ruleTag}
-                    onChange={(e) => setRuleTag(e.target.value)}
-                    className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
-                  >
-                    <option value="">Bármely címke</option>
-                    {availableTags.map((t) => (
-                      <option key={t} value={t}>
-                        #{t}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs text-slate-400 mb-1">
-                    Minimum IMDb: <span className="text-amber-400 font-bold">{ruleMinRating || 'Nincs'}</span>
-                  </label>
-                  <input
-                    type="range"
-                    min="0"
-                    max="9"
-                    step="0.5"
-                    value={ruleMinRating}
-                    onChange={(e) => setRuleMinRating(parseFloat(e.target.value))}
-                    className="w-full accent-amber-500 mt-2"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs text-slate-400 mb-1">Megtekintettség</label>
-                  <select
-                    value={ruleWatchedFilter}
-                    onChange={(e) => setRuleWatchedFilter(e.target.value)}
-                    className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
-                  >
-                    <option value="all">Mindegy</option>
-                    <option value="unwatched">Csak meg nem nézett</option>
-                    <option value="watched">Csak látott</option>
-                  </select>
-                </div>
-              </div>
-
-              {ruleMatchedMovies.length > 0 && (
-                <div className="pt-4 border-t border-slate-800 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-300">
-                      {ruleMatchedMovies.length} film felel meg a szabályoknak
-                    </span>
+            {smartResult && (
+              <div className="space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-white">
+                      {smartResult.picks.length} találat
+                      {smartResult.source === 'local' ? ' (egyszerű keresés)' : ''}
+                    </p>
+                    {smartResult.note && <p className="text-xs text-slate-400">{smartResult.note}</p>}
+                    {smartResult.untagged > 0 && (
+                      <p className="text-xs text-slate-500">
+                        {smartResult.untagged} film még nincs címkézve, ezek kimaradhattak. Futtasd az adatbázis frissítését.
+                      </p>
+                    )}
+                  </div>
+                  {smartResult.picks.length > 0 && !createListOpen && (
                     <button
                       type="button"
-                      onClick={() =>
-                        handleSaveCuratedList(
-                          [ruleCountry, ruleTag ? `#${ruleTag}` : ''].filter(Boolean).join(' ') ||
-                            'Szűrt gyűjtemény',
-                          'Manuális szabályépítővel mentett lista',
-                          [ruleTag].filter(Boolean),
-                          ruleMatchedMovies.map((m) => m.id)
-                        )
-                      }
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-3.5 py-1.5 text-xs transition"
+                      onClick={() => {
+                        setNewListName(smartResult.title || smartQuery);
+                        setCreateListOpen(true);
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-4 py-2 text-xs transition shrink-0"
                     >
                       <Plus className="w-3.5 h-3.5" />
-                      Mentés új listaként
+                      Lista létrehozása a találatokkal
                     </button>
-                  </div>
+                  )}
+                </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5">
-                    {ruleMatchedMovies.map((movie) => (
-                      <MoviePosterCard
-                        key={movie.id}
-                        movie={movie}
-                        isInAnyList={isMovieInAnyList(movie.id)}
-                        onOpenAddList={setAddListMovie}
-                        onSelectMovie={setDetailMovie}
-                      />
+                {createListOpen && (
+                  <div className="rounded-xl border border-emerald-500/40 bg-slate-900 p-3 flex flex-col sm:flex-row gap-2 sm:items-center">
+                    <label htmlFor="new-list-name" className="text-xs text-slate-300 shrink-0">
+                      Mi legyen a lista neve?
+                    </label>
+                    <input
+                      id="new-list-name"
+                      type="text"
+                      autoFocus
+                      value={newListName}
+                      onChange={(e) => setNewListName(e.target.value)}
+                      onKeyDown={(e) => e.key === 'Enter' && handleCreateSmartList()}
+                      className="flex-1 min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
+                    />
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={handleCreateSmartList}
+                        disabled={!newListName.trim()}
+                        className="rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-bold px-4 py-2 text-xs transition"
+                      >
+                        Létrehozás ({smartResult.picks.length} film)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCreateListOpen(false)}
+                        className="rounded-lg border border-slate-700 text-slate-300 px-3 py-2 text-xs hover:border-slate-500 transition"
+                      >
+                        Mégse
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {smartResult.picks.length === 0 ? (
+                  <div className="rounded-2xl bg-slate-900/60 border border-slate-800 p-10 text-center">
+                    <p className="text-slate-300 font-medium">Nincs találat.</p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5 sm:gap-4">
+                    {smartResult.picks.map(({ movie, reason }) => (
+                      <div key={movie.id} className="space-y-1 min-w-0">
+                        <MoviePosterCard
+                          movie={movie}
+                          isInAnyList={isMovieInAnyList(movie.id)}
+                          onOpenAddList={setAddListMovie}
+                          onSelectMovie={setDetailMovie}
+                        />
+                        {reason && <p className="text-[10px] text-slate-500 leading-snug">{reason}</p>}
+                      </div>
                     ))}
                   </div>
-                </div>
-              )}
-            </section>
+                )}
+              </div>
+            )}
+
+            {connection.mode === 'live' && (
+              <div className="pt-4 border-t border-slate-800/80">
+                <button
+                  type="button"
+                  onClick={() => setShowIdentify((v) => !v)}
+                  className="text-xs text-slate-400 hover:text-slate-200 underline"
+                >
+                  {showIdentify ? 'Azonosítatlan filmek elrejtése' : 'Azonosítatlan filmek javítása'}
+                </button>
+                {showIdentify && (
+                  <div className="mt-3">
+                    <IdentifyPanel movies={movies} connection={connection} onReload={reloadLibrary} showToast={showToast} />
+                  </div>
+                )}
+              </div>
+            )}
+
+            {sbUser && (
+              <p className="text-[11px] text-slate-500">
+                Okoskereső: belépve ({sbUser.email}), címkézett filmek: {taggedCount} / {movies.length}.{' '}
+                <button type="button" onClick={() => signOut()} className="underline hover:text-slate-300">
+                  Kilépés
+                </button>
+              </p>
+            )}
+            <p className="text-[10px] text-slate-600">
+              A filmadatok egy része a TMDB-ből származik. Ez a termék a TMDB API-t használja, de a TMDB nem támogatja
+              vagy hagyja jóvá.
+            </p>
           </div>
         )}
 

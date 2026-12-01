@@ -2,7 +2,7 @@ import { supabase } from './supabaseClient';
 import { BASIC_GENRES } from '../data/demoLibrary';
 
 // Az Edge Function SCHEMA_VERSION értékével egyezzen; ennél régebbi címkék újracímkézésre kerülnek.
-export const TAG_SCHEMA_VERSION = 3;
+export const TAG_SCHEMA_VERSION = 4;
 
 export async function signIn(email, password) {
   const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -92,7 +92,6 @@ const COUNTRY_ALIASES = {
   america: 'united states',
   uk: 'united kingdom',
   'great britain': 'united kingdom',
-  england: 'united kingdom',
   'hong kong sar china': 'hong kong',
   'south korea': 'korea',
   'republic of korea': 'korea',
@@ -113,6 +112,7 @@ const HU_NAMES = {
   german: 'német', sweden: 'Svédország', swedish: 'svéd', norway: 'Norvégia', norwegian: 'norvég', denmark: 'Dánia',
   danish: 'dán', finland: 'Finnország', finnish: 'finn', iceland: 'Izland', icelandic: 'izlandi', spain: 'Spanyolország',
   spanish: 'spanyol', 'united states': 'USA', english: 'angol', 'united kingdom': 'Egyesült Királyság',
+  scotland: 'Skócia', wales: 'Wales', england: 'Anglia', 'northern ireland': 'Észak-Írország',
   hungary: 'Magyarország', hungarian: 'magyar', japan: 'Japán', japanese: 'japán', korea: 'Dél-Korea', korean: 'koreai',
   china: 'Kína', chinese: 'kínai', 'hong kong': 'Hongkong', cantonese: 'kantoni', russia: 'Oroszország', russian: 'orosz',
   poland: 'Lengyelország', polish: 'lengyel', 'czech republic': 'Csehország', czech: 'cseh', iran: 'Irán', persian: 'perzsa',
@@ -171,12 +171,12 @@ export function searchWithTags(filters, movies, tagMap) {
       // ismeretlen, mert a szinkronsávok (pl. magyar) különben hamis találatot adnának.
       const langs = t.orig_lang ? [t.orig_lang] : [...t.spoken, ...(movie.audioLanguages || [])];
       if (f.set_in.length) {
-        if (!hasAny(t.set_in, f.set_in)) continue;
+        if (!hasAny([...t.set_in, ...t.places], f.set_in)) continue;
         reasons.push(`Játszódik: ${f.set_in.map(huName).join(', ')}`);
         score += 5;
       }
       if (f.places.length) {
-        if (!hasAny(t.places, f.places)) continue;
+        if (!hasAny([...t.places, ...t.set_in], f.places)) continue;
         reasons.push(`Helyszín: ${f.places.join(', ')}`);
         score += 3;
       }
@@ -196,16 +196,21 @@ export function searchWithTags(filters, movies, tagMap) {
         score += 5;
       }
       if (f.cinema.length) {
-        // Nemzeti mozi: az eredeti nyelv dönt; ha az nem ismert, akkor a gyártó ország (koprodukció esetén csak ha egyedül).
-        const hit = f.cinema.find((c) =>
-          t.orig_lang
-            ? c.language && eq(t.orig_lang, c.language)
-            : c.country && hasAny(t.produced_in, [c.country]) && t.produced_in.length <= 2
-        );
+        // „magyar film”, „olasz film”: a készítők ÉS a nyelv a szabály. A gyártó országok között szerepeljen
+        // az ország, és a film eredeti nyelve egyezzen (ha az eredeti nyelv ismeretlen, a gyártás dönt).
+        const hit = f.cinema.find((c) => {
+          const madeThere = c.country ? hasAny(t.produced_in, [c.country]) : true;
+          const langOk = !c.language || !t.orig_lang || eq(t.orig_lang, c.language);
+          return madeThere && langOk;
+        });
         if (!hit) continue;
         const adj = huName(hit.language || hit.country);
-        reasons.push(`${adj.charAt(0).toUpperCase()}${adj.slice(1)} film${t.orig_lang ? ` (eredeti nyelv: ${huName(t.orig_lang)})` : ''}`);
-        score += 5;
+        reasons.push(
+          `${adj.charAt(0).toUpperCase()}${adj.slice(1)} film (gyártás: ${t.produced_in.map(huName).join(', ')}${
+            t.orig_lang ? `; eredeti nyelv: ${huName(t.orig_lang)}` : ''
+          })`
+        );
+        score += t.produced_in.length === 1 ? 7 : 5;
       }
       if (f.themes.length) {
         const matched = f.themes.filter((th) => t.themes.includes(th));
