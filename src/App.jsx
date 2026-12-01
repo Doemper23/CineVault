@@ -35,7 +35,7 @@ import SortModal from './components/SortModal';
 import AddToListModal from './components/AddToListModal';
 import MovieDetailModal from './components/MovieDetailModal';
 import { supabase } from './services/supabaseClient';
-import { signIn, signOut, loadTags, parseQuery, runSync, searchWithTags, TAG_SCHEMA_VERSION } from './services/tagSearch';
+import { signIn, signOut, loadTags, parseQuery, runSync, searchWithTags, describeFilters, TAG_SCHEMA_VERSION } from './services/tagSearch';
 import IdentifyPanel from './components/IdentifyPanel';
 import { readLibrary, writeLibrary } from './services/libraryCache';
 import ServerConnectModal from './components/ServerConnectModal';
@@ -460,8 +460,17 @@ export default function App() {
     try {
       if (sbUser && tagMap.size > 0) {
         const filters = await parseQuery(query);
-        const { picks, untagged } = searchWithTags(filters, movies, tagMap);
-        setSmartResult({ title: filters.title || query, note: filters.note, picks, untagged, source: 'tags' });
+        const { picks, untagged, empty } = searchWithTags(filters, movies, tagMap);
+        const understood = describeFilters(filters);
+        setSmartResult({
+          title: filters.title || query,
+          note: [understood ? `Értelmezés: ${understood}` : '', empty ? 'Ebből nem tudtam szűrőt készíteni, fogalmazd meg másképp.' : '', filters.note]
+            .filter(Boolean)
+            .join(' — '),
+          picks,
+          untagged,
+          source: 'tags',
+        });
       } else {
         const r = await generateSmartListFromPrompt(query, movies);
         setSmartResult({ title: r.suggestedTitle || query, note: '', picks: r.picks, untagged: 0, source: 'local' });

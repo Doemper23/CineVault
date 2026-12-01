@@ -130,6 +130,10 @@ export function searchWithTags(filters, movies, tagMap) {
     f.set_in.length || f.produced_in.length || f.spoken.length || f.cinema.length || f.places.length || f.themes.length;
   const picks = [];
   let untagged = 0;
+  const hasAnyFilter =
+    tagBased || f.genres.length || f.text_terms.length || f.year_min || f.year_max || f.min_rating || f.watched !== 'any';
+  // Ha az értelmezés egyetlen szűrőt sem adott, ne adjuk vissza a teljes könyvtárat „találatként”.
+  if (!hasAnyFilter) return { picks: [], untagged: 0, empty: true };
   // A kért műfajokat a CineVault alapzsánereire képezzük le (pl. Krimi = Crime/Bűnügyi).
   const genreDefs = f.genres
     .map((g) => {
@@ -237,4 +241,22 @@ export function searchWithTags(filters, movies, tagMap) {
 
   picks.sort((a, b) => b.score - a.score);
   return { picks, untagged };
+}
+
+// Az értelmezett szűrők emberi nyelven, hogy látszódjon, mit keresett a kereső.
+export function describeFilters(f) {
+  const parts = [];
+  if (f.set_in.length) parts.push(`játszódik: ${f.set_in.map(huName).join(', ')}`);
+  if (f.places.length) parts.push(`helyszín: ${f.places.map(huName).join(', ')}`);
+  if (f.cinema.length) parts.push(`film származása: ${f.cinema.map((c) => `${huName(c.country)} + ${huName(c.language)} nyelv`).join(', ')}`);
+  if (f.produced_in.length) parts.push(`gyártás: ${f.produced_in.map(huName).join(', ')}`);
+  if (f.spoken.length) parts.push(`eredeti nyelv: ${f.spoken.map(huName).join(', ')}`);
+  if (f.themes.length) parts.push(`téma: ${f.themes.join(', ')}`);
+  if (f.genres.length) parts.push(`műfaj: ${f.genres.join(', ')}`);
+  if (f.year_min || f.year_max) parts.push(`év: ${f.year_min || ''}–${f.year_max || ''}`);
+  if (f.min_rating) parts.push(`értékelés ≥ ${f.min_rating}`);
+  if (f.watched === 'unwatched') parts.push('még nem látott');
+  if (f.watched === 'watched') parts.push('már látott');
+  if (f.text_terms.length) parts.push(`szöveg: ${f.text_terms.join(', ')}`);
+  return parts.join(' · ');
 }
