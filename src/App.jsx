@@ -31,6 +31,8 @@ import MoviePosterCard from './components/MoviePosterCard';
 import SortModal from './components/SortModal';
 import AddToListModal from './components/AddToListModal';
 import MovieDetailModal from './components/MovieDetailModal';
+import { supabase } from './services/supabaseClient';
+import { signIn, signOut, loadTags, parseQuery, runSync, searchWithTags } from './services/tagSearch';
 import ServerConnectModal from './components/ServerConnectModal';
 
 const STORAGE_LISTS_KEY = 'cinevault_custom_lists_v1';
@@ -129,6 +131,64 @@ export default function App() {
       cancelled = true;
     };
   }, []);
+
+  const [sbUser, setSbUser] = useState(null);
+  const [tagMap, setTagMap] = useState(new Map());
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [loginError, setLoginError] = useState('');
+  const [syncBusy, setSyncBusy] = useState(false);
+  const [syncStatus, setSyncStatus] = useState('');
+
+  const refreshTags = async () => {
+    try {
+      setTagMap(await loadTags());
+    } catch (err) {
+      setSyncStatus(err.message);
+    }
+  };
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setSbUser(data.session?.user ?? null));
+    const { data: sub } = supabase.auth.onAuthStateChange((_evt, session) => {
+      setSbUser(session?.user ?? null);
+    });
+    return () => sub.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (sbUser) refreshTags();
+    else setTagMap(new Map());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sbUser?.id]);
+
+  const handleSbLogin = async () => {
+    setLoginError('');
+    try {
+      await signIn(loginEmail.trim(), loginPassword);
+      setLoginPassword('');
+    } catch (err) {
+      setLoginError(err.message);
+    }
+  };
+
+  const handleSync = async (limit) => {
+    setSyncBusy(true);
+    setSyncStatus('Indítás…');
+    try {
+      const res = await runSync({ limit, onProgress: setSyncStatus });
+      await refreshTags();
+      setSyncStatus(
+        `Kész: ${res.tagged_total} / ${res.total} film címkézve${res.remaining ? `, ${res.remaining} még hátra` : ''}.${
+          res.used_tmdb === false ? ' (TMDB nélkül futott.)' : ''
+        }`
+      );
+    } catch (err) {
+      setSyncStatus('Hiba: ' + err.message);
+    } finally {
+      setSyncBusy(false);
+    }
+  };
 
   const [addListMovie, setAddListMovie] = useState(null);
   const [detailMovie, setDetailMovie] = useState(null);
@@ -304,7 +364,25 @@ export default function App() {
     if (customQuery) setAiPrompt(customQuery);
     setAiLoading(true);
     try {
-      const result = await generateSmartListFromPrompt(query, movies);
+      let result = null;
+      if (sbUser && tagMap.size > 0) {
+        try {
+          const filters = await parseQuery(query);
+          const { picks, untagged } = searchWithTags(filters, movies, tagMap);
+          result = {
+            suggestedTitle: filters.title || query,
+            description:
+              `${filters.title || query}: ${picks.length} találat.` +
+              (filters.note ? ` ${filters.note}` : '') +
+              (untagged ? ` (${untagged} film még címkézetlen.)` : ''),
+            picks,
+            source: 'tags',
+          };
+        } catch (err) {
+          showToast('Okoskeresés nem elérhető, helyi keresés fut: ' + err.message);
+        }
+      }
+      if (!result) result = await generateSmartListFromPrompt(query, movies);
       setAiResult(result);
       setSelectedAiIds(result.picks.map((p) => p.movie.id));
       setAiSaveName(result.suggestedTitle);
@@ -610,6 +688,80 @@ export default function App() {
 
         {activeTab === 'advanced' && (
           <div className="space-y-6">
+            <section className="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-3">
+              <h2 className="text-sm font-bold text-white">Okoskeresés: címkeadatbázis</h2>
+              {!sbUser ? (
+                <div className="space-y-2">
+                  <p className="text-xs text-slate-400">
+                    Lépj be a CineBro-fiókoddal, hogy a keresés a címkézett adatbázist használja.
+                  </p>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="email"
+                      value={loginEmail}
+                      onChange={(e) => setLoginEmail(e.target.value)}
+                      placeholder="E-mail"
+                      autoComplete="username"
+                      className="flex-1 rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
+                    />
+                    <input
+                      type="password"
+                      value={loginPassword}
+                      onChange={(e) => setLoginPassword(e.target.value)}
+                      onKeyDown={(e) => e.key === 'Enter' && handleSbLogin()}
+                      placeholder="Jelszó"
+                      autoComplete="current-password"
+                      className="flex-1 rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleSbLogin}
+                      className="rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2 text-sm transition"
+                    >
+                      Belépés
+                    </button>
+                  </div>
+                  {loginError && <p className="text-xs text-rose-400">{loginError}</p>}
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  <p className="text-xs text-slate-400">
+                    Belépve: {sbUser.email}. Címkézett filmek: {tagMap.size} / {movies.length}.
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      disabled={syncBusy}
+                      onClick={() => handleSync(30)}
+                      className="rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-100 font-semibold px-3.5 py-2 text-xs transition"
+                    >
+                      Próba (30 film)
+                    </button>
+                    <button
+                      type="button"
+                      disabled={syncBusy}
+                      onClick={() => handleSync(null)}
+                      className="rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-slate-950 font-bold px-3.5 py-2 text-xs transition"
+                    >
+                      Szinkron (összes új film)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => signOut()}
+                      className="rounded-xl border border-slate-700 text-slate-300 px-3.5 py-2 text-xs hover:border-slate-500 transition"
+                    >
+                      Kilépés
+                    </button>
+                  </div>
+                  {syncStatus && <p className="text-xs text-amber-300">{syncStatus}</p>}
+                </div>
+              )}
+              <p className="text-[10px] text-slate-500">
+                A filmadatok egy része a TMDB-ből származik. Ez a termék a TMDB API-t használja, de a TMDB nem támogatja
+                vagy hagyja jóvá.
+              </p>
+            </section>
+
             <section className="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/40 border border-indigo-500/30 p-5">
               <div className="flex items-center gap-2 mb-2">
                 <Wand2 className="w-5 h-5 text-amber-400" />

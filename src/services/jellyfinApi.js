@@ -36,6 +36,14 @@ export async function authenticateJellyfin({ serverUrl, username, password, useP
   };
 }
 
+const LANG_NAMES = {
+  ita: 'Italian', eng: 'English', fra: 'French', fre: 'French', deu: 'German', ger: 'German', spa: 'Spanish',
+  jpn: 'Japanese', kor: 'Korean', zho: 'Chinese', chi: 'Chinese', hun: 'Hungarian', rus: 'Russian', por: 'Portuguese',
+  swe: 'Swedish', dan: 'Danish', nor: 'Norwegian', fin: 'Finnish', pol: 'Polish', ces: 'Czech', cze: 'Czech',
+  nld: 'Dutch', dut: 'Dutch', tur: 'Turkish', ell: 'Greek', gre: 'Greek', heb: 'Hebrew', ara: 'Arabic', hin: 'Hindi',
+  tha: 'Thai', fas: 'Persian', per: 'Persian', ron: 'Romanian', rum: 'Romanian', cat: 'Catalan', isl: 'Icelandic',
+};
+
 export async function fetchJellyfinMovies({ baseUrl, accessToken, userId }) {
   const fields = [
     'Overview',
@@ -51,9 +59,10 @@ export async function fetchJellyfinMovies({ baseUrl, accessToken, userId }) {
     'RunTimeTicks',
     'UserData',
     'OriginalTitle',
+    'MediaStreams',
   ].join(',');
 
-  const PAGE_SIZE = 500;
+  const PAGE_SIZE = 200;
   const items = [];
   let startIndex = 0;
   let total = Infinity;
@@ -130,6 +139,14 @@ export async function fetchJellyfinMovies({ baseUrl, accessToken, userId }) {
       posterUrl: item.ImageTags?.Primary
         ? `${baseUrl}/Items/${item.Id}/Images/Primary?fillHeight=600&fillWidth=400&quality=90&api_key=${accessToken}`
         : null,
+      audioLanguages: [
+        ...new Set(
+          (item.MediaStreams || [])
+            .filter((st) => st.Type === 'Audio' && st.Language)
+            .map((st) => LANG_NAMES[String(st.Language).toLowerCase()])
+            .filter(Boolean)
+        ),
+      ],
       palette: palettes[idx % palettes.length],
     };
   });
