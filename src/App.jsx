@@ -213,7 +213,7 @@ export default function App() {
       const msg =
         res.attempted === 0
           ? 'Nincs új vagy elavult címkéjű film, minden naprakész.'
-          : `Kész: ${res.tagged} film címkézve${res.remaining ? `, ${res.remaining} még hátra` : ''}.${
+          : `Kész: ${res.tagged} film címkézve${res.refined ? `, ${res.refined} pontosítva Opusszal` : ''}${res.remaining ? `, ${res.remaining} még hátra` : ''}.${
               res.usedTmdb === false ? ' (TMDB nélkül futott.)' : ''
             }`;
       setSyncStatus(msg);

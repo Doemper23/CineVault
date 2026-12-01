@@ -2,7 +2,9 @@ import { supabase } from './supabaseClient';
 import { BASIC_GENRES } from '../data/demoLibrary';
 
 // Az Edge Function SCHEMA_VERSION értékével egyezzen; ennél régebbi címkék újracímkézésre kerülnek.
-export const TAG_SCHEMA_VERSION = 4;
+export const TAG_SCHEMA_VERSION = 5;
+const PRECISE_MODEL = 'claude-opus-5-5';
+const LOW_CONFIDENCE = 0.6;
 
 export async function signIn(email, password) {
   const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -20,7 +22,7 @@ export async function loadTags() {
   for (let from = 0; from < 20000; from += PAGE) {
     const { data, error } = await supabase
       .from('cb_movie_tags')
-      .select('jellyfin_id,set_in,places,produced_in,spoken,orig_lang,themes,keywords,confidence,schema_version,manual_override')
+      .select('jellyfin_id,set_in,places,produced_in,spoken,orig_lang,themes,keywords,confidence,schema_version,manual_override,tag_model')
       .order('jellyfin_id')
       .range(from, from + PAGE - 1);
     if (error) throw new Error('A címkék betöltése nem sikerült: ' + error.message);
@@ -58,30 +60,53 @@ export function moviesNeedingTags(movies, tagMap) {
   });
 }
 
+function toPayload(m) {
+  return {
+    jellyfin_id: m.id,
+    title: m.name,
+    original_title: m.originalTitle !== m.name ? m.originalTitle : undefined,
+    year: m.year || undefined,
+    genres: m.genres,
+    tags: m.tags,
+    people: [m.director, ...(m.actors || [])].filter((x) => x && x !== 'Ismeretlen rendező'),
+    overview: m.hasOverview ? m.overview : undefined,
+    tmdb_id: m.tmdbId || undefined,
+  };
+}
+
+// Két fázis: 1) Sonnet minden új/elavult filmre; 2) Opus azokra, amelyeknél a Sonnet bizonytalan volt.
 export async function runSync({ movies, tagMap, limit = null, onProgress }) {
   const todoAll = moviesNeedingTags(movies, tagMap);
   const todo = limit ? todoAll.slice(0, limit) : todoAll;
-  const BATCH = 12;
   let tagged = 0;
   let usedTmdb = null;
-  for (let i = 0; i < todo.length; i += BATCH) {
-    const batch = todo.slice(i, i + BATCH).map((m) => ({
-      jellyfin_id: m.id,
-      title: m.name,
-      original_title: m.originalTitle !== m.name ? m.originalTitle : undefined,
-      year: m.year || undefined,
-      genres: m.genres,
-      tags: m.tags,
-      people: [m.director, ...m.actors].filter((x) => x && x !== 'Ismeretlen rendező'),
-      overview: m.hasOverview ? m.overview : undefined,
-      tmdb_id: m.tmdbId || undefined,
-    }));
-    const res = await invoke('cinevault-tag', { movies: batch });
+  const lowConf = new Set(
+    movies
+      .filter((m) => {
+        const t = tagMap.get(m.id);
+        return t && t.schema_version >= TAG_SCHEMA_VERSION && t.tag_model !== PRECISE_MODEL && !t.manual_override && (t.confidence ?? 0) < LOW_CONFIDENCE;
+      })
+      .map((m) => m.id)
+  );
+
+  for (let i = 0; i < todo.length; i += 12) {
+    const res = await invoke('cinevault-tag', { tier: 'standard', movies: todo.slice(i, i + 12).map(toPayload) });
     tagged += res.tagged_now;
     usedTmdb = res.used_tmdb;
+    for (const r of res.results || []) if ((r.confidence ?? 0) < LOW_CONFIDENCE) lowConf.add(r.id);
     onProgress?.(`Címkézés: ${tagged} / ${todo.length}`);
   }
-  return { tagged, attempted: todo.length, remaining: todoAll.length - tagged, usedTmdb };
+
+  const byId = new Map(movies.map((m) => [m.id, m]));
+  const refine = [...lowConf].map((id) => byId.get(id)).filter(Boolean);
+  let refined = 0;
+  for (let i = 0; i < refine.length; i += 8) {
+    const res = await invoke('cinevault-tag', { tier: 'precise', movies: refine.slice(i, i + 8).map(toPayload) });
+    refined += res.tagged_now;
+    onProgress?.(`Pontosítás (Opus): ${refined} / ${refine.length}`);
+  }
+
+  return { tagged, refined, attempted: todo.length + refine.length, remaining: todoAll.length - tagged, usedTmdb };
 }
 
 // Országnevek egységesítése (a TMDB és a modell eltérő alakokat használ).

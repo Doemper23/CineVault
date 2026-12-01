@@ -3,7 +3,13 @@
 // Titkos változók: ANTHROPIC_API_KEY (kötelező), TMDB_API_KEY (opcionális).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-const SCHEMA_VERSION = 4;
+const SCHEMA_VERSION = 5;
+
+// Két fokozat: 'standard' = Sonnet minden filmre, 'precise' = Opus a bizonytalan (alacsony confidence) filmekre.
+const TIERS: Record<string, { model: string; effort: string; batch: number }> = {
+  standard: { model: 'claude-sonnet-5-5', effort: 'low', batch: 12 },
+  precise: { model: 'claude-opus-5-5', effort: 'medium', batch: 8 },
+};
 
 const THEMES = [
   'food-cooking','restaurants-chefs','wine-drink','beer-brewing','travel-road-trip','holiday-vacation','romance','family',
@@ -82,15 +88,37 @@ async function fetchTmdb(key: string, id: string): Promise<Tmdb | null> {
   }
 }
 
-async function callClaude(apiKey: string, model: string, system: string, user: string) {
-  const r = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model, max_tokens: 6000, system, messages: [{ role: 'user', content: user }] }),
-    signal: AbortSignal.timeout(120000),
-  });
+async function callClaude(apiKey: string, model: string, effort: string, system: string, user: string) {
+  const send = (withFallback: boolean) =>
+    fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        // Ha a modell biztonsági okból elutasítaná a kérést, a szerver automatikusan másik modellel próbálja.
+        ...(withFallback ? { 'anthropic-beta': 'server-side-fallback-2026-07-01' } : {}),
+      },
+      body: JSON.stringify({
+        model,
+        max_tokens: 16000,
+        output_config: { effort },
+        ...(withFallback ? { fallbacks: 'default' } : {}),
+        system,
+        messages: [{ role: 'user', content: user }],
+      }),
+      signal: AbortSignal.timeout(140000),
+    });
+  let r = await send(true);
+  if (r.status === 400) {
+    const t = await r.text();
+    // Ha a fallback-paraméter itt nem elérhető, nélküle próbáljuk újra.
+    if (/fallback/i.test(t)) r = await send(false);
+    else throw Object.assign(new Error('anthropic 400'), { status: 400, detail: t.slice(0, 300) });
+  }
   if (!r.ok) throw Object.assign(new Error('anthropic ' + r.status), { status: r.status, detail: (await r.text()).slice(0, 300) });
   const d = await r.json();
+  if (d.stop_reason === 'refusal') throw new Error('A modell elutasította a kérést.');
   return (d.content ?? []).filter((b: { type: string }) => b.type === 'text').map((b: { text: string }) => b.text).join('\n');
 }
 
@@ -120,9 +148,10 @@ Deno.serve(async (req: Request) => {
   const { data: adminRow } = await sb.from('admins').select('user_id').eq('user_id', u.user.id).maybeSingle();
   if (!adminRow) return json(403, { error: 'forbidden', message: 'Ehhez admin jogosultság kell.' });
 
-  let body: { movies?: unknown } = {};
+  let body: { movies?: unknown; tier?: string } = {};
   try { body = await req.json(); } catch { /* üres */ }
-  const todo = (Array.isArray(body.movies) ? body.movies : []).slice(0, 20)
+  const tier = TIERS[body.tier ?? 'standard'] ?? TIERS.standard;
+  const todo = (Array.isArray(body.movies) ? body.movies : []).slice(0, tier.batch)
     .map((m) => cleanMovie(m as Record<string, unknown>)).filter((m): m is Movie => m !== null);
   if (!todo.length) return json(400, { error: 'bad_request', message: 'Nincs címkézendő film a kérésben.' });
 
@@ -131,9 +160,6 @@ Deno.serve(async (req: Request) => {
   const tmdbKey = Deno.env.get('TMDB_API_KEY') ?? '';
 
   try {
-    const { data: settings } = await sb.from('cb_settings').select('model').eq('id', 1).maybeSingle();
-    const model = settings?.model ?? 'claude-haiku-5-5';
-
     const tmdbMap = new Map<string, Tmdb | null>();
     if (tmdbKey) {
       await Promise.all(todo.map(async (m) => { if (m.tmdb_id) tmdbMap.set(m.jellyfin_id, await fetchTmdb(tmdbKey, m.tmdb_id)); }));
@@ -147,7 +173,7 @@ Deno.serve(async (req: Request) => {
       };
     });
 
-    const text = await callClaude(anthropicKey, model, SYSTEM, JSON.stringify(payload));
+    const text = await callClaude(anthropicKey, tier.model, tier.effort, SYSTEM, JSON.stringify(payload));
     const m = /\[[\s\S]*\]/.exec(text);
     if (!m) throw new Error('A modell nem adott JSON-t.');
     const parsed = JSON.parse(m[0]) as Record<string, unknown>[];
@@ -166,13 +192,16 @@ Deno.serve(async (req: Request) => {
         themes: list(p.themes, 8, true).filter((x) => THEME_SET.has(x)),
         keywords: (t?.keywords ?? []).map((k) => k.toLowerCase()),
         confidence: typeof p.confidence === 'number' ? Math.min(1, Math.max(0, p.confidence)) : null,
-        schema_version: SCHEMA_VERSION, manual_override: false, tagged_at: new Date().toISOString(),
+        schema_version: SCHEMA_VERSION, manual_override: false, tagged_at: new Date().toISOString(), tag_model: tier.model,
       });
     }
     if (!rows.length) throw new Error('A modell válasza nem tartalmazott érvényes címkéket.');
     const { error: upErr } = await sb.from('cb_movie_tags').upsert(rows, { onConflict: 'jellyfin_id' });
     if (upErr) throw upErr;
-    return json(200, { ok: true, tagged_now: rows.length, missed: [...ids], schema_version: SCHEMA_VERSION, used_tmdb: Boolean(tmdbKey) });
+    return json(200, {
+      ok: true, tagged_now: rows.length, missed: [...ids], schema_version: SCHEMA_VERSION, used_tmdb: Boolean(tmdbKey), model: tier.model,
+      results: rows.map((r) => ({ id: r.jellyfin_id, confidence: r.confidence })),
+    });
   } catch (e) {
     const status = (e as { status?: number })?.status;
     const detail = String((e as { detail?: string })?.detail ?? (e as Error)?.message ?? e).slice(0, 300);
