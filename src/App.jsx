@@ -181,7 +181,7 @@ export default function App() {
       setSyncStatus(
         `Kész: ${res.tagged_total} / ${res.total} film címkézve${res.remaining ? `, ${res.remaining} még hátra` : ''}.${
           res.used_tmdb === false ? ' (TMDB nélkül futott.)' : ''
-        }`
+        }${res.catalogWarning || ''}`
       );
     } catch (err) {
       setSyncStatus('Hiba: ' + err.message);

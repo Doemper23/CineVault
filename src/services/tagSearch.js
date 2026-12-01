@@ -41,14 +41,21 @@ export async function parseQuery(query) {
 // Kézi szinkron: előbb a Jellyfin -> cb_movies frissítés, aztán a hiányzó címkék pótlása.
 export async function runSync({ limit = null, onProgress }) {
   onProgress?.('Jellyfin-könyvtár frissítése…');
-  await invoke('cinebro-sync', {});
+  let catalogWarning = '';
+  try {
+    await invoke('cinebro-sync', {});
+  } catch (err) {
+    // A címkézés a már szinkronizált cb_movies táblából is tud dolgozni.
+    catalogWarning = ` (A Jellyfin-frissítés nem sikerült: ${err.message} A meglévő adatbázis alapján folytattam.)`;
+    onProgress?.('Jellyfin-frissítés kihagyva, címkézés indul…');
+  }
   let last = null;
   for (let guard = 0; guard < 400; guard++) {
     last = await invoke('cinevault-tag', { batch: 12, ...(limit ? { limit } : {}) });
     onProgress?.(`Címkézés: ${last.tagged_total} / ${limit ? Math.min(limit, last.total) : last.total}`);
     if (last.tagged_now === 0 || last.remaining === 0) break;
   }
-  return last;
+  return { ...last, catalogWarning };
 }
 
 const eq = (a, b) => a.toLowerCase() === b.toLowerCase();
