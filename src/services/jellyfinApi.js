@@ -77,16 +77,14 @@ export async function fetchJellyfinMovies({ baseUrl, accessToken, userId }) {
     'RunTimeTicks',
     'UserData',
     'OriginalTitle',
-    'MediaStreams',
     'ProviderIds',
   ].join(',');
 
-  const PAGE_SIZE = 200;
-  const items = [];
-  let startIndex = 0;
-  let total = Infinity;
+  // Az első lap megadja az összes darabszámot, a többi lapot párhuzamosan kérjük le.
+  const PAGE_SIZE = 250;
+  const CONCURRENCY = 4;
 
-  while (startIndex < total) {
+  const fetchPage = async (startIndex) => {
     const params = new URLSearchParams({
       IncludeItemTypes: 'Movie',
       Recursive: 'true',
@@ -95,25 +93,26 @@ export async function fetchJellyfinMovies({ baseUrl, accessToken, userId }) {
       SortOrder: 'Ascending',
       StartIndex: String(startIndex),
       Limit: String(PAGE_SIZE),
+      EnableImageTypes: 'Primary',
+      ImageTypeLimit: '1',
     });
-
     const res = await fetch(`${baseUrl}/Users/${userId}/Items?${params.toString()}`, {
-      headers: {
-        ...CLIENT_HEADERS,
-        'X-Emby-Token': accessToken,
-      },
+      headers: { ...CLIENT_HEADERS, 'X-Emby-Token': accessToken },
     });
-
     if (!res.ok) {
       throw Object.assign(new Error(`Könyvtár lekérési hiba (${res.status})`), { status: res.status });
     }
+    return res.json();
+  };
 
-    const data = await res.json();
-    const page = data.Items || [];
-    items.push(...page);
-    total = typeof data.TotalRecordCount === 'number' ? data.TotalRecordCount : items.length;
-    if (page.length === 0) break;
-    startIndex += page.length;
+  const first = await fetchPage(0);
+  const items = [...(first.Items || [])];
+  const total = typeof first.TotalRecordCount === 'number' ? first.TotalRecordCount : items.length;
+  const starts = [];
+  for (let i = items.length; i < total; i += PAGE_SIZE) starts.push(i);
+  for (let i = 0; i < starts.length; i += CONCURRENCY) {
+    const pages = await Promise.all(starts.slice(i, i + CONCURRENCY).map(fetchPage));
+    for (const p of pages) items.push(...(p.Items || []));
   }
 
   const palettes = [

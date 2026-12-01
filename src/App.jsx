@@ -34,6 +34,7 @@ import MovieDetailModal from './components/MovieDetailModal';
 import { supabase } from './services/supabaseClient';
 import { signIn, signOut, loadTags, parseQuery, runSync, searchWithTags, TAG_SCHEMA_VERSION } from './services/tagSearch';
 import IdentifyPanel from './components/IdentifyPanel';
+import { readLibrary, writeLibrary } from './services/libraryCache';
 import ServerConnectModal from './components/ServerConnectModal';
 
 const STORAGE_LISTS_KEY = 'cinevault_custom_lists_v1';
@@ -107,6 +108,23 @@ export default function App() {
         setIsServerModalOpen(true);
         return;
       }
+      const liveConnection = {
+        mode: 'live',
+        serverUrl: saved.serverUrl,
+        username: saved.username,
+        useProxy: saved.useProxy,
+        accessToken: saved.accessToken,
+        userId: saved.userId,
+        baseUrl: saved.baseUrl,
+        serverId: saved.serverId,
+      };
+      // 1) Azonnal: a legutóbb betöltött könyvtár a böngésző gyorsítótárából.
+      const cached = await readLibrary(saved.userId);
+      if (!cancelled && cached?.movies?.length) {
+        setMovies(cached.movies);
+        setConnection(liveConnection);
+      }
+      // 2) A háttérben: friss lista a Jellyfinből.
       try {
         const liveMovies = await fetchJellyfinMovies({
           baseUrl: saved.baseUrl,
@@ -115,6 +133,7 @@ export default function App() {
         });
         if (cancelled) return;
         setMovies(liveMovies);
+        writeLibrary(saved.userId, liveMovies);
         setConnection({
           mode: 'live',
           serverUrl: saved.serverUrl,
@@ -134,10 +153,12 @@ export default function App() {
           } catch {
             /* ignore */
           }
+          setMovies([]);
+          setConnection((prev) => ({ ...prev, mode: 'disconnected', accessToken: '', userId: '' }));
           setIsServerModalOpen(true);
         } else {
           // Hálózati vagy szerverhiba: a mentett belépés megmarad, a következő megnyitáskor újra próbálja.
-          setConnection((prev) => ({ ...prev, ...saved, mode: 'disconnected' }));
+          if (!cached?.movies?.length) setConnection((prev) => ({ ...prev, ...saved, mode: 'disconnected' }));
           showToast('A Jellyfin szerver most nem érhető el. A belépésed megmaradt, frissítsd később az oldalt.');
         }
       }
@@ -232,6 +253,7 @@ export default function App() {
       userId: connection.userId,
     });
     setMovies(liveMovies);
+    writeLibrary(connection.userId, liveMovies);
   };
 
   const [addListMovie, setAddListMovie] = useState(null);
@@ -268,6 +290,7 @@ export default function App() {
       userId: auth.userId,
     });
     setMovies(liveMovies);
+    writeLibrary(auth.userId, liveMovies);
     setConnection({
       mode: 'live',
       serverUrl,
