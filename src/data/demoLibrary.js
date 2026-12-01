@@ -10,9 +10,23 @@ export const BASIC_GENRES = [
   { id: 'documentary', label: 'Dokumentum', match: ['Documentary', 'Dokumentum'] },
   { id: 'animation', label: 'Animáció', match: ['Animation', 'Animáció'] },
   { id: 'horror', label: 'Horror', match: ['Horror'] },
-  { id: 'musical', label: 'Musical', match: ['Musical'], themes: ['musical'] },
-  { id: 'standup', label: 'Stand-up', match: ['Stand-up', 'Stand Up', 'Standup'], themes: ['standup'] },
-  { id: 'music', label: 'Zene', match: ['Music', 'Zene'], themes: ['music-documentary'] },
+  { id: 'musical', label: 'Musical', match: ['Musical'], themes: ['musical'], tags: ['musical', 'stage musical', 'jukebox musical'] },
+  {
+    id: 'standup',
+    label: 'Stand-up',
+    match: ['Stand-up', 'Stand Up', 'Standup'],
+    themes: ['standup'],
+    // A TMDB kulcsszavai (a Jellyfin címkeként tárolja). A 'stand-up comedian' szándékosan nincs benne:
+    // az játékfilmekre is rákerül, amelyek csak egy humoristáról szólnak.
+    tags: ['stand-up comedy', 'stand up comedy', 'stand-up special', 'comedy special', 'stand-up', 'standup'],
+  },
+  {
+    id: 'music',
+    label: 'Zene',
+    match: ['Music', 'Zene'],
+    themes: ['music-documentary'],
+    tags: ['concert film', 'concert', 'music documentary', 'rockumentary', 'live performance', 'band', 'tour', 'heavy metal', 'rock band'],
+  },
 ];
 
 export const JELLYFIN_SORT_OPTIONS = [

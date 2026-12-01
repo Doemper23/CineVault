@@ -315,7 +315,8 @@ export default function App() {
       if (genreDef && genreDef.id !== 'all') {
         const hasGenre =
           m.genres.some((g) => genreDef.match.some((target) => g.toLowerCase().includes(target.toLowerCase()))) ||
-          Boolean(genreDef.themes && genreDef.themes.some((th) => tagMap.get(m.id)?.themes?.includes(th)));
+          Boolean(genreDef.themes && genreDef.themes.some((th) => tagMap.get(m.id)?.themes?.includes(th))) ||
+          Boolean(genreDef.tags && m.tags.some((t) => genreDef.tags.includes(t.toLowerCase())));
         if (!hasGenre) return false;
       }
 

@@ -152,7 +152,8 @@ export function searchWithTags(filters, movies, tagMap) {
       const ok = genreDefs.some(
         (g) =>
           movie.genres.some((mg) => g.match.some((x) => mg.toLowerCase().includes(x.toLowerCase()))) ||
-          (g.themes && t0 && g.themes.some((th) => t0.themes.includes(th)))
+          (g.themes && t0 && g.themes.some((th) => t0.themes.includes(th))) ||
+          (g.tags && movie.tags.some((x) => g.tags.includes(x.toLowerCase())))
       );
       if (!ok) continue;
     }
