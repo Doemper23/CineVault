@@ -1,0 +1,151 @@
+const CLIENT_HEADERS = {
+  'Content-Type': 'application/json',
+  'X-Emby-Authorization':
+    'MediaBrowser Client="CineVault", Device="WebBrowser", DeviceId="cinevault-web-client-01", Version="1.0.0"',
+};
+
+export function resolveBaseUrl(serverUrl, useProxy = false) {
+  if (useProxy) {
+    return '/jellyfin-proxy';
+  }
+  return (serverUrl || '').replace(/\/+$/, '');
+}
+
+export async function authenticateJellyfin({ serverUrl, username, password, useProxy = false }) {
+  const baseUrl = resolveBaseUrl(serverUrl, useProxy);
+  const res = await fetch(`${baseUrl}/Users/AuthenticateByName`, {
+    method: 'POST',
+    headers: CLIENT_HEADERS,
+    body: JSON.stringify({
+      Username: username,
+      Pw: password,
+    }),
+  });
+
+  if (!res.ok) {
+    throw new Error(`Belépési hiba (${res.status}): Ellenőrizd a felhasználónevet, jelszót vagy a CORS proxy beállítást.`);
+  }
+
+  const data = await res.json();
+  return {
+    accessToken: data.AccessToken,
+    userId: data.User?.Id,
+    userName: data.User?.Name || username,
+    serverId: data.ServerId,
+    baseUrl,
+  };
+}
+
+export async function fetchJellyfinMovies({ baseUrl, accessToken, userId }) {
+  const fields = [
+    'Overview',
+    'Genres',
+    'Tags',
+    'ProductionLocations',
+    'People',
+    'CommunityRating',
+    'CriticRating',
+    'OfficialRating',
+    'PremiereDate',
+    'DateCreated',
+    'RunTimeTicks',
+    'UserData',
+    'OriginalTitle',
+  ].join(',');
+
+  const params = new URLSearchParams({
+    IncludeItemTypes: 'Movie',
+    Recursive: 'true',
+    Fields: fields,
+    SortBy: 'SortName',
+    SortOrder: 'Ascending',
+    Limit: '500',
+  });
+
+  const res = await fetch(`${baseUrl}/Users/${userId}/Items?${params.toString()}`, {
+    headers: {
+      ...CLIENT_HEADERS,
+      'X-Emby-Token': accessToken,
+    },
+  });
+
+  if (!res.ok) {
+    throw new Error(`Könyvtár lekérési hiba (${res.status})`);
+  }
+
+  const data = await res.json();
+  const items = data.Items || [];
+
+  const palettes = [
+    ['#1e3a8a', '#3b82f6', '#dbeafe'],
+    ['#7c2d12', '#f59e0b', '#fef3c7'],
+    ['#064e3b', '#10b981', '#d1fae5'],
+    ['#581c87', '#c084fc', '#f3e8ff'],
+    ['#881337', '#fb7185', '#ffe4e6'],
+  ];
+
+  return items.map((item, idx) => {
+    const people = item.People || [];
+    const directors = people.filter((p) => p.Type === 'Director').map((p) => p.Name);
+    const actors = people
+      .filter((p) => p.Type === 'Actor')
+      .slice(0, 5)
+      .map((p) => p.Name);
+
+    const runtimeMinutes = item.RunTimeTicks ? Math.round(item.RunTimeTicks / 600000000) : 0;
+
+    return {
+      id: item.Id,
+      name: item.Name,
+      originalTitle: item.OriginalTitle || item.Name,
+      year: item.ProductionYear || (item.PremiereDate ? new Date(item.PremiereDate).getFullYear() : 0),
+      premiereDate: item.PremiereDate || '',
+      dateCreated: item.DateCreated || '',
+      datePlayed: item.UserData?.LastPlayedDate || null,
+      playCount: item.UserData?.PlayCount || 0,
+      runtimeMinutes,
+      communityRating: item.CommunityRating || 0,
+      criticRating: item.CriticRating || 0,
+      officialRating: item.OfficialRating || 'NR',
+      genres: item.Genres || [],
+      tags: item.Tags || [],
+      countries: item.ProductionLocations || [],
+      director: directors.join(', ') || 'Ismeretlen rendező',
+      actors,
+      overview: item.Overview || 'Nincs elérhető szinopszis a Jellyfin metaadatokban.',
+      played: Boolean(item.UserData?.Played),
+      hasPrimaryImage: Boolean(item.ImageTags?.Primary),
+      posterUrl: item.ImageTags?.Primary
+        ? `${baseUrl}/Items/${item.Id}/Images/Primary?fillHeight=600&fillWidth=400&quality=90&api_key=${accessToken}`
+        : null,
+      palette: palettes[idx % palettes.length],
+    };
+  });
+}
+
+export async function syncListToJellyfinCollection({ baseUrl, accessToken, listName, movieIds }) {
+  const realIds = movieIds.filter((id) => !id.startsWith('demo-'));
+  if (realIds.length === 0) {
+    throw new Error('Csak élő Jellyfin szerverről származó filmek szinkronizálhatók Collectionként.');
+  }
+
+  const params = new URLSearchParams({
+    Name: listName,
+    Ids: realIds.join(','),
+    IsLocked: 'false',
+  });
+
+  const res = await fetch(`${baseUrl}/Collections?${params.toString()}`, {
+    method: 'POST',
+    headers: {
+      ...CLIENT_HEADERS,
+      'X-Emby-Token': accessToken,
+    },
+  });
+
+  if (!res.ok) {
+    throw new Error(`Jellyfin Collection létrehozási hiba (${res.status})`);
+  }
+
+  return await res.json();
+}
