@@ -1,0 +1,38 @@
+# Dömetéka (volt CineVault)
+
+Személyes mozikatalógus a saját Jellyfin-könyvtárhoz: keresés, okoskereső (Supabase-címkék), saját listák, Watchlist.
+Egyetlen felhasználó (Döme) használja.
+
+## Élő cím és élesítés
+- **https://dometeka.domapp.link** (a régi `cinevault.domapp.link` 302-vel ide irányít, `functions/_middleware.js`).
+- Hosting: Cloudflare Pages, `dometeka` projekt, GitHubhoz kötve. **Az élesítés = push az alapértelmezett ágra**
+  (`claude/ecstatic-hypatia-4vbscx`), build: `npm run build` → `dist`, Node 22. A munka külön `claude/…` ágon folyjon,
+  és csak jóváhagyás után kerüljön az alapértelmezett ágra.
+- Tartalék: a régi Netlify-oldal (https://cinevault-jellyfin.netlify.app) 2026-12-15-ig marad, utána törölhető. Már nem frissül.
+
+## Jellyfin-továbbító
+- `functions/jellyfin-proxy/[[path]].js` (Pages Function): a `/jellyfin-proxy/*` kéréseket változatlanul továbbítja a
+  `https://doemper.ocean.usbx.me/jellyfin` címre (metódus, fejlécek, query, törzs; a válasz is változatlan).
+  A cél felülírható a `JELLYFIN_UPSTREAM` környezeti változóval. Csak API-hívások és posztertképek mennek rajta, videó nem.
+- Helyi fejlesztéshez a `vite.config.js` proxyja ugyanezt csinálja.
+
+## Belépés és adattárolás
+- Egyetlen belépés: a Dömetéka-fiók (Supabase Auth, e-mail + jelszó; a régi CineBro-belépés).
+- `public.dm_user_data` (felhasználónként egy sor, RLS: csak a saját sor): `custom_lists`, `watchlist`, `jellyfin`
+  (szerver, felhasználó, Jellyfin-kulcs, **eszközazonosító**). Minden eszköz ugyanazt a Jellyfin-kulcsot és eszközazonosítót
+  használja, ezért más eszközön nem kell Jellyfin-jelszó; új Jellyfin-belépés csak 401/403-nál kell.
+- A böngészőben csak a Supabase-munkamenet, az eszközazonosító és a könyvtár gyorsítótára (IndexedDB) marad; listaadat nem.
+- A Jellyfin `X-Emby-Authorization` fejlécében a `Client="CineVault"` szándékosan változatlan (eszköz-azonosság).
+- Supabase-projekt: `yykrimvaagjqqovkdjfo` (közös az ETELE Termek és a Rossz Kedv Esetére appal; más app tábláihoz ne nyúlj).
+  Edge functionök: `supabase/functions/cinevault-search`, `cinevault-tag` (CORS `*`).
+
+## Színvilág
+- Kék–lila márkaszín: `brand` skála a `tailwind.config.js`-ben; kiemelő gombok `from-blue-500 to-violet-600` átmenettel.
+  A kapcsolat-állapot pötty szándékosan borostyán (figyelmeztetés).
+
+## Fejlesztés
+```bash
+npm ci
+npm run dev     # http://localhost:5173
+npm run build
+```
