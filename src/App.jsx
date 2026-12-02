@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
   Film,
   Sparkles,
@@ -39,9 +39,8 @@ import { signIn, signOut, loadTags, parseQuery, runSync, searchWithTags, describ
 import IdentifyPanel from './components/IdentifyPanel';
 import { readLibrary, writeLibrary } from './services/libraryCache';
 import ServerConnectModal from './components/ServerConnectModal';
+import { loadUserData, saveUserData, readLegacyData, clearLegacyData } from './services/userData';
 
-const STORAGE_LISTS_KEY = 'cinevault_custom_lists_v1';
-const STORAGE_WATCHLIST_KEY = 'cinevault_watchlist_v1';
 const STORAGE_SESSION_KEY = 'cinevault_session_v1';
 
 const DEFAULT_SERVER_URL = 'https://doemper.ocean.usbx.me/jellyfin';
@@ -72,31 +71,13 @@ export default function App() {
   const [randomSeed, setRandomSeed] = useState(1);
   const [isSortModalOpen, setIsSortModalOpen] = useState(false);
 
-  const [customLists, setCustomLists] = useState(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_LISTS_KEY);
-      return saved ? JSON.parse(saved) : INITIAL_LISTS;
-    } catch {
-      return INITIAL_LISTS;
-    }
-  });
-
-  const [watchlist, setWatchlist] = useState(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_WATCHLIST_KEY);
-      return saved ? JSON.parse(saved) : INITIAL_WATCHLIST;
-    } catch {
-      return INITIAL_WATCHLIST;
-    }
-  });
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_LISTS_KEY, JSON.stringify(customLists));
-  }, [customLists]);
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_WATCHLIST_KEY, JSON.stringify(watchlist));
-  }, [watchlist]);
+  // A saját listák és a figyelőlista a Supabase-ben tárolódnak (services/userData.js),
+  // a böngészőben csak a munkamenet idejére vannak a memóriában.
+  const [customLists, setCustomLists] = useState(INITIAL_LISTS);
+  const [watchlist, setWatchlist] = useState(INITIAL_WATCHLIST);
+  // 'signed-out' | 'loading' | 'ready' | 'error'
+  const [dataState, setDataState] = useState('signed-out');
+  const [dataError, setDataError] = useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -177,6 +158,131 @@ export default function App() {
     return () => sub.subscription.unsubscribe();
   }, []);
 
+  // --- Listák és figyelőlista: betöltés/mentés a Supabase-ből/be ---
+  const listsRef = useRef(customLists);
+  const watchRef = useRef(watchlist);
+  listsRef.current = customLists;
+  watchRef.current = watchlist;
+  const loadedForRef = useRef(null); // annak a felhasználónak az id-ja, akinek az adatai a memóriában vannak
+  const skipSaveRef = useRef(false); // a távoli adat betöltése ne indítson mentést
+  const pendingSaveRef = useRef(null); // időzített mentés
+
+  const applyRemote = (lists, watch) => {
+    skipSaveRef.current = true;
+    setCustomLists(Array.isArray(lists) ? lists : []);
+    setWatchlist(Array.isArray(watch) ? watch : []);
+  };
+
+  const mergeLists = (base, extra) => {
+    const out = base.map((l) => ({ ...l, movieIds: [...(l.movieIds || [])] }));
+    for (const l of extra) {
+      const hit = out.find((x) => x.id === l.id);
+      if (!hit) out.push(l);
+      else hit.movieIds = [...new Set([...hit.movieIds, ...(l.movieIds || [])])];
+    }
+    return out;
+  };
+  const mergeWatch = (base, extra) => [...base, ...extra.filter((w) => !base.some((b) => b.movieId === w.movieId))];
+
+  const flushSave = async () => {
+    if (!pendingSaveRef.current) return;
+    clearTimeout(pendingSaveRef.current);
+    pendingSaveRef.current = null;
+    const uid = loadedForRef.current;
+    if (!uid) return;
+    try {
+      await saveUserData(uid, { customLists: listsRef.current, watchlist: watchRef.current });
+      setDataError('');
+    } catch (err) {
+      setDataError(err.message);
+      showToast(err.message);
+    }
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!sbUser) {
+      // Kijelentkezéskor a memóriából is törlődik (más ne lássa ugyanazon a gépen).
+      if (loadedForRef.current) applyRemote([], []);
+      loadedForRef.current = null;
+      setDataState('signed-out');
+      return undefined;
+    }
+    setDataState('loading');
+    (async () => {
+      try {
+        const row = await loadUserData();
+        if (cancelled) return;
+        const legacy = readLegacyData();
+        // A belépés előtt (memóriában) és a régen böngészőben tárolt tételek nem vesznek el: összefésüljük.
+        const extraLists = mergeLists(legacy.customLists, listsRef.current);
+        const extraWatch = mergeWatch(legacy.watchlist, watchRef.current);
+        const baseLists = Array.isArray(row?.custom_lists) ? row.custom_lists : [];
+        const baseWatch = Array.isArray(row?.watchlist) ? row.watchlist : [];
+        const lists = mergeLists(baseLists, extraLists);
+        const watch = mergeWatch(baseWatch, extraWatch);
+        const changed = !row || JSON.stringify(lists) !== JSON.stringify(baseLists) || JSON.stringify(watch) !== JSON.stringify(baseWatch);
+        if (changed) await saveUserData(sbUser.id, { customLists: lists, watchlist: watch });
+        if (cancelled) return;
+        clearLegacyData();
+        applyRemote(lists, watch);
+        loadedForRef.current = sbUser.id;
+        setDataError('');
+        setDataState('ready');
+      } catch (err) {
+        if (cancelled) return;
+        setDataError(err.message);
+        setDataState('error');
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sbUser?.id]);
+
+  // Minden változás után rövid késleltetéssel mentünk.
+  useEffect(() => {
+    if (dataState !== 'ready' || !sbUser || loadedForRef.current !== sbUser.id) return;
+    if (skipSaveRef.current) {
+      skipSaveRef.current = false;
+      return;
+    }
+    clearTimeout(pendingSaveRef.current);
+    pendingSaveRef.current = setTimeout(flushSave, 400);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [customLists, watchlist, dataState]);
+
+  // Lap elrejtésekor azonnal mentünk; visszatéréskor frissítünk (ha közben másik eszközön változott).
+  useEffect(() => {
+    const onVis = async () => {
+      if (document.visibilityState === 'hidden') {
+        flushSave();
+        return;
+      }
+      if (dataState !== 'ready' || pendingSaveRef.current || !loadedForRef.current) return;
+      try {
+        const row = await loadUserData();
+        if (pendingSaveRef.current || !row) return;
+        if (
+          JSON.stringify(row.custom_lists) !== JSON.stringify(listsRef.current) ||
+          JSON.stringify(row.watchlist) !== JSON.stringify(watchRef.current)
+        ) {
+          applyRemote(row.custom_lists, row.watchlist);
+        }
+      } catch {
+        /* a következő alkalommal újra próbálja */
+      }
+    };
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('pagehide', flushSave);
+    return () => {
+      document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener('pagehide', flushSave);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dataState]);
+
   useEffect(() => {
     if (sbUser) refreshTags();
     else setTagMap(new Map());
@@ -187,7 +293,7 @@ export default function App() {
     setLoginError('');
     if (!loginEmail.includes('@')) {
       setLoginError(
-        'Ide az e-mail címed kell (amivel a CineBro-ba regisztráltál), nem felhasználónév. A „cinebro” a Jellyfin-felhasználó neve, az itt nem működik.'
+        'Ide az e-mail címed kell (a Dömetéka-fiókodé, ugyanaz, mint a régi CineBro-belépés), nem felhasználónév. A „cinebro” a Jellyfin-felhasználó neve, az itt nem működik.'
       );
       return;
     }
@@ -667,6 +773,25 @@ export default function App() {
     );
   };
 
+
+  const storageBanner =
+    dataState === 'ready' ? null : (
+      <div
+        className={`rounded-xl border px-4 py-3 text-sm ${
+          dataState === 'error' ? 'border-rose-500/40 bg-rose-500/10 text-rose-200' : 'border-brand-500/30 bg-brand-500/10 text-slate-200'
+        }`}
+      >
+        {dataState === 'signed-out' && (
+          <>
+            A listák és a Watchlist a fiókodban tárolódnak. <strong>Lépj be</strong> a fejléc „Okoskereső belépés” gombjával,
+            különben az itt végzett változtatások csak addig maradnak meg, amíg a lap nyitva van (belépéskor hozzáadódnak a fiókodhoz).
+          </>
+        )}
+        {dataState === 'loading' && 'Listák betöltése a fiókodból…'}
+        {dataState === 'error' && <>A listák betöltése nem sikerült: {dataError}. Frissítsd az oldalt, vagy lépj ki és be.</>}
+      </div>
+    );
+
   const currentSortLabel =
     JELLYFIN_SORT_OPTIONS.find((o) => o.id === sortBy)?.label || 'Név';
 
@@ -732,7 +857,7 @@ export default function App() {
           >
             <h2 className="text-sm font-bold text-white">Okoskereső belépés</h2>
             <p className="text-xs text-slate-400">
-              A CineBro-fiókod <strong className="text-slate-200">e-mail címe</strong> és jelszava (nem a Jellyfin-belépés).
+              A Dömetéka-fiókod (a régi CineBro-belépés) <strong className="text-slate-200">e-mail címe</strong> és jelszava (nem a Jellyfin-belépés).
             </p>
             <input
               id="sb-email"
@@ -917,7 +1042,7 @@ export default function App() {
 
             {!sbUser && (
               <p className="text-xs text-slate-400">
-                Az okoskereséshez lépj be a CineBro-fiókoddal a fejléc „Okoskereső belépés” gombjával. Addig egyszerű
+                Az okoskereséshez lépj be a Dömetéka-fiókoddal a fejléc „Okoskereső belépés” gombjával. Addig egyszerű
                 kulcsszavas keresés fut.
               </p>
             )}
@@ -1042,6 +1167,7 @@ export default function App() {
 
         {activeTab === 'lists' && (
           <div className="space-y-5">
+            {storageBanner}
             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
               {customLists.map((list) => {
                 const active = activeCustomList?.id === list.id;
@@ -1220,6 +1346,7 @@ export default function App() {
 
         {activeTab === 'watchlist' && (
           <div className="space-y-4">
+            {storageBanner}
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-lg font-bold text-white">Watchlist</h2>
