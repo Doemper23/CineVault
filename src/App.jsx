@@ -20,6 +20,7 @@ import {
   Wand2,
   Tag,
   RefreshCw,
+  LogOut,
 } from 'lucide-react';
 import { BASIC_GENRES, DEMO_MOVIES, JELLYFIN_SORT_OPTIONS } from './data/demoLibrary';
 import {
@@ -28,6 +29,8 @@ import {
   fetchMovieDetails,
   mergeDetails,
   syncListToJellyfinCollection,
+  setDeviceId,
+  getCurrentDeviceId,
 } from './services/jellyfinApi';
 import { generateSmartListFromPrompt } from './services/smartListEngine';
 import MoviePosterCard from './components/MoviePosterCard';
@@ -39,9 +42,16 @@ import { signIn, signOut, loadTags, parseQuery, runSync, searchWithTags, describ
 import IdentifyPanel from './components/IdentifyPanel';
 import { readLibrary, writeLibrary } from './services/libraryCache';
 import ServerConnectModal from './components/ServerConnectModal';
-import { loadUserData, saveUserData, readLegacyData, clearLegacyData } from './services/userData';
+import {
+  loadUserData,
+  saveUserData,
+  saveJellyfin,
+  readLegacyData,
+  clearLegacyData,
+  readLegacySession,
+  clearLegacySession,
+} from './services/userData';
 
-const STORAGE_SESSION_KEY = 'cinevault_session_v1';
 
 const DEFAULT_SERVER_URL = 'https://doemper.ocean.usbx.me/jellyfin';
 
@@ -79,60 +89,47 @@ export default function App() {
   const [dataState, setDataState] = useState('signed-out');
   const [dataError, setDataError] = useState('');
 
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      let saved = null;
-      try {
-        saved = JSON.parse(localStorage.getItem(STORAGE_SESSION_KEY) || 'null');
-      } catch {
-        saved = null;
-      }
-      if (!saved?.accessToken) {
-        setIsServerModalOpen(true);
-        return;
-      }
-      const liveConnection = {
-        mode: 'live',
-        serverUrl: saved.serverUrl,
-        username: saved.username,
-        useProxy: saved.useProxy,
-        accessToken: saved.accessToken,
-        userId: saved.userId,
-        baseUrl: saved.baseUrl,
-        serverId: saved.serverId,
-      };
-      // 1) Azonnal: a legutóbb betöltött könyvtár a böngésző gyorsítótárából.
-      const cached = await readLibrary(saved.userId);
-      if (cancelled) return;
-      if (cached?.movies?.length) setMovies(cached.movies);
-      setConnection(liveConnection);
-      // 2) A háttérben: friss lista a Jellyfinből (előbb könnyű lista, aztán a részletek).
-      try {
-        await loadLibrary(liveConnection, cached?.movies, () => cancelled);
-      } catch (err) {
-        if (cancelled) return;
-        if (err?.status === 401 || err?.status === 403) {
-          // A token lejárt vagy visszavonták: csak ekkor kell újra belépni.
-          try {
-            localStorage.removeItem(STORAGE_SESSION_KEY);
-          } catch {
-            /* ignore */
-          }
-          setMovies([]);
-          setConnection((prev) => ({ ...prev, mode: 'disconnected', accessToken: '', userId: '' }));
-          setIsServerModalOpen(true);
-        } else {
-          // Hálózati vagy szerverhiba: a mentett belépés megmarad, a következő megnyitáskor újra próbálja.
-          if (!cached?.movies?.length) setConnection((prev) => ({ ...prev, mode: 'disconnected' }));
-          showToast('A Jellyfin szerver most nem érhető el. A belépésed megmaradt, frissítsd később az oldalt.');
-        }
-      }
-    })();
-    return () => {
-      cancelled = true;
+  // A fiókban tárolt Jellyfin-kapcsolattal csatlakozik (a betöltést a fiókadatok effectje indítja).
+  const jfRunRef = useRef(0);
+  const connectStored = async (saved) => {
+    const run = ++jfRunRef.current;
+    const isCancelled = () => run !== jfRunRef.current;
+    setDeviceId(saved.deviceId);
+    const liveConnection = {
+      mode: 'live',
+      serverUrl: saved.serverUrl,
+      username: saved.username,
+      useProxy: saved.useProxy,
+      accessToken: saved.accessToken,
+      userId: saved.userId,
+      baseUrl: saved.baseUrl,
+      serverId: saved.serverId,
     };
-  }, []);
+    // 1) Azonnal: a legutóbb betöltött könyvtár a böngésző gyorsítótárából.
+    const cached = await readLibrary(saved.userId);
+    if (isCancelled()) return;
+    if (cached?.movies?.length) setMovies(cached.movies);
+    setConnection(liveConnection);
+    // 2) A háttérben: friss lista a Jellyfinből (előbb könnyű lista, aztán a részletek).
+    try {
+      await loadLibrary(liveConnection, cached?.movies, isCancelled);
+    } catch (err) {
+      if (isCancelled()) return;
+      if (err?.status === 401 || err?.status === 403) {
+        // A kulcsot a Jellyfin visszavonta: csak ekkor kell újra megadni a Jellyfin-jelszót.
+        setMovies([]);
+        setConnection((prev) => ({ ...prev, mode: 'disconnected', accessToken: '', userId: '' }));
+        setJfNeeded(true);
+        setIsServerModalOpen(true);
+      } else {
+        // Hálózati vagy szerverhiba: a mentett kapcsolat megmarad, a következő megnyitáskor újra próbálja.
+        if (!cached?.movies?.length) setConnection((prev) => ({ ...prev, mode: 'disconnected' }));
+        showToast('A Jellyfin szerver most nem érhető el. Frissítsd később az oldalt.');
+      }
+    }
+  };
+  const [jfNeeded, setJfNeeded] = useState(false);
+  const [authChecked, setAuthChecked] = useState(false);
 
   const [sbUser, setSbUser] = useState(null);
   const [tagMap, setTagMap] = useState(new Map());
@@ -151,7 +148,10 @@ export default function App() {
   };
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setSbUser(data.session?.user ?? null));
+    supabase.auth.getSession().then(({ data }) => {
+      setSbUser(data.session?.user ?? null);
+      setAuthChecked(true);
+    });
     const { data: sub } = supabase.auth.onAuthStateChange((_evt, session) => {
       setSbUser(session?.user ?? null);
     });
@@ -203,8 +203,15 @@ export default function App() {
     let cancelled = false;
     if (!sbUser) {
       // Kijelentkezéskor a memóriából is törlődik (más ne lássa ugyanazon a gépen).
-      if (loadedForRef.current) applyRemote([], []);
+      if (loadedForRef.current) {
+        applyRemote([], []);
+        jfRunRef.current++;
+        setMovies([]);
+        setConnection((prev) => ({ ...prev, mode: 'disconnected', accessToken: '', userId: '' }));
+      }
       loadedForRef.current = null;
+      setJfNeeded(false);
+      setIsServerModalOpen(false);
       setDataState('signed-out');
       return undefined;
     }
@@ -229,6 +236,22 @@ export default function App() {
         loadedForRef.current = sbUser.id;
         setDataError('');
         setDataState('ready');
+        // Jellyfin-kapcsolat: a fiókból; ha ott nincs, a böngészőben maradt régi belépésből (egyszer átmásoljuk).
+        let jf = row?.jellyfin?.accessToken ? row.jellyfin : null;
+        const legacySession = readLegacySession();
+        if (!jf && legacySession) {
+          jf = { ...legacySession, deviceId: getCurrentDeviceId() };
+          await saveJellyfin(sbUser.id, jf);
+        }
+        clearLegacySession();
+        if (cancelled) return;
+        if (jf) {
+          setJfNeeded(false);
+          connectStored(jf);
+        } else {
+          setJfNeeded(true);
+          setIsServerModalOpen(true);
+        }
       } catch (err) {
         if (cancelled) return;
         setDataError(err.message);
@@ -430,10 +453,13 @@ export default function App() {
       serverId: auth.serverId,
     };
     setConnection(conn);
-    try {
-      localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify({ serverUrl, username, useProxy, ...auth }));
-    } catch {
-      /* ignore */
+    setJfNeeded(false);
+    if (sbUser) {
+      try {
+        await saveJellyfin(sbUser.id, { serverUrl, username, useProxy, ...auth, deviceId: getCurrentDeviceId() });
+      } catch (err) {
+        showToast(err.message + ' A következő megnyitáskor újra meg kell adnod a Jellyfin-jelszót.');
+      }
     }
     // A belépés kész: az ablak bezárul, a könyvtár a háttérben töltődik.
     const cached = await readLibrary(auth.userId);
@@ -444,11 +470,7 @@ export default function App() {
   };
 
   const handleSwitchToDemo = () => {
-    try {
-      localStorage.removeItem(STORAGE_SESSION_KEY);
-    } catch {
-      /* ignore */
-    }
+    jfRunRef.current++;
     setMovies(DEMO_MOVIES);
     setConnection((prev) => ({ ...prev, mode: 'demo', accessToken: '', userId: '' }));
     showToast('Váltás Demo Könyvtár módra.');
@@ -783,7 +805,7 @@ export default function App() {
       >
         {dataState === 'signed-out' && (
           <>
-            A listák és a Watchlist a fiókodban tárolódnak. <strong>Lépj be</strong> a fejléc „Okoskereső belépés” gombjával,
+            A listák és a Watchlist a fiókodban tárolódnak. <strong>Lépj be</strong> a fejléc „Belépés” gombjával,
             különben az itt végzett változtatások csak addig maradnak meg, amíg a lap nyitva van (belépéskor hozzáadódnak a fiókodhoz).
           </>
         )}
@@ -837,27 +859,41 @@ export default function App() {
             type="button"
             disabled={syncBusy}
             onClick={() => (sbUser ? handleSync(null) : setSbLoginOpen(true))}
-            title={syncStatus || 'Új és elavult filmek címkézése az okoskeresőhöz'}
+            title={sbUser ? syncStatus || 'Új és elavult filmek címkézése az okoskeresőhöz' : 'Belépés a Dömetéka-fiókodba'}
             className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold border transition bg-slate-900 border-slate-700 text-slate-300 hover:border-brand-500/50 hover:text-brand-300 disabled:opacity-70"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${syncBusy ? 'animate-spin' : ''}`} />
-            <span>{sbUser ? (syncBusy ? syncStatus || 'Frissítés…' : 'Adatbázis frissítése') : 'Okoskereső belépés'}</span>
+            <span>{sbUser ? (syncBusy ? syncStatus || 'Frissítés…' : 'Adatbázis frissítése') : 'Belépés'}</span>
           </button>
+          {sbUser && (
+            <button
+              type="button"
+              onClick={() => signOut()}
+              title={`Kilépés (${sbUser.email})`}
+              aria-label="Kilépés"
+              className="inline-flex items-center justify-center rounded-full w-8 h-8 border bg-slate-900 border-slate-700 text-slate-400 hover:border-brand-500/50 hover:text-brand-300 transition"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
       </header>
 
-      {sbLoginOpen && !sbUser && (
+      {!sbUser && (sbLoginOpen || (authChecked && connection.mode !== 'demo')) && (
         <div
-          onClick={() => setSbLoginOpen(false)}
+          onClick={() => connection.mode === 'demo' && setSbLoginOpen(false)}
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-sm rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-3"
           >
-            <h2 className="text-sm font-bold text-white">Okoskereső belépés</h2>
+            <h2 className="text-base font-bold text-white">
+              Belépés a <span className="bg-gradient-to-r from-blue-400 to-violet-400 bg-clip-text text-transparent">Dömetékába</span>
+            </h2>
             <p className="text-xs text-slate-400">
-              A Dömetéka-fiókod (a régi CineBro-belépés) <strong className="text-slate-200">e-mail címe</strong> és jelszava (nem a Jellyfin-belépés).
+              A Dömetéka-fiókod (a régi CineBro-belépés) <strong className="text-slate-200">e-mail címe</strong> és jelszava.
+              Ezzel minden eszközön betöltődik a könyvtárad, a listáid és az okoskereső.
             </p>
             <input
               id="sb-email"
@@ -887,6 +923,16 @@ export default function App() {
               className="w-full rounded-xl bg-gradient-to-r from-blue-500 to-violet-600 hover:from-blue-400 hover:to-violet-500 text-white font-bold px-4 py-2 text-sm transition"
             >
               Belépés
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                handleSwitchToDemo();
+                setSbLoginOpen(false);
+              }}
+              className="w-full rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium px-4 py-2 text-xs transition"
+            >
+              Demo mód (belépés nélkül)
             </button>
           </div>
         </div>
@@ -1042,7 +1088,7 @@ export default function App() {
 
             {!sbUser && (
               <p className="text-xs text-slate-400">
-                Az okoskereséshez lépj be a Dömetéka-fiókoddal a fejléc „Okoskereső belépés” gombjával. Addig egyszerű
+                Az okoskereséshez lépj be a Dömetéka-fiókoddal a fejléc „Belépés” gombjával. Addig egyszerű
                 kulcsszavas keresés fut.
               </p>
             )}
@@ -1528,6 +1574,11 @@ export default function App() {
         onClose={() => setIsServerModalOpen(false)}
         connection={connection}
         onConnectLive={handleConnectLive}
+        note={
+          jfNeeded
+            ? 'Egyszeri lépés: a Jellyfin-kapcsolat a fiókodba mentődik, más eszközön már nem kell megadni.'
+            : ''
+        }
         onSwitchToDemo={handleSwitchToDemo}
       />
     </div>

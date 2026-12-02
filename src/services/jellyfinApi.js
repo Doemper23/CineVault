@@ -15,12 +15,29 @@ function getDeviceId() {
   }
 }
 
-const DEVICE_ID = getDeviceId();
+let DEVICE_ID = getDeviceId();
 
-const CLIENT_HEADERS = {
+// A fiókban tárolt Jellyfin-kapcsolat eszközazonosítója: minden eszköz ugyanazt használja, így a közös
+// Jellyfin-kulcs mindenhol érvényes (a kulcs az eszközazonosítóhoz tartozik).
+export function setDeviceId(id) {
+  if (!id || id === DEVICE_ID) return;
+  DEVICE_ID = id;
+  try {
+    localStorage.setItem('cinevault_device_id', id);
+  } catch {
+    /* ignore */
+  }
+}
+
+export function getCurrentDeviceId() {
+  return DEVICE_ID;
+}
+
+// A Client="CineVault" szándékosan változatlan (Jellyfin-eszközazonosság).
+const clientHeaders = () => ({
   'Content-Type': 'application/json',
   'X-Emby-Authorization': `MediaBrowser Client="CineVault", Device="WebBrowser", DeviceId="${DEVICE_ID}", Version="1.0.0"`,
-};
+});
 
 export function resolveBaseUrl(serverUrl, useProxy = false) {
   if (useProxy) {
@@ -33,7 +50,7 @@ export async function authenticateJellyfin({ serverUrl, username, password, useP
   const baseUrl = resolveBaseUrl(serverUrl, useProxy);
   const res = await fetch(`${baseUrl}/Users/AuthenticateByName`, {
     method: 'POST',
-    headers: CLIENT_HEADERS,
+    headers: clientHeaders(),
     body: JSON.stringify({
       Username: username,
       Pw: password,
@@ -98,7 +115,7 @@ export async function fetchJellyfinMovies({ baseUrl, accessToken, userId, withDe
       ImageTypeLimit: '1',
     });
     const res = await fetch(`${baseUrl}/Users/${userId}/Items?${params.toString()}`, {
-      headers: { ...CLIENT_HEADERS, 'X-Emby-Token': accessToken },
+      headers: { ...clientHeaders(), 'X-Emby-Token': accessToken },
     });
     if (!res.ok) {
       throw Object.assign(new Error(`Könyvtár lekérési hiba (${res.status})`), { status: res.status });
@@ -202,7 +219,7 @@ export async function syncListToJellyfinCollection({ baseUrl, accessToken, listN
   const res = await fetch(`${baseUrl}/Collections?${params.toString()}`, {
     method: 'POST',
     headers: {
-      ...CLIENT_HEADERS,
+      ...clientHeaders(),
       'X-Emby-Token': accessToken,
     },
   });
@@ -221,7 +238,7 @@ export async function remoteSearchMovie({ baseUrl, accessToken, itemId, name, ye
   if (imdbId) providerIds.Imdb = String(imdbId);
   const res = await fetch(`${baseUrl}/Items/RemoteSearch/Movie`, {
     method: 'POST',
-    headers: { ...CLIENT_HEADERS, 'X-Emby-Token': accessToken },
+    headers: { ...clientHeaders(), 'X-Emby-Token': accessToken },
     body: JSON.stringify({
       SearchInfo: { Name: name || '', Year: year || null, ProviderIds: providerIds },
       ItemId: itemId,
@@ -238,7 +255,7 @@ export async function remoteSearchMovie({ baseUrl, accessToken, itemId, name, ye
 export async function applyRemoteSearch({ baseUrl, accessToken, itemId, result }) {
   const res = await fetch(`${baseUrl}/Items/RemoteSearch/Apply/${itemId}?replaceAllImages=true`, {
     method: 'POST',
-    headers: { ...CLIENT_HEADERS, 'X-Emby-Token': accessToken },
+    headers: { ...clientHeaders(), 'X-Emby-Token': accessToken },
     body: JSON.stringify(result),
   });
   if (res.status === 401 || res.status === 403) {
@@ -251,7 +268,7 @@ export async function applyRemoteSearch({ baseUrl, accessToken, itemId, result }
 async function jfFetch(baseUrl, accessToken, path, init = {}) {
   const res = await fetch(`${baseUrl}${path}`, {
     ...init,
-    headers: { ...CLIENT_HEADERS, 'X-Emby-Token': accessToken, ...(init.headers || {}) },
+    headers: { ...clientHeaders(), 'X-Emby-Token': accessToken, ...(init.headers || {}) },
   });
   if (res.status === 401 || res.status === 403) {
     throw new Error('A Jellyfin megtagadta a műveletet: ehhez admin jogú Jellyfin-felhasználó kell.');

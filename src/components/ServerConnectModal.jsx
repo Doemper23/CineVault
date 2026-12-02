@@ -7,6 +7,7 @@ export default function ServerConnectModal({
   connection,
   onConnectLive,
   onSwitchToDemo,
+  note = '',
 }) {
   const [serverUrl, setServerUrl] = useState(
     connection.serverUrl || import.meta.env?.VITE_JELLYFIN_URL || 'https://doemper.ocean.usbx.me/jellyfin'
@@ -60,6 +61,10 @@ export default function ServerConnectModal({
             <X className="w-4 h-4" />
           </button>
         </div>
+
+        {note && (
+          <p className="mb-4 rounded-xl border border-brand-500/30 bg-brand-500/10 px-3 py-2 text-xs text-slate-200">{note}</p>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-3.5">
           <div>
