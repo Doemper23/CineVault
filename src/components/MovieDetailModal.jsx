@@ -1,5 +1,43 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { X, Star, Globe, Tag, Plus, Check, Eye, ExternalLink } from 'lucide-react';
+import { directorsOf } from '../services/jellyfinApi';
+
+const ACTORS_SHOWN = 8;
+
+// Kattintható névsor: a névre kattintva a Könyvtár erre a személyre szűr.
+function PeopleRow({ label, role, names, onSelectPerson, limit }) {
+  const [expanded, setExpanded] = useState(false);
+  if (!names?.length) return null;
+  const shown = limit && !expanded ? names.slice(0, limit) : names;
+  const hidden = names.length - shown.length;
+  return (
+    <div>
+      <span className="text-slate-500 block mb-1">{label}</span>
+      <div className="flex flex-wrap gap-1.5">
+        {shown.map((name) => (
+          <button
+            key={name}
+            type="button"
+            onClick={() => onSelectPerson?.(name, role)}
+            title={`${name} filmjei a könyvtárban`}
+            className="rounded-md bg-slate-800 hover:bg-violet-500/25 border border-slate-700 hover:border-violet-500/50 px-2 py-0.5 text-slate-200 hover:text-white transition"
+          >
+            {name}
+          </button>
+        ))}
+        {hidden > 0 && (
+          <button
+            type="button"
+            onClick={() => setExpanded(true)}
+            className="px-1.5 py-0.5 text-brand-400 hover:underline"
+          >
+            +{hidden} további
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export default function MovieDetailModal({
   movie,
@@ -7,9 +45,11 @@ export default function MovieDetailModal({
   isInAnyList,
   onOpenAddList,
   onTogglePlayed,
+  onSelectPerson,
   jellyfinUrl,
 }) {
   if (!movie) return null;
+  const directors = directorsOf(movie);
 
   return (
     <div
@@ -105,17 +145,24 @@ export default function MovieDetailModal({
         <p className="text-sm text-slate-300 leading-relaxed mb-5">{movie.overview}</p>
 
         <div className="space-y-3 text-xs border-t border-slate-800 pt-4">
-          <div>
-            <span className="text-slate-500 block mb-0.5">Rendező</span>
-            <span className="text-slate-200 font-medium">{movie.director}</span>
-          </div>
-
-          {movie.actors?.length > 0 && (
+          {directors.length > 0 ? (
+            <PeopleRow label="Rendező" role="Rendező" names={directors} onSelectPerson={onSelectPerson} />
+          ) : (
             <div>
-              <span className="text-slate-500 block mb-0.5">Szereplők</span>
-              <span className="text-slate-200">{movie.actors.join(', ')}</span>
+              <span className="text-slate-500 block mb-0.5">Rendező</span>
+              <span className="text-slate-400">{movie.detailsLoaded === false ? 'Betöltés…' : 'Ismeretlen rendező'}</span>
             </div>
           )}
+          <PeopleRow label="Írók" role="Író" names={movie.writers} onSelectPerson={onSelectPerson} />
+          <PeopleRow label="Operatőr" role="Operatőr" names={movie.cinematographers} onSelectPerson={onSelectPerson} />
+          <PeopleRow
+            key={movie.id}
+            label="Szereplők"
+            role="Színész"
+            names={movie.actors}
+            onSelectPerson={onSelectPerson}
+            limit={ACTORS_SHOWN}
+          />
 
           {movie.countries?.length > 0 && (
             <div className="flex items-center gap-2 flex-wrap">

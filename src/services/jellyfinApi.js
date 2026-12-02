@@ -143,11 +143,15 @@ export async function fetchJellyfinMovies({ baseUrl, accessToken, userId, withDe
 
   return items.map((item, idx) => {
     const people = item.People || [];
-    const directors = people.filter((p) => p.Type === 'Director').map((p) => p.Name);
-    const actors = people
-      .filter((p) => p.Type === 'Actor')
-      .slice(0, 5)
-      .map((p) => p.Name);
+    const namesOf = (pred) => [...new Set(people.filter(pred).map((p) => p.Name).filter(Boolean))];
+    const directors = namesOf((p) => p.Type === 'Director');
+    const writers = namesOf((p) => p.Type === 'Writer');
+    // A Jellyfin alapból nem tárol operatőrt; ha egy szolgáltató mégis felvesz (külön típusként vagy
+    // „Director of Photography” szerepként), azt is felismerjük.
+    const cinematographers = namesOf(
+      (p) => p.Type === 'Cinematographer' || /director of photography|cinematograph/i.test(p.Role || '')
+    );
+    const actors = namesOf((p) => p.Type === 'Actor' || p.Type === 'GuestStar').slice(0, 15);
 
     const runtimeMinutes = item.RunTimeTicks ? Math.round(item.RunTimeTicks / 600000000) : 0;
 
@@ -168,6 +172,9 @@ export async function fetchJellyfinMovies({ baseUrl, accessToken, userId, withDe
       tags: item.Tags || [],
       countries: item.ProductionLocations || [],
       director: withDetails ? directors.join(', ') || 'Ismeretlen rendező' : '',
+      directors,
+      writers,
+      cinematographers,
       actors,
       overview: withDetails ? item.Overview || 'Nincs elérhető szinopszis a Jellyfin metaadatokban.' : '',
       played: Boolean(item.UserData?.Played),
@@ -195,8 +202,34 @@ export async function fetchJellyfinMovies({ baseUrl, accessToken, userId, withDe
 export async function fetchMovieDetails({ baseUrl, accessToken, userId }) {
   const full = await fetchJellyfinMovies({ baseUrl, accessToken, userId, withDetails: true });
   return new Map(
-    full.map((m) => [m.id, { director: m.director, actors: m.actors, overview: m.overview, hasOverview: m.hasOverview, detailsLoaded: true }])
+    full.map((m) => [m.id, pickDetails(m)])
   );
+}
+
+// A „director” mező vesszővel összefűzött szöveg (a demóban és a régi gyorsítótárban csak ez van).
+export function directorsOf(m) {
+  if (m.directors?.length) return m.directors;
+  if (!m.director || m.director === 'Ismeretlen rendező') return [];
+  return m.director.split(',').map((d) => d.trim()).filter(Boolean);
+}
+
+// Egy film összes ismert közreműködője (rendező, író, operatőr, színész) – a kereséshez és a személyszűrőhöz.
+export function peopleOf(m) {
+  return [...directorsOf(m), ...(m.writers || []), ...(m.cinematographers || []), ...(m.actors || [])];
+}
+
+// A második betöltési lépésben érkező (nehéz) mezők.
+export function pickDetails(m) {
+  return {
+    director: m.director,
+    directors: m.directors || [],
+    writers: m.writers || [],
+    cinematographers: m.cinematographers || [],
+    actors: m.actors,
+    overview: m.overview,
+    hasOverview: m.hasOverview,
+    detailsLoaded: true,
+  };
 }
 
 export function mergeDetails(movies, details) {

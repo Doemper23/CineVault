@@ -28,6 +28,8 @@ import {
   fetchJellyfinMovies,
   fetchMovieDetails,
   mergeDetails,
+  pickDetails,
+  peopleOf,
   syncListToJellyfinCollection,
   setDeviceId,
   getCurrentDeviceId,
@@ -75,6 +77,8 @@ export default function App() {
   const [isServerModalOpen, setIsServerModalOpen] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState('');
+  // Az adatlapon kattintott személy (rendező, író, operatőr, színész): pontos névegyezésre szűr.
+  const [personFilter, setPersonFilter] = useState(null);
   const [selectedGenre, setSelectedGenre] = useState('all');
   const [sortBy, setSortBy] = useState('SortName');
   const [sortOrder, setSortOrder] = useState('asc');
@@ -390,7 +394,7 @@ export default function App() {
       const prevDetails = new Map(
         (previous || [])
           .filter((m) => m.detailsLoaded)
-          .map((m) => [m.id, { director: m.director, actors: m.actors, overview: m.overview, hasOverview: m.hasOverview, detailsLoaded: true }])
+          .map((m) => [m.id, pickDetails(m)])
       );
       setMovies(mergeDetails(light, prevDetails));
       const lightSec = ((performance.now() - t0) / 1000).toFixed(1);
@@ -509,8 +513,10 @@ export default function App() {
         if (!hasGenre) return false;
       }
 
+      if (personFilter && !peopleOf(m).includes(personFilter.name)) return false;
+
       if (q) {
-        const hay = `${m.name} ${m.originalTitle} ${m.director} ${m.actors.join(' ')} ${m.year} ${m.tags.join(' ')}`.toLowerCase();
+        const hay = `${m.name} ${m.originalTitle} ${peopleOf(m).join(' ')} ${m.year} ${m.tags.join(' ')}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -552,7 +558,16 @@ export default function App() {
     });
 
     return sorted;
-  }, [movies, searchQuery, selectedGenre, sortBy, sortOrder, randomSeed, tagMap]);
+  }, [movies, searchQuery, personFilter, selectedGenre, sortBy, sortOrder, randomSeed, tagMap]);
+
+  const handleSelectPerson = (name, role) => {
+    setPersonFilter({ name, role });
+    setSearchQuery('');
+    setSelectedGenre('all');
+    setDetailMovie(null);
+    setActiveTab('library');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const availableCountries = useMemo(() => {
     const set = new Set();
@@ -954,7 +969,7 @@ export default function App() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Keresés cím, rendező, színész vagy év alapján..."
+                  placeholder="Keresés cím, rendező, író, színész vagy év alapján..."
                   className="w-full rounded-xl bg-slate-900 border border-slate-800 pl-10 pr-9 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:border-brand-500 focus:outline-none"
                 />
                 {searchQuery && (
@@ -1009,14 +1024,32 @@ export default function App() {
               })}
             </div>
 
+            {personFilter && (
+              <div className="flex items-center gap-2 text-xs">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-500/15 border border-violet-500/40 pl-3 pr-1.5 py-1 text-violet-200">
+                  <span className="text-violet-300/80">{personFilter.role}:</span>
+                  <span className="font-semibold">{personFilter.name}</span>
+                  <button
+                    type="button"
+                    onClick={() => setPersonFilter(null)}
+                    className="rounded-full p-0.5 hover:bg-violet-500/30 hover:text-white"
+                    aria-label="Személyszűrő törlése"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </span>
+              </div>
+            )}
+
             <div className="flex items-center justify-between text-xs text-slate-400">
               <span>{filteredLibraryMovies.length} film megjelenítve</span>
-              {selectedGenre !== 'all' || searchQuery ? (
+              {selectedGenre !== 'all' || searchQuery || personFilter ? (
                 <button
                   type="button"
                   onClick={() => {
                     setSelectedGenre('all');
                     setSearchQuery('');
+                    setPersonFilter(null);
                   }}
                   className="text-brand-400 hover:underline"
                 >
@@ -1566,6 +1599,7 @@ export default function App() {
         isInAnyList={detailMovie ? isMovieInAnyList(detailMovie.id) : false}
         onOpenAddList={setAddListMovie}
         onTogglePlayed={handleTogglePlayed}
+        onSelectPerson={handleSelectPerson}
         jellyfinUrl={jellyfinItemUrl(detailMovie)}
       />
 

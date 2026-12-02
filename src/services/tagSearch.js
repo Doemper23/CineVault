@@ -68,7 +68,7 @@ function toPayload(m) {
     year: m.year || undefined,
     genres: m.genres,
     tags: m.tags,
-    people: [m.director, ...(m.actors || [])].filter((x) => x && x !== 'Ismeretlen rendező'),
+    people: [m.director, ...(m.actors || []).slice(0, 5)].filter((x) => x && x !== 'Ismeretlen rendező'),
     overview: m.hasOverview ? m.overview : undefined,
     tmdb_id: m.tmdbId || undefined,
   };
