@@ -43,6 +43,7 @@ import { supabase } from './services/supabaseClient';
 import { signIn, signOut, loadTags, parseQuery, runSync, searchWithTags, describeFilters, TAG_SCHEMA_VERSION } from './services/tagSearch';
 import IdentifyPanel from './components/IdentifyPanel';
 import { readLibrary, writeLibrary } from './services/libraryCache';
+import { loadCrew, fetchMissingCrew } from './services/crewData';
 import ServerConnectModal from './components/ServerConnectModal';
 import {
   loadUserData,
@@ -64,7 +65,16 @@ const INITIAL_WATCHLIST = [];
 export default function App() {
   const [activeTab, setActiveTab] = useState('library');
 
-  const [movies, setMovies] = useState([]);
+  const [rawMovies, setMovies] = useState([]);
+  // Operatőrök a TMDb-ből (tmdbId -> nevek); a Jellyfin-adatokra ráépítve adja a „movies” listát.
+  const [crewMap, setCrewMap] = useState(new Map());
+  const movies = useMemo(() => {
+    if (!crewMap.size) return rawMovies;
+    return rawMovies.map((m) => {
+      const dop = m.tmdbId ? crewMap.get(String(m.tmdbId)) : null;
+      return dop?.length ? { ...m, cinematographers: dop } : m;
+    });
+  }, [rawMovies, crewMap]);
   const [connection, setConnection] = useState({
     mode: 'disconnected',
     serverUrl: DEFAULT_SERVER_URL,
@@ -315,6 +325,53 @@ export default function App() {
     else setTagMap(new Map());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sbUser?.id]);
+
+  // Operatőrök: belépéskor betöltjük a tárolt adatokat, a könyvtár hiányzó filmjeit pedig a háttérben
+  // lekérjük a TMDb-ről (egy munkamenetben minden azonosítót legfeljebb egyszer).
+  const crewLoadedFor = useRef(null);
+  const crewRequested = useRef(new Set());
+  const crewBusy = useRef(false);
+  const [crewReadyFor, setCrewReadyFor] = useState(null);
+  useEffect(() => {
+    if (!sbUser) {
+      crewLoadedFor.current = null;
+      setCrewReadyFor(null);
+      setCrewMap(new Map());
+      return;
+    }
+    if (crewLoadedFor.current === sbUser.id) return;
+    const uid = sbUser.id;
+    crewLoadedFor.current = uid;
+    loadCrew()
+      .then((map) => setCrewMap((prev) => new Map([...map, ...prev])))
+      .catch((err) => console.warn(err.message))
+      .finally(() => setCrewReadyFor(uid));
+  }, [sbUser?.id]);
+
+  useEffect(() => {
+    if (!sbUser || crewReadyFor !== sbUser.id || crewBusy.current) return;
+    const missing = [
+      ...new Set(
+        rawMovies
+          .map((m) => (m.tmdbId ? String(m.tmdbId) : null))
+          .filter((id) => id && /^\d+$/.test(id) && !crewMap.has(id) && !crewRequested.current.has(id))
+      ),
+    ];
+    if (!missing.length) return;
+    missing.forEach((id) => crewRequested.current.add(id));
+    crewBusy.current = true;
+    fetchMissingCrew(missing, (crew) =>
+      setCrewMap((prev) => {
+        const next = new Map(prev);
+        for (const [id, names] of Object.entries(crew)) next.set(id, names);
+        return next;
+      })
+    )
+      .catch((err) => console.warn(err.message))
+      .finally(() => {
+        crewBusy.current = false;
+      });
+  }, [sbUser?.id, crewReadyFor, rawMovies, crewMap]);
 
   const handleSbLogin = async () => {
     setLoginError('');
@@ -1594,7 +1651,7 @@ export default function App() {
       />
 
       <MovieDetailModal
-        movie={detailMovie}
+        movie={detailMovie ? movies.find((m) => m.id === detailMovie.id) || detailMovie : null}
         onClose={() => setDetailMovie(null)}
         isInAnyList={detailMovie ? isMovieInAnyList(detailMovie.id) : false}
         onOpenAddList={setAddListMovie}
