@@ -21,6 +21,8 @@ import {
   Tag,
   RefreshCw,
   LogOut,
+  LayoutGrid,
+  List as ListIcon,
 } from 'lucide-react';
 import { BASIC_GENRES, DEMO_MOVIES, JELLYFIN_SORT_OPTIONS } from './data/demoLibrary';
 import {
@@ -36,6 +38,9 @@ import {
 } from './services/jellyfinApi';
 import { generateSmartListFromPrompt } from './services/smartListEngine';
 import MoviePosterCard from './components/MoviePosterCard';
+import MovieListRow from './components/MovieListRow';
+import { loadLetterboxd, fetchMissingLetterboxd, isLetterboxdStale } from './services/letterboxdData';
+import { combinedScore, compareNullable } from './services/ratings';
 import SortModal from './components/SortModal';
 import AddToListModal from './components/AddToListModal';
 import MovieDetailModal from './components/MovieDetailModal';
@@ -62,19 +67,56 @@ const INITIAL_LISTS = [];
 
 const INITIAL_WATCHLIST = [];
 
+// A Könyvtár nézetének beállításai (rendezés, nézet) eszközönként megmaradnak.
+const VIEW_PREFS_KEY = 'dometeka_library_view';
+function readViewPrefs() {
+  try {
+    const p = JSON.parse(localStorage.getItem(VIEW_PREFS_KEY) || '{}');
+    return {
+      sortBy: JELLYFIN_SORT_OPTIONS.some((o) => o.id === p.sortBy) ? p.sortBy : 'SortName',
+      sortOrder: p.sortOrder === 'desc' ? 'desc' : 'asc',
+      viewMode: p.viewMode === 'list' ? 'list' : 'grid',
+    };
+  } catch {
+    return { sortBy: 'SortName', sortOrder: 'asc', viewMode: 'grid' };
+  }
+}
+
+// Fokozatos kirajzolás: egyszerre csak ennyi kártya kerül a DOM-ba, görgetéskor jön a többi.
+const RENDER_CHUNK = 60;
+
 export default function App() {
   const [activeTab, setActiveTab] = useState('library');
 
   const [rawMovies, setMovies] = useState([]);
   // Operatőrök a TMDb-ből (tmdbId -> nevek); a Jellyfin-adatokra ráépítve adja a „movies” listát.
   const [crewMap, setCrewMap] = useState(new Map());
+  // Letterboxd-értékelések (tmdbId -> { rating, count, slug, fetchedAt }).
+  const [lbMap, setLbMap] = useState(new Map());
+  // A dúsított filmobjektumokat újrahasznosítjuk, amíg a forrásuk nem változik: így a háttérben érkező
+  // adagok csak az érintett kártyákat rajzoltatják újra (React.memo), nem az egész könyvtárat.
+  const enrichCache = useRef(new Map());
   const movies = useMemo(() => {
-    if (!crewMap.size) return rawMovies;
-    return rawMovies.map((m) => {
-      const dop = m.tmdbId ? crewMap.get(String(m.tmdbId)) : null;
-      return dop?.length ? { ...m, cinematographers: dop } : m;
+    const prev = enrichCache.current;
+    const next = new Map();
+    const out = rawMovies.map((m) => {
+      const key = m.tmdbId ? String(m.tmdbId) : null;
+      const dop = key ? crewMap.get(key) : undefined;
+      const lb = key ? lbMap.get(key) : undefined;
+      const hit = prev.get(m.id);
+      if (hit && hit.src === m && hit.dop === dop && hit.lb === lb) {
+        next.set(m.id, hit);
+        return hit.out;
+      }
+      let res = m;
+      if (dop?.length) res = { ...res, cinematographers: dop };
+      if (lb?.rating) res = { ...res, letterboxdRating: lb.rating, letterboxdSlug: lb.slug };
+      next.set(m.id, { src: m, dop, lb, out: res });
+      return res;
     });
-  }, [rawMovies, crewMap]);
+    enrichCache.current = next;
+    return out;
+  }, [rawMovies, crewMap, lbMap]);
   const [connection, setConnection] = useState({
     mode: 'disconnected',
     serverUrl: DEFAULT_SERVER_URL,
@@ -90,8 +132,17 @@ export default function App() {
   // Az adatlapon kattintott személy (rendező, író, operatőr, színész): pontos névegyezésre szűr.
   const [personFilter, setPersonFilter] = useState(null);
   const [selectedGenre, setSelectedGenre] = useState('all');
-  const [sortBy, setSortBy] = useState('SortName');
-  const [sortOrder, setSortOrder] = useState('asc');
+  const [initialPrefs] = useState(readViewPrefs);
+  const [sortBy, setSortBy] = useState(initialPrefs.sortBy);
+  const [sortOrder, setSortOrder] = useState(initialPrefs.sortOrder);
+  const [viewMode, setViewMode] = useState(initialPrefs.viewMode);
+  useEffect(() => {
+    try {
+      localStorage.setItem(VIEW_PREFS_KEY, JSON.stringify({ sortBy, sortOrder, viewMode }));
+    } catch {
+      /* privát mód: nem marad meg */
+    }
+  }, [sortBy, sortOrder, viewMode]);
   const [randomSeed, setRandomSeed] = useState(1);
   const [isSortModalOpen, setIsSortModalOpen] = useState(false);
 
@@ -126,7 +177,7 @@ export default function App() {
     setConnection(liveConnection);
     // 2) A háttérben: friss lista a Jellyfinből (előbb könnyű lista, aztán a részletek).
     try {
-      await loadLibrary(liveConnection, cached?.movies, isCancelled);
+      await loadLibrary(liveConnection, cached?.movies, isCancelled, cached?.detailsAt);
     } catch (err) {
       if (isCancelled()) return;
       if (err?.status === 401 || err?.status === 403) {
@@ -373,6 +424,65 @@ export default function App() {
       });
   }, [sbUser?.id, crewReadyFor, rawMovies, crewMap]);
 
+  // Letterboxd-értékelések: ugyanúgy, mint az operatőrök – a tárolt adatok azonnal, a hiányzók és elavultak
+  // a háttérben (egy munkamenetben minden azonosítót legfeljebb egyszer kérünk).
+  const lbLoadedFor = useRef(null);
+  const lbRequested = useRef(new Set());
+  const lbBusy = useRef(false);
+  const [lbReadyFor, setLbReadyFor] = useState(null);
+  const [lbStatus, setLbStatus] = useState('');
+  useEffect(() => {
+    if (!sbUser) {
+      lbLoadedFor.current = null;
+      setLbReadyFor(null);
+      setLbMap(new Map());
+      return;
+    }
+    if (lbLoadedFor.current === sbUser.id) return;
+    const uid = sbUser.id;
+    lbLoadedFor.current = uid;
+    loadLetterboxd()
+      .then((map) => setLbMap((prev) => new Map([...map, ...prev])))
+      .catch((err) => console.warn(err.message))
+      .finally(() => setLbReadyFor(uid));
+  }, [sbUser?.id]);
+
+  useEffect(() => {
+    if (!sbUser || lbReadyFor !== sbUser.id || lbBusy.current) return;
+    const now = Date.now();
+    const missing = [
+      ...new Set(
+        rawMovies
+          .map((m) => (m.tmdbId ? String(m.tmdbId) : null))
+          .filter((id) => id && /^\d+$/.test(id) && !lbRequested.current.has(id) && isLetterboxdStale(lbMap.get(id), now))
+      ),
+    ];
+    if (!missing.length) return;
+    missing.forEach((id) => lbRequested.current.add(id));
+    lbBusy.current = true;
+    const uid = sbUser.id;
+    let done = 0;
+    setLbStatus(`Letterboxd-értékelések: 0 / ${missing.length}`);
+    fetchMissingLetterboxd(
+      missing,
+      (ratings) => {
+        done += Object.keys(ratings).length;
+        setLbStatus(`Letterboxd-értékelések: ${done} / ${missing.length}`);
+        setLbMap((prev) => {
+          const next = new Map(prev);
+          for (const [id, v] of Object.entries(ratings)) next.set(id, v);
+          return next;
+        });
+      },
+      () => lbLoadedFor.current !== uid
+    )
+      .catch((err) => console.warn(err.message))
+      .finally(() => {
+        lbBusy.current = false;
+        setLbStatus('');
+      });
+  }, [sbUser?.id, lbReadyFor, rawMovies, lbMap]);
+
   const handleSbLogin = async () => {
     setLoginError('');
     if (!loginEmail.includes('@')) {
@@ -440,8 +550,10 @@ export default function App() {
   const [sbLoginOpen, setSbLoginOpen] = useState(false);
 
   // Könyvtár betöltése két lépésben, időméréssel. A korábbi (gyorsítótárból jövő) részleteket megtartja,
-  // amíg a frissek meg nem érkeznek.
-  async function loadLibrary(conn, previous, isCancelled = () => false) {
+  // amíg a frissek meg nem érkeznek. Friss gyorsítótárnál (fullRefresh nélkül) a nehéz részleteket csak az
+  // új filmekhez kéri le, nem az egész könyvtárhoz.
+  const DETAILS_MAX_AGE_MS = 12 * 3600 * 1000;
+  async function loadLibrary(conn, previous, isCancelled = () => false, detailsAt = 0, fullRefresh = false) {
     const args = { baseUrl: conn.baseUrl, accessToken: conn.accessToken, userId: conn.userId };
     setLibraryStatus('Könyvtár betöltése…');
     try {
@@ -453,15 +565,18 @@ export default function App() {
           .filter((m) => m.detailsLoaded)
           .map((m) => [m.id, pickDetails(m)])
       );
-      setMovies(mergeDetails(light, prevDetails));
+      const lightMerged = mergeDetails(light, prevDetails);
+      setMovies(lightMerged);
       const lightSec = ((performance.now() - t0) / 1000).toFixed(1);
-      setLibraryStatus('Szereplők és leírások betöltése…');
       const t1 = performance.now();
-      const details = await fetchMovieDetails(args);
+      const cacheFresh = !fullRefresh && prevDetails.size > 0 && Date.now() - (detailsAt || 0) < DETAILS_MAX_AGE_MS;
+      const missingIds = cacheFresh ? light.filter((m) => !prevDetails.has(m.id)).map((m) => m.id) : null;
+      if (!missingIds || missingIds.length) setLibraryStatus('Szereplők és leírások betöltése…');
+      const details = await fetchMovieDetails({ ...args, ids: missingIds });
       if (isCancelled()) return null;
-      const full = mergeDetails(light, details);
+      const full = cacheFresh ? mergeDetails(lightMerged, details) : mergeDetails(light, details);
       setMovies(full);
-      writeLibrary(conn.userId, full);
+      writeLibrary(conn.userId, full, cacheFresh ? detailsAt : Date.now());
       return { count: full.length, lightSec, detailSec: ((performance.now() - t1) / 1000).toFixed(1) };
     } finally {
       setLibraryStatus('');
@@ -470,7 +585,7 @@ export default function App() {
 
   const reloadLibrary = async () => {
     if (connection.mode !== 'live') return;
-    await loadLibrary(connection, movies);
+    await loadLibrary(connection, rawMovies, undefined, 0, true);
   };
 
   const [addListMovie, setAddListMovie] = useState(null);
@@ -525,7 +640,7 @@ export default function App() {
     // A belépés kész: az ablak bezárul, a könyvtár a háttérben töltődik.
     const cached = await readLibrary(auth.userId);
     if (cached?.movies?.length) setMovies(cached.movies);
-    loadLibrary(conn, cached?.movies)
+    loadLibrary(conn, cached?.movies, undefined, cached?.detailsAt)
       .then((r) => showToast(`Belépés ${authSec} mp · ${r.count} film ${r.lightSec} mp alatt, részletek ${r.detailSec} mp alatt.`))
       .catch((err) => showToast('A könyvtár betöltése nem sikerült: ' + err.message));
   };
@@ -590,12 +705,17 @@ export default function App() {
     }
 
     const dir = sortOrder === 'asc' ? 1 : -1;
-    sorted.sort((a, b) => {
+    sorted.sort((a, b) => cmp(a, b) || a.name.localeCompare(b.name, 'hu'));
+    function cmp(a, b) {
       switch (sortBy) {
         case 'CommunityRating':
-          return (a.communityRating - b.communityRating) * dir;
+          return compareNullable(a.communityRating || null, b.communityRating || null, dir);
         case 'CriticRating':
-          return (a.criticRating - b.criticRating) * dir;
+          return compareNullable(a.criticRating || null, b.criticRating || null, dir);
+        case 'LetterboxdRating':
+          return compareNullable(a.letterboxdRating || null, b.letterboxdRating || null, dir);
+        case 'CombinedScore':
+          return compareNullable(combinedScore(a), combinedScore(b), dir);
         case 'DateCreated':
           return (new Date(a.dateCreated || 0) - new Date(b.dateCreated || 0)) * dir;
         case 'DatePlayed':
@@ -612,10 +732,34 @@ export default function App() {
         default:
           return a.name.localeCompare(b.name, 'hu') * dir;
       }
-    });
+    }
 
     return sorted;
   }, [movies, searchQuery, personFilter, selectedGenre, sortBy, sortOrder, randomSeed, tagMap]);
+
+  // Fokozatos kirajzolás: az első adag azonnal, a többi akkor, amikor a lista alja a képernyő közelébe ér.
+  const [renderLimit, setRenderLimit] = useState(RENDER_CHUNK);
+  const sentinelRef = useRef(null);
+  useEffect(() => {
+    setRenderLimit(RENDER_CHUNK);
+  }, [searchQuery, personFilter, selectedGenre, sortBy, sortOrder, randomSeed, viewMode]);
+  const hasMoreToRender = renderLimit < filteredLibraryMovies.length;
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el || !hasMoreToRender || activeTab !== 'library') return undefined;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) setRenderLimit((n) => n + RENDER_CHUNK);
+      },
+      { rootMargin: '1200px 0px' }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [hasMoreToRender, renderLimit, activeTab]);
+  const visibleLibraryMovies = useMemo(
+    () => filteredLibraryMovies.slice(0, renderLimit),
+    [filteredLibraryMovies, renderLimit]
+  );
 
   const handleSelectPerson = (name, role) => {
     setPersonFilter({ name, role });
@@ -886,8 +1030,8 @@ export default function App() {
       </div>
     );
 
-  const currentSortLabel =
-    JELLYFIN_SORT_OPTIONS.find((o) => o.id === sortBy)?.label || 'Név';
+  const currentSortOption = JELLYFIN_SORT_OPTIONS.find((o) => o.id === sortBy);
+  const currentSortLabel = currentSortOption?.short || currentSortOption?.label || 'Név';
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
@@ -1048,7 +1192,34 @@ export default function App() {
                 >
                   <ArrowUpDown className="w-4 h-4 text-brand-400" />
                   <span>{currentSortLabel}</span>
+                  {sortBy !== 'Random' &&
+                    (sortOrder === 'asc' ? (
+                      <ArrowUp className="w-3.5 h-3.5 text-slate-400" />
+                    ) : (
+                      <ArrowDown className="w-3.5 h-3.5 text-slate-400" />
+                    ))}
                 </button>
+
+                <div className="inline-flex rounded-xl bg-slate-900 border border-slate-800 p-0.5" role="group" aria-label="Nézet">
+                  {[
+                    { id: 'grid', icon: LayoutGrid, label: 'Plakátrács' },
+                    { id: 'list', icon: ListIcon, label: 'Sávos lista' },
+                  ].map(({ id, icon: Icon, label }) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setViewMode(id)}
+                      title={label}
+                      aria-label={label}
+                      aria-pressed={viewMode === id}
+                      className={`rounded-lg p-2 transition ${
+                        viewMode === id ? 'bg-slate-700 text-white' : 'text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4" />
+                    </button>
+                  ))}
+                </div>
 
                 <button
                   type="button"
@@ -1099,7 +1270,12 @@ export default function App() {
             )}
 
             <div className="flex items-center justify-between text-xs text-slate-400">
-              <span>{filteredLibraryMovies.length} film megjelenítve</span>
+              <span>
+                {filteredLibraryMovies.length} film megjelenítve
+                {lbStatus && (sortBy === 'LetterboxdRating' || sortBy === 'CombinedScore') && (
+                  <span className="text-slate-500"> · {lbStatus}</span>
+                )}
+              </span>
               {selectedGenre !== 'all' || searchQuery || personFilter ? (
                 <button
                   type="button"
@@ -1123,17 +1299,34 @@ export default function App() {
                 </p>
               </div>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5 sm:gap-4">
-                {filteredLibraryMovies.map((movie) => (
-                  <MoviePosterCard
-                    key={movie.id}
-                    movie={movie}
-                    isInAnyList={isMovieInAnyList(movie.id)}
-                    onOpenAddList={setAddListMovie}
-                    onSelectMovie={setDetailMovie}
-                  />
-                ))}
-              </div>
+              <>
+                {viewMode === 'list' ? (
+                  <div className="flex flex-col gap-2">
+                    {visibleLibraryMovies.map((movie) => (
+                      <MovieListRow
+                        key={movie.id}
+                        movie={movie}
+                        isInAnyList={isMovieInAnyList(movie.id)}
+                        onOpenAddList={setAddListMovie}
+                        onSelectMovie={setDetailMovie}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5 sm:gap-4">
+                    {visibleLibraryMovies.map((movie) => (
+                      <MoviePosterCard
+                        key={movie.id}
+                        movie={movie}
+                        isInAnyList={isMovieInAnyList(movie.id)}
+                        onOpenAddList={setAddListMovie}
+                        onSelectMovie={setDetailMovie}
+                      />
+                    ))}
+                  </div>
+                )}
+                {hasMoreToRender && <div ref={sentinelRef} className="h-px" aria-hidden="true" />}
+              </>
             )}
           </div>
         )}

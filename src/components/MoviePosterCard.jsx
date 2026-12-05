@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Plus, Check, Star, Eye } from 'lucide-react';
 
-export default function MoviePosterCard({
+function MoviePosterCard({
   movie,
   isInAnyList,
   onOpenAddList,
@@ -12,7 +12,7 @@ export default function MoviePosterCard({
   const [c1, c2, c3] = movie.palette || ['#1e293b', '#f59e0b', '#fef3c7'];
 
   return (
-    <div className="group relative flex flex-col rounded-xl bg-slate-900/80 border border-slate-800/90 overflow-hidden shadow-lg hover:border-brand-500/50 transition-all duration-200">
+    <div className="group relative flex flex-col rounded-xl bg-slate-900/80 border border-slate-800/90 overflow-hidden shadow-lg hover:border-brand-500/50 transition-colors duration-200">
       <div
         onClick={() => onSelectMovie(movie)}
         className="relative aspect-[2/3] w-full cursor-pointer overflow-hidden bg-slate-950"
@@ -22,6 +22,7 @@ export default function MoviePosterCard({
             src={movie.posterUrl}
             alt={movie.name}
             loading="lazy"
+            decoding="async"
             onError={() => setImgFailed(true)}
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
           />
@@ -141,7 +142,7 @@ export default function MoviePosterCard({
 
         <div className="absolute top-2 left-2 right-2 flex items-center justify-between gap-1 pointer-events-none">
           {movie.communityRating > 0 ? (
-            <span className="inline-flex items-center gap-1 rounded-md bg-slate-950/85 backdrop-blur-md px-2 py-0.5 text-xs font-bold text-brand-400 border border-brand-500/30">
+            <span className="inline-flex items-center gap-1 rounded-md bg-slate-950/90 px-2 py-0.5 text-xs font-bold text-brand-400 border border-brand-500/30">
               <Star className="w-3 h-3 fill-brand-400 text-brand-400" />
               {movie.communityRating.toFixed(1)}
             </span>
@@ -150,7 +151,7 @@ export default function MoviePosterCard({
           )}
 
           {movie.played && (
-            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-950/90 backdrop-blur-md px-2 py-0.5 text-[11px] font-semibold text-emerald-300 border border-emerald-500/30">
+            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-950/95 px-2 py-0.5 text-[11px] font-semibold text-emerald-300 border border-emerald-500/30">
               <Eye className="w-3 h-3" />
               Látva
             </span>
@@ -164,7 +165,7 @@ export default function MoviePosterCard({
               e.stopPropagation();
               onOpenAddList(movie);
             }}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold shadow-md backdrop-blur-md transition active:scale-95 ${
+            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold shadow-md transition active:scale-95 ${
               isInAnyList
                 ? 'bg-gradient-to-r from-blue-500 to-violet-600 text-white hover:from-blue-400 hover:to-violet-500'
                 : 'bg-slate-900/90 text-slate-100 border border-slate-700 hover:border-brand-400 hover:text-brand-300'
@@ -196,3 +197,6 @@ export default function MoviePosterCard({
     </div>
   );
 }
+
+// Memo: a lista frissülésekor (pl. háttérben érkező adatok) csak a ténylegesen változott kártyák rajzolódnak újra.
+export default React.memo(MoviePosterCard);

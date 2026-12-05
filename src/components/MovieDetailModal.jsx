@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, Star, Globe, Tag, Plus, Check, Eye, ExternalLink } from 'lucide-react';
 import { directorsOf } from '../services/jellyfinApi';
+import { combinedScore } from '../services/ratings';
 
 const ACTORS_SHOWN = 8;
 
@@ -97,9 +98,27 @@ export default function MovieDetailModal({
               IMDb: {movie.communityRating.toFixed(1)}
             </span>
           )}
+          {movie.letterboxdRating > 0 && (
+            <a
+              href={movie.letterboxdSlug ? `https://letterboxd.com/film/${movie.letterboxdSlug}/` : undefined}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-orange-500/15 border border-orange-500/30 px-3 py-1.5 text-xs font-bold text-orange-300 hover:bg-orange-500/25"
+            >
+              Letterboxd: {movie.letterboxdRating.toFixed(2)}
+            </a>
+          )}
           {movie.criticRating > 0 && (
             <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-3 py-1.5 text-xs font-bold text-emerald-300">
-              Kritikusok: {movie.criticRating}%
+              Rotten Tomatoes: {movie.criticRating}%
+            </span>
+          )}
+          {combinedScore(movie) !== null && (
+            <span
+              title="Az IMDb, a Letterboxd (×2) és a Rotten Tomatoes (÷10) meglévő értékeinek átlaga, 0–10"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 border border-slate-700 px-3 py-1.5 text-xs font-bold text-slate-100"
+            >
+              Összesített: {combinedScore(movie).toFixed(1)}
             </span>
           )}
 

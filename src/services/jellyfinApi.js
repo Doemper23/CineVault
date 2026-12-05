@@ -81,7 +81,8 @@ const LANG_NAMES = {
 
 // Két lépésben töltünk: a könnyű lista (cím, év, műfaj, plakát) gyorsan megjelenik, a nehéz mezők
 // (szereplők, leírás) utána érkeznek a fetchMovieDetails-szel.
-export async function fetchJellyfinMovies({ baseUrl, accessToken, userId, withDetails = false }) {
+// ids: csak ezeket a filmeket kéri le (pl. az új filmek részleteihez); nélküle a teljes könyvtárat.
+export async function fetchJellyfinMovies({ baseUrl, accessToken, userId, withDetails = false, ids = null }) {
   const fields = [
     ...(withDetails ? ['Overview', 'People'] : []),
     'Genres',
@@ -102,7 +103,7 @@ export async function fetchJellyfinMovies({ baseUrl, accessToken, userId, withDe
   const PAGE_SIZE = 250;
   const CONCURRENCY = 4;
 
-  const fetchPage = async (startIndex) => {
+  const fetchPage = async (startIndex, idChunk = null) => {
     const params = new URLSearchParams({
       IncludeItemTypes: 'Movie',
       Recursive: 'true',
@@ -114,6 +115,7 @@ export async function fetchJellyfinMovies({ baseUrl, accessToken, userId, withDe
       EnableImageTypes: 'Primary',
       ImageTypeLimit: '1',
     });
+    if (idChunk) params.set('Ids', idChunk.join(','));
     const res = await fetch(`${baseUrl}/Users/${userId}/Items?${params.toString()}`, {
       headers: { ...clientHeaders(), 'X-Emby-Token': accessToken },
     });
@@ -123,14 +125,25 @@ export async function fetchJellyfinMovies({ baseUrl, accessToken, userId, withDe
     return res.json();
   };
 
-  const first = await fetchPage(0);
-  const items = [...(first.Items || [])];
-  const total = typeof first.TotalRecordCount === 'number' ? first.TotalRecordCount : items.length;
-  const starts = [];
-  for (let i = items.length; i < total; i += PAGE_SIZE) starts.push(i);
-  for (let i = 0; i < starts.length; i += CONCURRENCY) {
-    const pages = await Promise.all(starts.slice(i, i + CONCURRENCY).map(fetchPage));
-    for (const p of pages) items.push(...(p.Items || []));
+  const items = [];
+  if (ids) {
+    const ID_CHUNK = 80;
+    const chunks = [];
+    for (let i = 0; i < ids.length; i += ID_CHUNK) chunks.push(ids.slice(i, i + ID_CHUNK));
+    for (let i = 0; i < chunks.length; i += CONCURRENCY) {
+      const pages = await Promise.all(chunks.slice(i, i + CONCURRENCY).map((c) => fetchPage(0, c)));
+      for (const p of pages) items.push(...(p.Items || []));
+    }
+  } else {
+    const first = await fetchPage(0);
+    items.push(...(first.Items || []));
+    const total = typeof first.TotalRecordCount === 'number' ? first.TotalRecordCount : items.length;
+    const starts = [];
+    for (let i = items.length; i < total; i += PAGE_SIZE) starts.push(i);
+    for (let i = 0; i < starts.length; i += CONCURRENCY) {
+      const pages = await Promise.all(starts.slice(i, i + CONCURRENCY).map((st) => fetchPage(st)));
+      for (const p of pages) items.push(...(p.Items || []));
+    }
   }
 
   const palettes = [
@@ -180,7 +193,7 @@ export async function fetchJellyfinMovies({ baseUrl, accessToken, userId, withDe
       played: Boolean(item.UserData?.Played),
       hasPrimaryImage: Boolean(item.ImageTags?.Primary),
       posterUrl: item.ImageTags?.Primary
-        ? `${baseUrl}/Items/${item.Id}/Images/Primary?fillHeight=600&fillWidth=400&quality=90&api_key=${accessToken}`
+        ? `${baseUrl}/Items/${item.Id}/Images/Primary?fillHeight=450&fillWidth=300&quality=80&api_key=${accessToken}`
         : null,
       tmdbId: item.ProviderIds?.Tmdb || item.ProviderIds?.tmdb || null,
       imdbId: item.ProviderIds?.Imdb || item.ProviderIds?.imdb || null,
@@ -199,8 +212,9 @@ export async function fetchJellyfinMovies({ baseUrl, accessToken, userId, withDe
   });
 }
 
-export async function fetchMovieDetails({ baseUrl, accessToken, userId }) {
-  const full = await fetchJellyfinMovies({ baseUrl, accessToken, userId, withDetails: true });
+export async function fetchMovieDetails({ baseUrl, accessToken, userId, ids = null }) {
+  if (ids && !ids.length) return new Map();
+  const full = await fetchJellyfinMovies({ baseUrl, accessToken, userId, withDetails: true, ids });
   return new Map(
     full.map((m) => [m.id, pickDetails(m)])
   );

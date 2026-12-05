@@ -25,6 +25,12 @@ Egyetlen felhasználó (Döme) használja.
 - A Jellyfin `X-Emby-Authorization` fejlécében a `Client="CineVault"` szándékosan változatlan (eszköz-azonosság).
 - Supabase-projekt: `yykrimvaagjqqovkdjfo` (közös az ETELE Termek és a Rossz Kedv Esetére appal; más app tábláihoz ne nyúlj).
   Edge functionök: `supabase/functions/cinevault-search`, `cinevault-tag` (CORS `*`).
+- Gyorsítótár-táblák (olvasás: belépett felhasználó, írás: csak admin): `dm_tmdb_crew` (operatőrök, `dometeka-crew`),
+  `dm_letterboxd` (Letterboxd-átlag 0.5–5, `dometeka-letterboxd`). A Letterboxdnak nincs nyilvános API-ja: a függvény a
+  `letterboxd.com/tmdb/{id}/` oldal JSON-LD-jéből olvas, kis adagokban; 429/403-nál leáll. Az adat 60 naponként frissül.
+- Az összesített pontszám (0–10): az IMDb (Jellyfin CommunityRating), a Letterboxd ×2 és a Rotten Tomatoes
+  (Jellyfin CriticRating) ÷10 meglévő értékeinek egyenlő súlyú átlaga.
+- A Könyvtár rendezése és nézete (plakátrács / sávos lista) eszközönként a `localStorage`-ban marad meg.
 
 ## Színvilág
 - Kék–lila márkaszín: `brand` skála a `tailwind.config.js`-ben; kiemelő gombok `from-blue-500 to-violet-600` átmenettel.

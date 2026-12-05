@@ -25,10 +25,11 @@ export async function readLibrary(key) {
   }
 }
 
-export async function writeLibrary(key, movies) {
+// detailsAt: mikor töltöttük le utoljára a teljes könyvtár részleteit (szereplők, leírások).
+export async function writeLibrary(key, movies, detailsAt = Date.now()) {
   try {
     const db = await open();
-    db.transaction(STORE, 'readwrite').objectStore(STORE).put({ movies, savedAt: Date.now() }, key);
+    db.transaction(STORE, 'readwrite').objectStore(STORE).put({ movies, savedAt: Date.now(), detailsAt }, key);
   } catch {
     /* gyorsítótár nélkül is működik */
   }
