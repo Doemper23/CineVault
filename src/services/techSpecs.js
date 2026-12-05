@@ -140,6 +140,47 @@ const kbps = (bps) => (bps > 0 ? `${Math.round(bps / 1000)} kb/s` : null);
 const mbps = (bps) => (bps > 0 ? `${(bps / 1e6).toFixed(bps >= 1e7 ? 0 : 1)} Mb/s` : null);
 const gb = (bytes) => (bytes > 0 ? `${(bytes / 1024 ** 3).toFixed(bytes >= 10 * 1024 ** 3 ? 0 : 1)} GB` : null);
 
+// ---------- Cserére jelölés ----------
+// Szándékosan egyszerű, kiírt szabályok; a küszöbök a VIDEÓ bitrátájára vonatkoznak (ha nincs, a teljesre).
+const LEGACY_VIDEO = new Set(['mpeg4', 'msmpeg4v3', 'msmpeg4v2', 'msmpeg4', 'mpeg2video', 'mpeg1video', 'vc1', 'wmv3', 'wmv2', 'wmv1', 'h263', 'rv40', 'rv30', 'theora']);
+const LEGACY_CONTAINER = new Set(['avi', 'wmv', 'asf', 'mpg', 'mpeg', 'vob', 'rm', 'rmvb', 'flv', '3gp']);
+const EFFICIENT = new Set(['hevc', 'h265', 'av1', 'vp9']);
+export const REPLACE_RULES = [
+  'SD felbontás (720 képpontnál keskenyebb)',
+  '720p felbontás',
+  'Elavult videókodek (XviD/DivX, MPEG-1/2, VC-1, WMV, RealVideo…)',
+  'Elavult konténer (AVI, WMV, MPG, VOB, RMVB, FLV…)',
+  'Alacsony videóbitráta: 1080p H.264 < 5 Mb/s, 1080p HEVC/AV1 < 3 Mb/s, 4K < 12 Mb/s',
+];
+function replaceReasons(src) {
+  const out = [];
+  const v = src.raw;
+  if (v.resKey === 'SD') out.push('SD felbontás');
+  else if (v.resKey === '720p') out.push('csak 720p');
+  if (LEGACY_VIDEO.has(v.codecKey)) out.push(`elavult kódek (${src.video?.codec || v.codecKey})`);
+  if (LEGACY_CONTAINER.has(v.containerKey)) out.push(`elavult konténer (${v.containerKey.toUpperCase()})`);
+  const bps = v.videoBps || v.totalBps;
+  if (bps > 0) {
+    const efficient = EFFICIENT.has(v.codecKey);
+    if (v.resKey === '4K' && bps < 12e6) out.push(`alacsony bitráta 4K-hoz (${mbps(bps)})`);
+    if (v.resKey === '1080p' && bps < (efficient ? 3e6 : 5e6)) out.push(`alacsony bitráta 1080p-hez (${mbps(bps)})`);
+  }
+  return out;
+}
+
+const RES_ORDER = { '4K': 4, '1080p': 3, '720p': 2, SD: 1 };
+
+// Kódekcsoport a szűrőhöz.
+export function codecGroup(codecKey) {
+  if (codecKey === 'hevc' || codecKey === 'h265') return 'HEVC';
+  if (codecKey === 'h264' || codecKey === 'avc') return 'H.264';
+  if (codecKey === 'av1') return 'AV1';
+  if (LEGACY_VIDEO.has(codecKey)) return 'Elavult';
+  return 'Egyéb';
+}
+export const formatSize = (bytes) => gb(bytes);
+export const formatBitrate = (bps) => mbps(bps);
+
 function normalizeSource(src) {
   const streams = src.MediaStreams || [];
   const v = streams.find((s) => s.Type === 'Video');
@@ -177,8 +218,11 @@ function normalizeSource(src) {
   const rank = (a) => (a.lossless ? 100 : 0) + (/atmos|dts:x/i.test(a.format) ? 50 : 0) + parseFloat(a.channels || '0');
   const best = [...audio].filter((a) => !a.commentary).sort((x, y) => rank(y) - rank(x))[0];
 
-  return {
+  const fileName = src.Path ? String(src.Path).split(/[\\/]/).pop() : null;
+  const out = {
     name: src.Name || null,
+    path: src.Path || null,
+    fileName,
     container: src.Container ? String(src.Container).toUpperCase() : null,
     size: gb(src.Size),
     totalBitrate: mbps(src.Bitrate),
@@ -191,10 +235,79 @@ function normalizeSource(src) {
       video && video.range !== 'SDR' ? video.range : null,
       best ? `${best.format} ${best.channels || ''}`.trim() : null,
     ].filter(Boolean),
+    bestAudio: best || null,
+    // Nyers értékek a szűréshez és rendezéshez.
+    raw: {
+      resKey: v ? resolutionShort(v.Width, v.Height) : null,
+      resRank: v ? RES_ORDER[resolutionShort(v.Width, v.Height)] : 0,
+      pixels: v ? (v.Width || 0) * (v.Height || 0) : 0,
+      hdr: v ? dynamicRange(v) !== 'SDR' : false,
+      codecKey: v ? String(v.Codec || '').toLowerCase() : '',
+      containerKey: String(src.Container || '').toLowerCase().split(',')[0],
+      videoBps: v?.BitRate || 0,
+      totalBps: src.Bitrate || 0,
+      sizeBytes: src.Size || 0,
+      lossless: audio.some((a) => a.lossless),
+      immersive: audio.some((a) => /atmos|dts:x/i.test(a.format)),
+      maxChannels: Math.max(0, ...streams.filter((x) => x.Type === 'Audio').map((x) => x.Channels || 0)),
+    },
   };
+  out.replaceReasons = v ? replaceReasons(out) : ['nincs videósáv'];
+  return out;
 }
 
 export function normalizeSpecs(item) {
-  const sources = (item.MediaSources || []).map(normalizeSource);
-  return { sources };
+  let raw = item.MediaSources || [];
+  // Ha a lista csak MediaStreams-et ad (forrás nélkül), egyetlen forrásként kezeljük.
+  if (!raw.length && item.MediaStreams?.length) {
+    raw = [{ MediaStreams: item.MediaStreams, Container: item.Container, Path: item.Path, Size: item.Size }];
+  }
+  const sources = raw.map(normalizeSource);
+  // A legjobb verzió: legnagyobb képpontszám, azon belül nagyobb bitráta.
+  const best = [...sources].sort(
+    (a, b) => b.raw.pixels - a.raw.pixels || (b.raw.videoBps || b.raw.totalBps) - (a.raw.videoBps || a.raw.totalBps)
+  )[0] || null;
+  return { sources, best };
+}
+
+// Egy már ismert eredmény az adatlap gyorsítótárába (a Specs oldal betöltése után nem kell újra kérni).
+export function primeTechSpecs(userId, itemId, specs) {
+  cache.set(`${userId}:${itemId}`, specs);
+}
+
+// A teljes könyvtár fájladatai lapozva, néhány párhuzamos kéréssel. Visszaad: [{ id, specs }].
+export async function fetchLibrarySpecs({ baseUrl, accessToken, userId, onProgress }) {
+  const PAGE = 200;
+  const CONCURRENCY = 3;
+  const page = async (start) => {
+    const params = new URLSearchParams({
+      IncludeItemTypes: 'Movie',
+      Recursive: 'true',
+      Fields: 'MediaSources,MediaStreams,Path',
+      SortBy: 'SortName',
+      StartIndex: String(start),
+      Limit: String(PAGE),
+      EnableImages: 'false',
+      EnableUserData: 'false',
+    });
+    const res = await fetch(`${baseUrl}/Users/${userId}/Items?${params.toString()}`, { headers: headers(accessToken) });
+    if (!res.ok) throw new Error(`A fájladatok lekérése nem sikerült (${res.status})`);
+    return res.json();
+  };
+  const first = await page(0);
+  const items = [...(first.Items || [])];
+  const total = typeof first.TotalRecordCount === 'number' ? first.TotalRecordCount : items.length;
+  onProgress?.(items.length, total);
+  const starts = [];
+  for (let i = items.length; i < total; i += PAGE) starts.push(i);
+  for (let i = 0; i < starts.length; i += CONCURRENCY) {
+    const pages = await Promise.all(starts.slice(i, i + CONCURRENCY).map(page));
+    for (const p of pages) items.push(...(p.Items || []));
+    onProgress?.(items.length, total);
+  }
+  return items.map((it) => {
+    const specs = normalizeSpecs(it);
+    primeTechSpecs(userId, it.Id, specs);
+    return { id: it.Id, specs };
+  });
 }

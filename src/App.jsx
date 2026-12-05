@@ -23,6 +23,7 @@ import {
   LogOut,
   LayoutGrid,
   List as ListIcon,
+  HardDrive,
 } from 'lucide-react';
 import { BASIC_GENRES, DEMO_MOVIES, JELLYFIN_SORT_OPTIONS } from './data/demoLibrary';
 import {
@@ -39,7 +40,7 @@ import {
 import { generateSmartListFromPrompt } from './services/smartListEngine';
 import MoviePosterCard from './components/MoviePosterCard';
 import MovieListRow from './components/MovieListRow';
-import { fetchTechSpecs } from './services/techSpecs';
+import { fetchTechSpecs, fetchLibrarySpecs, primeTechSpecs } from './services/techSpecs';
 import { loadImdb, refreshImdb, IMDB_MAX_AGE_MS } from './services/imdbData';
 import { loadLetterboxd, fetchMissingLetterboxd, isLetterboxdStale } from './services/letterboxdData';
 import { combinedScore, compareNullable, tmdbValue } from './services/ratings';
@@ -49,7 +50,8 @@ import MovieDetailModal from './components/MovieDetailModal';
 import { supabase } from './services/supabaseClient';
 import { signIn, signOut, loadTags, parseQuery, runSync, searchWithTags, describeFilters, TAG_SCHEMA_VERSION } from './services/tagSearch';
 import IdentifyPanel from './components/IdentifyPanel';
-import { readLibrary, writeLibrary } from './services/libraryCache';
+import { readLibrary, writeLibrary, readCached, writeCached } from './services/libraryCache';
+import SpecsPage from './components/SpecsPage';
 import { loadCrew, fetchMissingCrew } from './services/crewData';
 import ServerConnectModal from './components/ServerConnectModal';
 import {
@@ -282,6 +284,8 @@ export default function App() {
         applyRemote([], []);
         jfRunRef.current++;
         setMovies([]);
+        setSpecsMap(new Map());
+        specsLoadedFor.current = null;
         setConnection((prev) => ({ ...prev, mode: 'disconnected', accessToken: '', userId: '' }));
       }
       loadedForRef.current = null;
@@ -653,6 +657,49 @@ export default function App() {
       setLibraryStatus('');
     }
   }
+
+  // Specs oldal: a teljes könyvtár fájladatai. A gyorsítótárból azonnal, naponta (vagy kérésre) frissítve.
+  const SPECS_MAX_AGE_MS = 24 * 3600 * 1000;
+  const [specsMap, setSpecsMap] = useState(new Map());
+  const [specsStatus, setSpecsStatus] = useState({ busy: false, text: '', error: '' });
+  const specsLoadedFor = useRef(null);
+  const specsBusyRef = useRef(false);
+  const loadSpecs = async (force) => {
+    if (connection.mode !== 'live' || specsBusyRef.current) return;
+    const uid = connection.userId;
+    const cacheKey = `specs:${uid}`;
+    let fresh = false;
+    if (specsLoadedFor.current !== uid) {
+      const cached = await readCached(cacheKey);
+      if (Array.isArray(cached?.value)) {
+        for (const [id, specs] of cached.value) primeTechSpecs(uid, id, specs);
+        setSpecsMap(new Map(cached.value));
+        fresh = Date.now() - (cached.savedAt || 0) < SPECS_MAX_AGE_MS;
+      }
+      specsLoadedFor.current = uid;
+    } else if (!force) {
+      return;
+    }
+    if (fresh && !force) return;
+    specsBusyRef.current = true;
+    setSpecsStatus({ busy: true, text: 'Fájladatok betöltése…', error: '' });
+    try {
+      const list = await fetchLibrarySpecs({
+        baseUrl: connection.baseUrl,
+        accessToken: connection.accessToken,
+        userId: uid,
+        onProgress: (n, total) => setSpecsStatus({ busy: true, text: `Fájladatok: ${n} / ${total}`, error: '' }),
+      });
+      const entries = list.map((x) => [x.id, x.specs]);
+      setSpecsMap(new Map(entries));
+      writeCached(cacheKey, entries);
+      setSpecsStatus({ busy: false, text: '', error: '' });
+    } catch (err) {
+      setSpecsStatus({ busy: false, text: '', error: err.message });
+    } finally {
+      specsBusyRef.current = false;
+    }
+  };
 
   const reloadLibrary = async () => {
     if (connection.mode !== 'live') return;
@@ -1084,6 +1131,59 @@ export default function App() {
       </div>
     );
 
+  // A korábban a fejlécben lévő kapcsolat- és szinkronállapotok, gombok – a Specs oldal tetején.
+  const syncPanel = (
+    <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-3 space-y-2.5">
+      <p className="text-xs font-semibold text-slate-300">Kapcsolat és szinkron</p>
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => setIsServerModalOpen(true)}
+          className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold border transition ${
+            connection.mode === 'live'
+              ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25'
+              : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-brand-500/50 hover:text-brand-300'
+          }`}
+        >
+          <span className={`w-2 h-2 rounded-full ${connection.mode === 'live' ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`} />
+          <Server className="w-3.5 h-3.5" />
+          <span>{connection.mode === 'live' ? 'Jellyfin Élő' : connection.mode === 'demo' ? 'Demo Könyvtár' : 'Nincs kapcsolat'}</span>
+        </button>
+        {connection.mode === 'live' && (
+          <button
+            type="button"
+            disabled={Boolean(libraryStatus)}
+            onClick={() => reloadLibrary().catch((err) => showToast('A könyvtár betöltése nem sikerült: ' + err.message))}
+            className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold border transition bg-slate-900 border-slate-700 text-slate-300 hover:border-brand-500/50 hover:text-brand-300 disabled:opacity-70"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${libraryStatus ? 'animate-spin' : ''}`} />
+            <span>{libraryStatus || 'Könyvtár újratöltése'}</span>
+          </button>
+        )}
+        <button
+          type="button"
+          disabled={syncBusy}
+          onClick={() => (sbUser ? handleSync(null) : setSbLoginOpen(true))}
+          title={sbUser ? 'Új és elavult filmek címkézése az okoskeresőhöz' : 'Belépés a Dömetéka-fiókodba'}
+          className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold border transition bg-slate-900 border-slate-700 text-slate-300 hover:border-brand-500/50 hover:text-brand-300 disabled:opacity-70"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${syncBusy ? 'animate-spin' : ''}`} />
+          <span>{sbUser ? (syncBusy ? 'Frissítés…' : 'Adatbázis frissítése (okoskereső)') : 'Belépés'}</span>
+        </button>
+      </div>
+      <div className="text-[11px] text-slate-400 space-y-0.5">
+        {syncStatus && <p>Okoskereső: {syncStatus}</p>}
+        {sbUser && (
+          <p>
+            Címkézett filmek: {taggedCount} / {movies.length} · Operatőr/TMDb: {crewMap.size} · Letterboxd: {lbMap.size} · IMDb:{' '}
+            {imdbMap.size}
+          </p>
+        )}
+        {lbStatus && <p>{lbStatus}</p>}
+      </div>
+    </div>
+  );
+
   const currentSortOption = JELLYFIN_SORT_OPTIONS.find((o) => o.id === sortBy);
   const currentSortLabel = currentSortOption?.short || currentSortOption?.label || 'Név';
 
@@ -1108,33 +1208,22 @@ export default function App() {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setIsServerModalOpen(true)}
-            className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold border transition ${
-              connection.mode === 'live'
-                ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25'
-                : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-brand-500/50 hover:text-brand-300'
-            }`}
-          >
-            <span
-              className={`w-2 h-2 rounded-full ${
-                connection.mode === 'live' ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'
-              }`}
-            />
-            <Server className="w-3.5 h-3.5" />
-            <span>{libraryStatus || (connection.mode === 'live' ? 'Jellyfin Élő' : connection.mode === 'demo' ? 'Demo Könyvtár' : 'Nincs kapcsolat')}</span>
-          </button>
-          <button
-            type="button"
-            disabled={syncBusy}
-            onClick={() => (sbUser ? handleSync(null) : setSbLoginOpen(true))}
-            title={sbUser ? syncStatus || 'Új és elavult filmek címkézése az okoskeresőhöz' : 'Belépés a Dömetéka-fiókodba'}
-            className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold border transition bg-slate-900 border-slate-700 text-slate-300 hover:border-brand-500/50 hover:text-brand-300 disabled:opacity-70"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${syncBusy ? 'animate-spin' : ''}`} />
-            <span>{sbUser ? (syncBusy ? syncStatus || 'Frissítés…' : 'Adatbázis frissítése') : 'Belépés'}</span>
-          </button>
+          <div className="flex items-center gap-2">
+            {libraryStatus && (
+              <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] text-slate-400">
+                <RefreshCw className="w-3 h-3 animate-spin" />
+                {libraryStatus}
+              </span>
+            )}
+            {!sbUser && (
+              <button
+                type="button"
+                onClick={() => setSbLoginOpen(true)}
+                className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold border transition bg-slate-900 border-slate-700 text-slate-300 hover:border-brand-500/50 hover:text-brand-300"
+              >
+                Belépés
+              </button>
+            )}
           {sbUser && (
             <button
               type="button"
@@ -1146,6 +1235,7 @@ export default function App() {
               <LogOut className="w-3.5 h-3.5" />
             </button>
           )}
+          </div>
         </div>
       </header>
 
@@ -1326,6 +1416,7 @@ export default function App() {
             <div className="flex items-center justify-between text-xs text-slate-400">
               <span>
                 {filteredLibraryMovies.length} film megjelenítve
+                {libraryStatus && <span className="text-slate-500"> · {libraryStatus}</span>}
                 {lbStatus && (sortBy === 'LetterboxdRating' || sortBy === 'CombinedScore') && (
                   <span className="text-slate-500"> · {lbStatus}</span>
                 )}
@@ -1728,6 +1819,18 @@ export default function App() {
           </div>
         )}
 
+        {activeTab === 'specs' && (
+          <SpecsPage
+            movies={movies}
+            specsMap={specsMap}
+            specsStatus={specsStatus}
+            onLoadSpecs={loadSpecs}
+            onSelectMovie={setDetailMovie}
+            isLive={connection.mode === 'live'}
+            syncPanel={syncPanel}
+          />
+        )}
+
         {activeTab === 'watchlist' && (
           <div className="space-y-4">
             {storageBanner}
@@ -1838,12 +1941,13 @@ export default function App() {
       </main>
 
       <nav className="fixed bottom-0 inset-x-0 z-40 h-[4.5rem] bg-slate-950/95 backdrop-blur-xl border-t border-slate-800/90">
-        <div className="max-w-2xl mx-auto h-full px-2 py-1.5 grid grid-cols-4 gap-1">
+        <div className="max-w-2xl mx-auto h-full px-2 py-1.5 grid grid-cols-5 gap-1">
           {[
             { id: 'library', label: 'Könyvtár', icon: Film, count: movies.length },
             { id: 'advanced', label: 'Advanced', icon: Sparkles, count: null },
             { id: 'lists', label: 'Listáim', icon: FolderHeart, count: customLists.length },
             { id: 'watchlist', label: 'Watchlist', icon: Bookmark, count: watchlist.length },
+            { id: 'specs', label: 'Specs', icon: HardDrive, count: null },
           ].map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;

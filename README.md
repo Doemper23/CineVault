@@ -34,6 +34,10 @@ Egyetlen felhasználó (Döme) használja.
   hívással; forrásmegjelölés kötelező, az Advanced fül alján van), TMDb fél súllyal (átlag + szavazatszám a `dm_tmdb_crew`-ból; a Jellyfin CommunityRating
   is TMDb-érték), Letterboxd ×2 (szavazatszámmal), Rotten Tomatoes ÷10 (fél súllyal, darabszám nélkül). Forrásonként
   súly = alapsúly × n/(n+k); az eredmény a semleges 6.5 felé húzódik, így a kevés szavazatú szélső értékek nem kerülnek előre.
+- Specs fül (alsó menü): a teljes könyvtár fájladatai (Jellyfin MediaSources, lapozva), szűrés felbontásra, HDR-re,
+  kódekre, hangra; cserére jelölés kiírt szabályokkal (`REPLACE_RULES`, `src/services/techSpecs.js`); duplikációkeresés
+  (egy tétel több fájllal, illetve külön tételek azonos TMDb/IMDb-azonosítóval vagy címmel+évvel). Az adatok az IndexedDB-ben
+  gyorsítótárazva, naponta frissülnek. Itt van a Jellyfin-kapcsolat, a könyvtár újratöltése és az okoskereső-szinkron is.
 - A Könyvtár rendezése és nézete (plakátrács / sávos lista) eszközönként a `localStorage`-ban marad meg.
 
 ## Színvilág

@@ -34,3 +34,16 @@ export async function writeLibrary(key, movies, detailsAt = Date.now()) {
     /* gyorsítótár nélkül is működik */
   }
 }
+
+// Általános érték a gyorsítótárba (pl. a Specs oldal fájladatai): { value, savedAt }.
+export async function readCached(key) {
+  return readLibrary(key);
+}
+export async function writeCached(key, value) {
+  try {
+    const db = await open();
+    db.transaction(STORE, 'readwrite').objectStore(STORE).put({ value, savedAt: Date.now() }, key);
+  } catch {
+    /* gyorsítótár nélkül is működik */
+  }
+}
