@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { X, Star, Globe, Tag, Plus, Check, Eye, ExternalLink, MonitorPlay, Volume2, Subtitles } from 'lucide-react';
+import { X, Star, Globe, Tag, Plus, Check, Eye, ExternalLink, Play, MonitorPlay, Volume2, Subtitles } from 'lucide-react';
 import { directorsOf } from '../services/jellyfinApi';
 import { combinedScore, tmdbValue } from '../services/ratings';
 
@@ -128,6 +128,7 @@ export default function MovieDetailModal({
   onTogglePlayed,
   onSelectPerson,
   jellyfinUrl,
+  infuseUrl,
   loadTechSpecs,
 }) {
   if (!movie) return null;
@@ -216,6 +217,16 @@ export default function MovieDetailModal({
             >
               Értékelés: {combinedScore(movie).toFixed(1)}
             </span>
+          )}
+
+          {infuseUrl && (
+            <a
+              href={infuseUrl}
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold bg-orange-500 hover:bg-orange-400 text-white transition"
+            >
+              <Play className="w-3.5 h-3.5 fill-white" />
+              Lejátszás Infuse-ban
+            </a>
           )}
 
           {jellyfinUrl && (

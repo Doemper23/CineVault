@@ -39,6 +39,28 @@ const clientHeaders = () => ({
   'X-Emby-Authorization': `MediaBrowser Client="CineVault", Device="WebBrowser", DeviceId="${DEVICE_ID}", Version="1.0.0"`,
 });
 
+// Apple-eszköz (iPhone, iPad – az iPadOS Mac-nek hazudja magát, ezért az érintőpont is számít, –, Mac).
+export function isAppleDevice() {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+}
+
+// Az Infuse (Apple) közvetlen lejátszási linkje: az eredeti fájl streamje a Jellyfin szerverről. A videó szándékosan
+// NEM a Cloudflare-továbbítón megy át (csak API-hívásokhoz való), hanem a valódi szervercímről; az Infuse natív
+// alkalmazás, ezért CORS nem akadály. Figyelem: a link tartalmazza a Jellyfin-kulcsot, ezért csak az eszközön belül
+// nyílik meg, és nem kerül naplóba vagy tárolásba.
+export function infusePlayUrl({ serverUrl, accessToken, itemId, name }) {
+  const base = String(serverUrl || '').replace(/\/+$/, '');
+  if (!/^https?:\/\//.test(base) || !accessToken || !itemId) return null;
+  const stream = `${base}/Videos/${encodeURIComponent(itemId)}/stream?static=true&MediaSourceId=${encodeURIComponent(
+    itemId
+  )}&api_key=${encodeURIComponent(accessToken)}`;
+  const params = [`url=${encodeURIComponent(stream)}`];
+  if (name) params.push(`filename=${encodeURIComponent(name)}`);
+  return `infuse://x-callback-url/play?${params.join('&')}`;
+}
+
 export function resolveBaseUrl(serverUrl, useProxy = false) {
   if (useProxy) {
     return '/jellyfin-proxy';

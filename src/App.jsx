@@ -36,6 +36,8 @@ import {
   syncListToJellyfinCollection,
   setDeviceId,
   getCurrentDeviceId,
+  isAppleDevice,
+  infusePlayUrl,
 } from './services/jellyfinApi';
 import { generateSmartListFromPrompt } from './services/smartListEngine';
 import MoviePosterCard from './components/MoviePosterCard';
@@ -2039,6 +2041,16 @@ export default function App() {
         onTogglePlayed={handleTogglePlayed}
         onSelectPerson={handleSelectPerson}
         jellyfinUrl={jellyfinItemUrl(detailMovie)}
+        infuseUrl={
+          connection.mode === 'live' && detailMovie && isAppleDevice() && !String(detailMovie.id).startsWith('demo-')
+            ? infusePlayUrl({
+                serverUrl: connection.serverUrl,
+                accessToken: connection.accessToken,
+                itemId: detailMovie.id,
+                name: detailMovie.name,
+              })
+            : null
+        }
         loadTechSpecs={techSpecsLoader}
       />
 
