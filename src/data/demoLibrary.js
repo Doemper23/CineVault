@@ -35,11 +35,8 @@ export const JELLYFIN_SORT_OPTIONS = [
   { id: 'CommunityRating', label: 'IMDb értékelés', defaultDir: 'desc' },
   { id: 'LetterboxdRating', label: 'Letterboxd értékelés', short: 'Letterboxd', defaultDir: 'desc' },
   { id: 'CriticRating', label: 'Rotten Tomatoes (kritikusok)', short: 'Rotten Tomatoes', defaultDir: 'desc' },
-  { id: 'CombinedScore', label: 'Összesített (IMDb + Letterboxd + RT)', short: 'Összesített', defaultDir: 'desc' },
+  { id: 'CombinedScore', label: 'Értékelés', short: 'Értékelés', defaultDir: 'desc' },
   { id: 'DateCreated', label: 'Hozzáadás dátuma', defaultDir: 'desc' },
-  { id: 'DatePlayed', label: 'Lejátszás dátuma', defaultDir: 'desc' },
-  { id: 'OfficialRating', label: 'Szülői besorolás', defaultDir: 'asc' },
-  { id: 'PlayCount', label: 'Lejátszások száma', defaultDir: 'desc' },
   { id: 'PremiereDate', label: 'Kiadás dátuma', defaultDir: 'desc' },
   { id: 'Runtime', label: 'Hossz', defaultDir: 'desc' },
 ];

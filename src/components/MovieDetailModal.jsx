@@ -118,7 +118,7 @@ export default function MovieDetailModal({
               title="Az IMDb, a Letterboxd (×2) és a Rotten Tomatoes (÷10) meglévő értékeinek átlaga, 0–10"
               className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 border border-slate-700 px-3 py-1.5 text-xs font-bold text-slate-100"
             >
-              Összesített: {combinedScore(movie).toFixed(1)}
+              Értékelés: {combinedScore(movie).toFixed(1)}
             </span>
           )}
 

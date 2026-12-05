@@ -70,9 +70,9 @@ function MovieListRow({ movie, isInAnyList, onOpenAddList, onSelectMovie }) {
       </div>
 
       {combined !== null && (
-        <div className="flex flex-col items-center shrink-0 w-10 sm:w-12" title="Összesített pontszám (0–10)">
+        <div className="flex flex-col items-center shrink-0 w-10 sm:w-12" title="Értékelés: az IMDb, a Letterboxd és a Rotten Tomatoes átlaga (0–10)">
           <span className="text-base font-extrabold text-white leading-none">{combined.toFixed(1)}</span>
-          <span className="text-[9px] uppercase tracking-wide text-slate-500 mt-0.5">össz.</span>
+          <span className="text-[9px] uppercase tracking-wide text-slate-500 mt-0.5">érték.</span>
         </div>
       )}
 

@@ -652,24 +652,11 @@ export default function App() {
     showToast('Váltás Demo Könyvtár módra.');
   };
 
-  const handleSelectSort = (optionId) => {
-    if (optionId === 'Random') {
-      setSortBy('Random');
-      setRandomSeed((s) => s + 1);
-      return;
-    }
-    if (sortBy === optionId) {
-      setSortOrder((prev) => (prev === 'asc' ? 'desc' : 'asc'));
-    } else {
-      const def = JELLYFIN_SORT_OPTIONS.find((o) => o.id === optionId);
-      setSortBy(optionId);
-      setSortOrder(def?.defaultDir || 'asc');
-    }
-  };
-
-  const handleResetSort = () => {
-    setSortBy('SortName');
-    setSortOrder('asc');
+  // A rendezési ablak „OK” gombja hívja. A Véletlenszerű minden alkalommal új sorrendet ad.
+  const handleApplySort = (by, order) => {
+    if (by === 'Random') setRandomSeed((s) => s + 1);
+    setSortBy(by);
+    setSortOrder(order);
   };
 
   const filteredLibraryMovies = useMemo(() => {
@@ -718,12 +705,6 @@ export default function App() {
           return compareNullable(combinedScore(a), combinedScore(b), dir);
         case 'DateCreated':
           return (new Date(a.dateCreated || 0) - new Date(b.dateCreated || 0)) * dir;
-        case 'DatePlayed':
-          return (new Date(a.datePlayed || 0) - new Date(b.datePlayed || 0)) * dir;
-        case 'OfficialRating':
-          return (a.officialRating || '').localeCompare(b.officialRating || '') * dir;
-        case 'PlayCount':
-          return (a.playCount - b.playCount) * dir;
         case 'PremiereDate':
           return (new Date(a.premiereDate || `${a.year}-01-01`) - new Date(b.premiereDate || `${b.year}-01-01`)) * dir;
         case 'Runtime':
@@ -1829,8 +1810,7 @@ export default function App() {
         onClose={() => setIsSortModalOpen(false)}
         sortBy={sortBy}
         sortOrder={sortOrder}
-        onSelectSort={handleSelectSort}
-        onResetSort={handleResetSort}
+        onApply={handleApplySort}
       />
 
       <AddToListModal

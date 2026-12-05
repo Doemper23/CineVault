@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Plus, Check, Star, Eye } from 'lucide-react';
+import { combinedScore } from '../services/ratings';
 
 function MoviePosterCard({
   movie,
@@ -9,6 +10,7 @@ function MoviePosterCard({
   badgeText,
 }) {
   const [imgFailed, setImgFailed] = useState(false);
+  const score = combinedScore(movie);
   const [c1, c2, c3] = movie.palette || ['#1e293b', '#f59e0b', '#fef3c7'];
 
   return (
@@ -141,10 +143,13 @@ function MoviePosterCard({
         )}
 
         <div className="absolute top-2 left-2 right-2 flex items-center justify-between gap-1 pointer-events-none">
-          {movie.communityRating > 0 ? (
-            <span className="inline-flex items-center gap-1 rounded-md bg-slate-950/90 px-2 py-0.5 text-xs font-bold text-brand-400 border border-brand-500/30">
+          {score !== null ? (
+            <span
+              title="Értékelés: az IMDb, a Letterboxd és a Rotten Tomatoes átlaga (0–10)"
+              className="inline-flex items-center gap-1 rounded-md bg-slate-950/90 px-2 py-0.5 text-xs font-bold text-brand-400 border border-brand-500/30"
+            >
               <Star className="w-3 h-3 fill-brand-400 text-brand-400" />
-              {movie.communityRating.toFixed(1)}
+              {score.toFixed(1)}
             </span>
           ) : (
             <span />
