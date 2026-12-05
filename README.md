@@ -28,8 +28,10 @@ Egyetlen felhasználó (Döme) használja.
 - Gyorsítótár-táblák (olvasás: belépett felhasználó, írás: csak admin): `dm_tmdb_crew` (operatőrök, `dometeka-crew`),
   `dm_letterboxd` (Letterboxd-átlag 0.5–5, `dometeka-letterboxd`). A Letterboxdnak nincs nyilvános API-ja: a függvény a
   `letterboxd.com/tmdb/{id}/` oldal JSON-LD-jéből olvas, kis adagokban; 429/403-nál leáll. Az adat 60 naponként frissül.
-- Az „Értékelés” (összesített pontszám, 0–10; ez látszik a plakátokon is): az IMDb (Jellyfin CommunityRating), a Letterboxd ×2 és a Rotten Tomatoes
-  (Jellyfin CriticRating) ÷10 meglévő értékeinek egyenlő súlyú átlaga.
+- Az „Értékelés” (összesített pontszám, 0–10; ez látszik a plakátokon is): bayesi átlag, a szabály és a paraméterek
+  a `src/services/ratings.js`-ben. Források: TMDb (átlag + szavazatszám a `dm_tmdb_crew`-ból; a Jellyfin CommunityRating
+  is TMDb-érték), Letterboxd ×2 (szavazatszámmal), Rotten Tomatoes ÷10 (fél súllyal, darabszám nélkül). Forrásonként
+  súly = alapsúly × n/(n+k); az eredmény a semleges 6.5 felé húzódik, így a kevés szavazatú szélső értékek nem kerülnek előre.
 - A Könyvtár rendezése és nézete (plakátrács / sávos lista) eszközönként a `localStorage`-ban marad meg.
 
 ## Színvilág

@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { X, Star, Globe, Tag, Plus, Check, Eye, ExternalLink } from 'lucide-react';
 import { directorsOf } from '../services/jellyfinApi';
-import { combinedScore } from '../services/ratings';
+import { combinedScore, tmdbValue } from '../services/ratings';
+
+const formatVotes = (n) => (n >= 1000 ? `${Math.round(n / 100) / 10}e szavazat` : `${n} szavazat`);
 
 const ACTORS_SHOWN = 8;
 
@@ -92,10 +94,11 @@ export default function MovieDetailModal({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 my-4">
-          {movie.communityRating > 0 && (
+          {tmdbValue(movie) !== null && (
             <span className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500/15 border border-brand-500/30 px-3 py-1.5 text-xs font-bold text-brand-300">
               <Star className="w-3.5 h-3.5 fill-brand-400 text-brand-400" />
-              IMDb: {movie.communityRating.toFixed(1)}
+              TMDb: {tmdbValue(movie).toFixed(1)}
+              {movie.tmdbVotes > 0 && <span className="font-normal text-brand-300/70">({formatVotes(movie.tmdbVotes)})</span>}
             </span>
           )}
           {movie.letterboxdRating > 0 && (
@@ -106,6 +109,9 @@ export default function MovieDetailModal({
               className="inline-flex items-center gap-1.5 rounded-lg bg-orange-500/15 border border-orange-500/30 px-3 py-1.5 text-xs font-bold text-orange-300 hover:bg-orange-500/25"
             >
               Letterboxd: {movie.letterboxdRating.toFixed(2)}
+              {movie.letterboxdVotes > 0 && (
+                <span className="font-normal text-orange-300/70">({formatVotes(movie.letterboxdVotes)})</span>
+              )}
             </a>
           )}
           {movie.criticRating > 0 && (
@@ -115,7 +121,7 @@ export default function MovieDetailModal({
           )}
           {combinedScore(movie) !== null && (
             <span
-              title="Az IMDb, a Letterboxd (×2) és a Rotten Tomatoes (÷10) meglévő értékeinek átlaga, 0–10"
+              title="Értékelés: a TMDb, a Letterboxd és a Rotten Tomatoes szavazatszámmal súlyozott átlaga, kevés szavazatnál a semleges 6.5 felé húzva (0–10)"
               className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 border border-slate-700 px-3 py-1.5 text-xs font-bold text-slate-100"
             >
               Értékelés: {combinedScore(movie).toFixed(1)}

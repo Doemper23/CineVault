@@ -191,7 +191,7 @@ ${JSON.stringify(compactCatalog)}`,
 
       if (minRating > 0 && movie.communityRating >= minRating) {
         score += 2;
-        reasons.push(`IMDb ${movie.communityRating.toFixed(1)} ≥ ${minRating}`);
+        reasons.push(`TMDb ${movie.communityRating.toFixed(1)} ≥ ${minRating}`);
       }
 
       if (requireUnwatched && !movie.played) {

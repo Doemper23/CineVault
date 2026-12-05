@@ -145,7 +145,7 @@ function MoviePosterCard({
         <div className="absolute top-2 left-2 right-2 flex items-center justify-between gap-1 pointer-events-none">
           {score !== null ? (
             <span
-              title="Értékelés: az IMDb, a Letterboxd és a Rotten Tomatoes átlaga (0–10)"
+              title="Értékelés: a TMDb, a Letterboxd és a Rotten Tomatoes szavazatszámmal súlyozott átlaga, kevés szavazatnál a semleges 6.5 felé húzva (0–10)"
               className="inline-flex items-center gap-1 rounded-md bg-slate-950/90 px-2 py-0.5 text-xs font-bold text-brand-400 border border-brand-500/30"
             >
               <Star className="w-3 h-3 fill-brand-400 text-brand-400" />

@@ -1,7 +1,8 @@
 import { supabase } from './supabaseClient';
 
 // Operatőrök a TMDb-ből (a Jellyfin nem tárol ilyet). A Supabase dm_tmdb_crew táblája gyorsítótár:
-// tmdb_id -> cinematographers[]. A hiányzókat a dometeka-crew Edge Function kéri le a TMDb-ről.
+// tmdb_id -> { dop: cinematographers[], tmdbRating, tmdbVotes }. A hiányzókat (és a szavazatszám nélküli régi
+// sorokat) a dometeka-crew Edge Function kéri le a TMDb-ről.
 const TABLE = 'dm_tmdb_crew';
 const BATCH = 40;
 
@@ -11,11 +12,17 @@ export async function loadCrew() {
   for (let from = 0; from < 50000; from += PAGE) {
     const { data, error } = await supabase
       .from(TABLE)
-      .select('tmdb_id,cinematographers')
+      .select('tmdb_id,cinematographers,tmdb_rating,tmdb_votes')
       .order('tmdb_id')
       .range(from, from + PAGE - 1);
     if (error) throw new Error('Az operatőradatok betöltése nem sikerült: ' + error.message);
-    for (const r of data || []) map.set(r.tmdb_id, r.cinematographers || []);
+    for (const r of data || []) {
+      map.set(r.tmdb_id, {
+        dop: r.cinematographers || [],
+        tmdbRating: r.tmdb_rating === null ? null : Number(r.tmdb_rating),
+        tmdbVotes: r.tmdb_votes,
+      });
+    }
     if (!data || data.length < PAGE) break;
   }
   return map;
@@ -33,6 +40,13 @@ export async function fetchMissingCrew(tmdbIds, onBatch) {
       if (status === 401 || status === 412 || status === 503) throw new Error('Operatőrök lekérése: ' + error.message);
       continue;
     }
-    if (data?.crew) onBatch(data.crew);
+    if (data?.crew) {
+      const out = {};
+      for (const [id, dop] of Object.entries(data.crew)) {
+        const r = data.ratings?.[id];
+        out[id] = { dop, tmdbRating: r?.rating ?? null, tmdbVotes: r ? r.votes : null };
+      }
+      onBatch(out);
+    }
   }
 }

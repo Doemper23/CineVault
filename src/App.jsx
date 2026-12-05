@@ -40,7 +40,7 @@ import { generateSmartListFromPrompt } from './services/smartListEngine';
 import MoviePosterCard from './components/MoviePosterCard';
 import MovieListRow from './components/MovieListRow';
 import { loadLetterboxd, fetchMissingLetterboxd, isLetterboxdStale } from './services/letterboxdData';
-import { combinedScore, compareNullable } from './services/ratings';
+import { combinedScore, compareNullable, tmdbValue } from './services/ratings';
 import SortModal from './components/SortModal';
 import AddToListModal from './components/AddToListModal';
 import MovieDetailModal from './components/MovieDetailModal';
@@ -101,17 +101,20 @@ export default function App() {
     const next = new Map();
     const out = rawMovies.map((m) => {
       const key = m.tmdbId ? String(m.tmdbId) : null;
-      const dop = key ? crewMap.get(key) : undefined;
+      const crew = key ? crewMap.get(key) : undefined;
       const lb = key ? lbMap.get(key) : undefined;
       const hit = prev.get(m.id);
-      if (hit && hit.src === m && hit.dop === dop && hit.lb === lb) {
+      if (hit && hit.src === m && hit.crew === crew && hit.lb === lb) {
         next.set(m.id, hit);
         return hit.out;
       }
       let res = m;
-      if (dop?.length) res = { ...res, cinematographers: dop };
-      if (lb?.rating) res = { ...res, letterboxdRating: lb.rating, letterboxdSlug: lb.slug };
-      next.set(m.id, { src: m, dop, lb, out: res });
+      if (crew?.dop?.length) res = { ...res, cinematographers: crew.dop };
+      if (crew && crew.tmdbVotes !== null && crew.tmdbVotes !== undefined) {
+        res = { ...res, tmdbRating: crew.tmdbRating, tmdbVotes: crew.tmdbVotes };
+      }
+      if (lb?.rating) res = { ...res, letterboxdRating: lb.rating, letterboxdSlug: lb.slug, letterboxdVotes: lb.count };
+      next.set(m.id, { src: m, crew, lb, out: res });
       return res;
     });
     enrichCache.current = next;
@@ -405,7 +408,14 @@ export default function App() {
       ...new Set(
         rawMovies
           .map((m) => (m.tmdbId ? String(m.tmdbId) : null))
-          .filter((id) => id && /^\d+$/.test(id) && !crewMap.has(id) && !crewRequested.current.has(id))
+          // Új film, vagy régi sor szavazatszám nélkül (a súlyozáshoz kell).
+          .filter(
+            (id) =>
+              id &&
+              /^\d+$/.test(id) &&
+              !crewRequested.current.has(id) &&
+              (crewMap.get(id)?.tmdbVotes === null || crewMap.get(id)?.tmdbVotes === undefined)
+          )
       ),
     ];
     if (!missing.length) return;
@@ -414,7 +424,7 @@ export default function App() {
     fetchMissingCrew(missing, (crew) =>
       setCrewMap((prev) => {
         const next = new Map(prev);
-        for (const [id, names] of Object.entries(crew)) next.set(id, names);
+        for (const [id, v] of Object.entries(crew)) next.set(id, v);
         return next;
       })
     )
@@ -696,7 +706,7 @@ export default function App() {
     function cmp(a, b) {
       switch (sortBy) {
         case 'CommunityRating':
-          return compareNullable(a.communityRating || null, b.communityRating || null, dir);
+          return compareNullable(tmdbValue(a), tmdbValue(b), dir);
         case 'CriticRating':
           return compareNullable(a.criticRating || null, b.criticRating || null, dir);
         case 'LetterboxdRating':
