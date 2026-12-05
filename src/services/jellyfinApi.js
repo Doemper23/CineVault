@@ -333,6 +333,22 @@ export async function applyRemoteSearch({ baseUrl, accessToken, itemId, result }
   if (!res.ok) throw new Error(`Jellyfin azonosítási hiba (${res.status})`);
 }
 
+// ---------- Látott / nem látott visszaírása a Jellyfinbe (a felhasználó saját állapota, nem kell admin jog) ----------
+// A régebbi útvonal (/Users/{id}/PlayedItems/{id}) az újabb szervereken elavult; ha 404/405, az újat próbáljuk.
+export async function setPlayedState({ baseUrl, accessToken, userId, itemId, played }) {
+  const method = played ? 'POST' : 'DELETE';
+  const headers = { ...clientHeaders(), 'X-Emby-Token': accessToken };
+  const attempt = (path) => fetch(`${baseUrl}${path}`, { method, headers });
+  let res = await attempt(`/Users/${encodeURIComponent(userId)}/PlayedItems/${encodeURIComponent(itemId)}`);
+  if (res.status === 404 || res.status === 405) {
+    res = await attempt(`/UserPlayedItems/${encodeURIComponent(itemId)}?userId=${encodeURIComponent(userId)}`);
+  }
+  if (res.status === 401 || res.status === 403) {
+    throw new Error('A Jellyfin-munkamenet lejárt, vagy nincs jogod a művelethez. Lépj be újra a Jellyfinbe.');
+  }
+  if (!res.ok) throw new Error(`A látott-állapot mentése nem sikerült (${res.status}).`);
+}
+
 // ---------- Kézi metaadat (ha sem a Jellyfin, sem a TMDB nem ismeri a filmet; admin jog kell) ----------
 async function jfFetch(baseUrl, accessToken, path, init = {}) {
   const res = await fetch(`${baseUrl}${path}`, {

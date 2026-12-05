@@ -38,6 +38,7 @@ import {
   getCurrentDeviceId,
   isAppleDevice,
   infusePlayUrl,
+  setPlayedState,
 } from './services/jellyfinApi';
 import { generateSmartListFromPrompt } from './services/smartListEngine';
 import MoviePosterCard from './components/MoviePosterCard';
@@ -1037,11 +1038,28 @@ export default function App() {
     showToast(`„${cleanName}” (${movieIds.length} film) elmentve a listáid közé.`);
   };
 
-  const handleTogglePlayed = (movieId) => {
-    setMovies((prev) =>
-      prev.map((m) => (m.id === movieId ? { ...m, played: !m.played } : m))
-    );
-    setDetailMovie((prev) => (prev && prev.id === movieId ? { ...prev, played: !prev.played } : prev));
+  // Látott-jelölés: azonnal látszik, élő kapcsolatnál a Jellyfinbe is visszaíródik; hiba esetén visszaáll.
+  const applyPlayed = (movieId, played) => {
+    setMovies((prev) => prev.map((m) => (m.id === movieId ? { ...m, played } : m)));
+    setDetailMovie((prev) => (prev && prev.id === movieId ? { ...prev, played } : prev));
+  };
+  const handleTogglePlayed = async (movieId) => {
+    const current = movies.find((m) => m.id === movieId)?.played ?? false;
+    const next = !current;
+    applyPlayed(movieId, next);
+    if (connection.mode !== 'live' || String(movieId).startsWith('demo-')) return;
+    try {
+      await setPlayedState({
+        baseUrl: connection.baseUrl,
+        accessToken: connection.accessToken,
+        userId: connection.userId,
+        itemId: movieId,
+        played: next,
+      });
+    } catch (err) {
+      applyPlayed(movieId, current);
+      showToast(err.message);
+    }
   };
 
   const activeCustomList = customLists.find((l) => l.id === openListId) || null;
