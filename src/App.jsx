@@ -40,6 +40,7 @@ import {
 import { generateSmartListFromPrompt } from './services/smartListEngine';
 import MoviePosterCard from './components/MoviePosterCard';
 import MovieListRow from './components/MovieListRow';
+import ListRow from './components/ListRow';
 import { fetchTechSpecs, fetchLibrarySpecs, primeTechSpecs } from './services/techSpecs';
 import { loadImdb, refreshImdb, IMDB_MAX_AGE_MS } from './services/imdbData';
 import { loadLetterboxd, fetchMissingLetterboxd, isLetterboxdStale } from './services/letterboxdData';
@@ -720,7 +721,8 @@ export default function App() {
   const [ruleMinRating, setRuleMinRating] = useState(0);
   const [ruleWatchedFilter, setRuleWatchedFilter] = useState('all');
 
-  const [selectedListId, setSelectedListId] = useState(INITIAL_LISTS[0]?.id || null);
+  // A megnyitott lista (csempés nézet); null = csak a sorok látszanak.
+  const [openListId, setOpenListId] = useState(null);
   const [editingListMeta, setEditingListMeta] = useState(false);
   const [editName, setEditName] = useState('');
   const [editDesc, setEditDesc] = useState('');
@@ -1014,8 +1016,8 @@ export default function App() {
       movieIds: movieId ? [movieId] : [],
     };
     setCustomLists((prev) => [newList, ...prev]);
-    setSelectedListId(newList.id);
     showToast(`„${name}” lista létrehozva.`);
+    return newList.id;
   };
 
   const handleSaveCuratedList = (name, description, tags, movieIds) => {
@@ -1029,7 +1031,6 @@ export default function App() {
       movieIds,
     };
     setCustomLists((prev) => [newList, ...prev]);
-    setSelectedListId(newList.id);
     setActiveTab('lists');
     showToast(`„${cleanName}” (${movieIds.length} film) elmentve a listáid közé.`);
   };
@@ -1041,7 +1042,30 @@ export default function App() {
     setDetailMovie((prev) => (prev && prev.id === movieId ? { ...prev, played: !prev.played } : prev));
   };
 
-  const activeCustomList = customLists.find((l) => l.id === selectedListId) || customLists[0] || null;
+  const activeCustomList = customLists.find((l) => l.id === openListId) || null;
+  // Listáim: ábécé szerint (magyar rendezés), a filmek gyors elérése azonosító szerint.
+  const sortedLists = useMemo(
+    () => [...customLists].sort((a, b) => a.name.localeCompare(b.name, 'hu', { sensitivity: 'base', numeric: true })),
+    [customLists]
+  );
+  const movieById = useMemo(() => new Map(movies.map((m) => [m.id, m])), [movies]);
+  const closeList = () => {
+    setOpenListId(null);
+    setEditingListMeta(false);
+  };
+  // Esc zárja a csempés nézetet; amíg nyitva van, a háttér nem görgethető.
+  useEffect(() => {
+    if (!openListId) return undefined;
+    const onKey = (e) => e.key === 'Escape' && !detailMovie && !addListMovie && closeList();
+    window.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prev;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openListId, detailMovie, addListMovie]);
 
   const startEditListMeta = (list) => {
     setEditName(list.name);
@@ -1643,177 +1667,30 @@ export default function App() {
         {activeTab === 'lists' && (
           <div className="space-y-5">
             {storageBanner}
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-              {customLists.map((list) => {
-                const active = activeCustomList?.id === list.id;
-                return (
-                  <button
-                    key={list.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedListId(list.id);
-                      setEditingListMeta(false);
-                    }}
-                    className={`shrink-0 rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold border transition ${
-                      active
-                        ? 'bg-gradient-to-r from-blue-500 to-violet-600 text-white border-brand-400'
-                        : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700'
-                    }`}
-                  >
-                    {list.name} ({list.movieIds.length})
-                  </button>
-                );
-              })}
-
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-lg font-bold text-white">Listáim</h2>
               <button
                 type="button"
-                onClick={() => handleCreateListWithMovie(`Új lista #${customLists.length + 1}`, null)}
-                className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-dashed border-slate-700 px-3.5 py-2 text-xs font-semibold text-brand-400 transition"
+                onClick={() => {
+                  const id = handleCreateListWithMovie(`Új lista #${customLists.length + 1}`, null);
+                  setOpenListId(id);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-dashed border-slate-700 px-3.5 py-2 text-xs font-semibold text-brand-400 transition"
               >
                 <Plus className="w-4 h-4" />
                 Új lista
               </button>
             </div>
 
-            {activeCustomList ? (
-              <div className="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 space-y-5">
-                {editingListMeta ? (
-                  <div className="space-y-3">
-                    <input
-                      type="text"
-                      value={editName}
-                      onChange={(e) => setEditName(e.target.value)}
-                      className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm font-bold text-white"
-                    />
-                    <input
-                      type="text"
-                      value={editDesc}
-                      onChange={(e) => setEditDesc(e.target.value)}
-                      placeholder="Lista leírása..."
-                      className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2 text-xs text-slate-200"
-                    />
-                    <input
-                      type="text"
-                      value={editTags}
-                      onChange={(e) => setEditTags(e.target.value)}
-                      placeholder="Címkék vesszővel elválasztva (pl. olasz, hétvége)"
-                      className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2 text-xs text-slate-200"
-                    />
-                    <div className="flex gap-2">
-                      <button
-                        type="button"
-                        onClick={saveEditListMeta}
-                        className="rounded-xl bg-emerald-500 text-slate-950 font-bold px-4 py-1.5 text-xs"
-                      >
-                        Mentés
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setEditingListMeta(false)}
-                        className="rounded-xl bg-slate-800 text-slate-300 px-4 py-1.5 text-xs"
-                      >
-                        Mégse
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                      <h2 className="text-lg font-bold text-white">{activeCustomList.name}</h2>
-                      {activeCustomList.description && (
-                        <p className="text-xs text-slate-400 mt-0.5">{activeCustomList.description}</p>
-                      )}
-                      {activeCustomList.tags?.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5 mt-2">
-                          {activeCustomList.tags.map((t) => (
-                            <span
-                              key={t}
-                              className="rounded-full bg-brand-500/10 border border-brand-500/30 px-2.5 py-0.5 text-[11px] text-brand-300"
-                            >
-                              #{t}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => startEditListMeta(activeCustomList)}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 px-3 py-2 text-xs font-medium text-slate-200"
-                      >
-                        <Edit3 className="w-3.5 h-3.5" />
-                        Szerkesztés
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => handleSyncCollection(activeCustomList)}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 px-3.5 py-2 text-xs font-semibold text-white"
-                      >
-                        {connection.mode === 'live' ? (
-                          <>
-                            <UploadCloud className="w-3.5 h-3.5" />
-                            Szinkronizálás Jellyfinbe
-                          </>
-                        ) : (
-                          <>
-                            <Download className="w-3.5 h-3.5" />
-                            Export JSON
-                          </>
-                        )}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setCustomLists((prev) => prev.filter((l) => l.id !== activeCustomList.id));
-                          setSelectedListId(null);
-                          showToast('Lista törölve.');
-                        }}
-                        className="rounded-xl bg-red-950/60 hover:bg-red-900/70 border border-red-500/30 p-2 text-red-300"
-                        title="Lista törlése"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {activeCustomList.movieIds.length === 0 ? (
-                  <p className="text-xs text-slate-500 py-6 text-center">
-                    Ez a lista még üres. A Könyvtárban a plakátok „+ Lista” gombjával adhatsz hozzá filmeket.
-                  </p>
-                ) : (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5">
-                    {activeCustomList.movieIds
-                      .map((id) => movies.find((m) => m.id === id))
-                      .filter(Boolean)
-                      .map((movie) => (
-                        <div key={movie.id} className="relative">
-                          <button
-                            type="button"
-                            onClick={() => handleToggleMovieInList(activeCustomList.id, movie.id)}
-                            className="absolute -top-2 -right-2 z-20 w-7 h-7 rounded-full bg-slate-900 hover:bg-red-600 border border-slate-700 text-slate-300 hover:text-white flex items-center justify-center shadow-lg transition"
-                            title="Eltávolítás a listából"
-                          >
-                            <X className="w-3.5 h-3.5" />
-                          </button>
-                          <MoviePosterCard
-                            movie={movie}
-                            isInAnyList={isMovieInAnyList(movie.id)}
-                            onOpenAddList={setAddListMovie}
-                            onSelectMovie={setDetailMovie}
-                          />
-                        </div>
-                      ))}
-                  </div>
-                )}
+            {sortedLists.length === 0 ? (
+              <div className="rounded-2xl bg-slate-900/60 border border-slate-800 p-8 text-center text-sm text-slate-400">
+                Még nincs saját listád. Hozz létre egyet fent, vagy az Advanced nézetben!
               </div>
             ) : (
-              <div className="rounded-2xl bg-slate-900/60 border border-slate-800 p-8 text-center text-sm text-slate-400">
-                Még nincs saját listád. Hozz létre egyet fent vagy az Advanced nézetben!
+              <div className="space-y-3.5">
+                {sortedLists.map((list) => (
+                  <ListRow key={list.id} list={list} movieById={movieById} onOpen={setOpenListId} onSelectMovie={setDetailMovie} />
+                ))}
               </div>
             )}
           </div>
@@ -1982,6 +1859,159 @@ export default function App() {
           })}
         </div>
       </nav>
+
+      {activeTab === 'lists' && activeCustomList && (
+        <div className="fixed inset-0 z-[45] bg-slate-950 overflow-y-auto" role="dialog" aria-label={activeCustomList.name}>
+          <div className="max-w-7xl mx-auto px-4 py-4 pb-10">
+            <div className="flex justify-end mb-2">
+              <button
+                type="button"
+                onClick={closeList}
+                aria-label="Lista bezárása"
+                title="Bezárás"
+                className="rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 p-2 text-slate-300 hover:text-white transition"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 space-y-5">
+                {editingListMeta ? (
+                  <div className="space-y-3">
+                    <input
+                      type="text"
+                      value={editName}
+                      onChange={(e) => setEditName(e.target.value)}
+                      className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm font-bold text-white"
+                    />
+                    <input
+                      type="text"
+                      value={editDesc}
+                      onChange={(e) => setEditDesc(e.target.value)}
+                      placeholder="Lista leírása..."
+                      className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2 text-xs text-slate-200"
+                    />
+                    <input
+                      type="text"
+                      value={editTags}
+                      onChange={(e) => setEditTags(e.target.value)}
+                      placeholder="Címkék vesszővel elválasztva (pl. olasz, hétvége)"
+                      className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2 text-xs text-slate-200"
+                    />
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={saveEditListMeta}
+                        className="rounded-xl bg-emerald-500 text-slate-950 font-bold px-4 py-1.5 text-xs"
+                      >
+                        Mentés
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingListMeta(false)}
+                        className="rounded-xl bg-slate-800 text-slate-300 px-4 py-1.5 text-xs"
+                      >
+                        Mégse
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <h2 className="text-lg font-bold text-white">{activeCustomList.name}</h2>
+                      {activeCustomList.description && (
+                        <p className="text-xs text-slate-400 mt-0.5">{activeCustomList.description}</p>
+                      )}
+                      {activeCustomList.tags?.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 mt-2">
+                          {activeCustomList.tags.map((t) => (
+                            <span
+                              key={t}
+                              className="rounded-full bg-brand-500/10 border border-brand-500/30 px-2.5 py-0.5 text-[11px] text-brand-300"
+                            >
+                              #{t}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => startEditListMeta(activeCustomList)}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 px-3 py-2 text-xs font-medium text-slate-200"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                        Szerkesztés
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleSyncCollection(activeCustomList)}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 px-3.5 py-2 text-xs font-semibold text-white"
+                      >
+                        {connection.mode === 'live' ? (
+                          <>
+                            <UploadCloud className="w-3.5 h-3.5" />
+                            Szinkronizálás Jellyfinbe
+                          </>
+                        ) : (
+                          <>
+                            <Download className="w-3.5 h-3.5" />
+                            Export JSON
+                          </>
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCustomLists((prev) => prev.filter((l) => l.id !== activeCustomList.id));
+                          closeList();
+                          showToast('Lista törölve.');
+                        }}
+                        className="rounded-xl bg-red-950/60 hover:bg-red-900/70 border border-red-500/30 p-2 text-red-300"
+                        title="Lista törlése"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {activeCustomList.movieIds.length === 0 ? (
+                  <p className="text-xs text-slate-500 py-6 text-center">
+                    Ez a lista még üres. A Könyvtárban a plakátok „+ Lista” gombjával adhatsz hozzá filmeket.
+                  </p>
+                ) : (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5">
+                    {activeCustomList.movieIds
+                      .map((id) => movies.find((m) => m.id === id))
+                      .filter(Boolean)
+                      .map((movie) => (
+                        <div key={movie.id} className="relative">
+                          <button
+                            type="button"
+                            onClick={() => handleToggleMovieInList(activeCustomList.id, movie.id)}
+                            className="absolute -top-2 -right-2 z-20 w-7 h-7 rounded-full bg-slate-900 hover:bg-red-600 border border-slate-700 text-slate-300 hover:text-white flex items-center justify-center shadow-lg transition"
+                            title="Eltávolítás a listából"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                          <MoviePosterCard
+                            movie={movie}
+                            isInAnyList={isMovieInAnyList(movie.id)}
+                            onOpenAddList={setAddListMovie}
+                            onSelectMovie={setDetailMovie}
+                          />
+                        </div>
+                      ))}
+                  </div>
+                )}
+            </div>
+          </div>
+        </div>
+      )}
 
       <SortModal
         isOpen={isSortModalOpen}
