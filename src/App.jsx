@@ -39,6 +39,7 @@ import {
 import { generateSmartListFromPrompt } from './services/smartListEngine';
 import MoviePosterCard from './components/MoviePosterCard';
 import MovieListRow from './components/MovieListRow';
+import { fetchTechSpecs } from './services/techSpecs';
 import { loadImdb, refreshImdb, IMDB_MAX_AGE_MS } from './services/imdbData';
 import { loadLetterboxd, fetchMissingLetterboxd, isLetterboxdStale } from './services/letterboxdData';
 import { combinedScore, compareNullable, tmdbValue } from './services/ratings';
@@ -596,6 +597,19 @@ export default function App() {
     const sid = connection.serverId ? `&serverId=${encodeURIComponent(connection.serverId)}` : '';
     return `${base}/web/#/details?id=${encodeURIComponent(movie.id)}${sid}`;
   };
+
+  // Az adatlap technikai adatai (csak élő Jellyfin-kapcsolatnál; demóban nincs fájladat).
+  const loadTechSpecs = React.useCallback(
+    (itemId) =>
+      fetchTechSpecs({
+        baseUrl: connection.baseUrl,
+        accessToken: connection.accessToken,
+        userId: connection.userId,
+        itemId,
+      }),
+    [connection.baseUrl, connection.accessToken, connection.userId]
+  );
+  const techSpecsLoader = connection.mode === 'live' ? loadTechSpecs : null;
 
   const [libraryStatus, setLibraryStatus] = useState('');
   const [smartQuery, setSmartQuery] = useState('');
@@ -1891,6 +1905,7 @@ export default function App() {
         onTogglePlayed={handleTogglePlayed}
         onSelectPerson={handleSelectPerson}
         jellyfinUrl={jellyfinItemUrl(detailMovie)}
+        loadTechSpecs={techSpecsLoader}
       />
 
       <ServerConnectModal

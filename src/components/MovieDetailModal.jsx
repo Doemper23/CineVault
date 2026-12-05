@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { X, Star, Globe, Tag, Plus, Check, Eye, ExternalLink } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { X, Star, Globe, Tag, Plus, Check, Eye, ExternalLink, MonitorPlay, Volume2, Subtitles } from 'lucide-react';
 import { directorsOf } from '../services/jellyfinApi';
 import { combinedScore, tmdbValue } from '../services/ratings';
 
@@ -42,6 +42,84 @@ function PeopleRow({ label, role, names, onSelectPerson, limit }) {
   );
 }
 
+// Technikai adatok: felbontás, HDR, kódekek, hangsávok, feliratok – egységes formában, verziónként.
+function TechSpecs({ movieId, loadTechSpecs }) {
+  const [state, setState] = useState({ status: 'loading', specs: null, error: '' });
+  useEffect(() => {
+    let cancelled = false;
+    setState({ status: 'loading', specs: null, error: '' });
+    loadTechSpecs(movieId)
+      .then((specs) => !cancelled && setState({ status: 'ready', specs, error: '' }))
+      .catch((err) => !cancelled && setState({ status: 'error', specs: null, error: err.message }));
+    return () => {
+      cancelled = true;
+    };
+  }, [movieId, loadTechSpecs]);
+
+  const Row = ({ label, children }) =>
+    children ? (
+      <div className="flex gap-2">
+        <span className="text-slate-500 w-24 shrink-0">{label}</span>
+        <span className="text-slate-200 min-w-0">{children}</span>
+      </div>
+    ) : null;
+
+  if (state.status === 'loading') return <p className="text-slate-500">Technikai adatok betöltése…</p>;
+  if (state.status === 'error') return <p className="text-slate-500">{state.error}</p>;
+  const sources = state.specs?.sources || [];
+  if (!sources.length) return <p className="text-slate-500">Ehhez a filmhez nincs fájladat a Jellyfinben.</p>;
+
+  return (
+    <div className="space-y-3">
+      {sources.map((src, i) => (
+        <div key={i} className="space-y-1.5">
+          {sources.length > 1 && <p className="text-slate-400 font-semibold">{i + 1}. verzió{src.name ? `: ${src.name}` : ''}</p>}
+          {src.summary.length > 0 && (
+            <div className="flex flex-wrap gap-1.5 mb-1">
+              {src.summary.map((s) => (
+                <span key={s} className="rounded-md bg-sky-500/15 border border-sky-500/30 px-2 py-0.5 font-bold text-sky-300">
+                  {s}
+                </span>
+              ))}
+            </div>
+          )}
+          {src.video && (
+            <>
+              <Row label="Felbontás">
+                {[src.video.resolution, src.video.pixels].filter(Boolean).join(' · ')}
+              </Row>
+              <Row label="Kép">
+                {[src.video.range, src.video.codec, src.video.bitDepth, src.video.frameRate, src.video.bitrate].filter(Boolean).join(' · ')}
+              </Row>
+            </>
+          )}
+          {src.audio.length > 0 && (
+            <Row label="Hang">
+              <span className="flex flex-col gap-0.5">
+                {src.audio.map((a, j) => (
+                  <span key={j}>
+                    {[a.language || 'Ismeretlen nyelv', a.format, a.channels, a.bitrate].filter(Boolean).join(' · ')}
+                    {a.lossless && <span className="ml-1.5 text-[10px] font-bold text-emerald-300">VESZTESÉGMENTES</span>}
+                    {a.commentary && <span className="ml-1.5 text-slate-500">(kommentár)</span>}
+                  </span>
+                ))}
+              </span>
+            </Row>
+          )}
+          <Row label="Felirat">
+            {src.subtitleLanguages.length
+              ? src.subtitleLanguages.join(', ')
+              : src.subtitleCount
+                ? `${src.subtitleCount} felirat (nyelv nincs megadva)`
+                : 'nincs'}
+          </Row>
+          <Row label="Fájl">{[src.container, src.size, src.totalBitrate && `össz. ${src.totalBitrate}`].filter(Boolean).join(' · ')}</Row>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function MovieDetailModal({
   movie,
   onClose,
@@ -50,6 +128,7 @@ export default function MovieDetailModal({
   onTogglePlayed,
   onSelectPerson,
   jellyfinUrl,
+  loadTechSpecs,
 }) {
   if (!movie) return null;
   const directors = directorsOf(movie);
@@ -199,6 +278,18 @@ export default function MovieDetailModal({
             onSelectPerson={onSelectPerson}
             limit={ACTORS_SHOWN}
           />
+
+          {loadTechSpecs && (
+            <div className="border-t border-slate-800 pt-3">
+              <span className="text-slate-500 flex items-center gap-1.5 mb-2">
+                <MonitorPlay className="w-3.5 h-3.5" />
+                <Volume2 className="w-3.5 h-3.5" />
+                <Subtitles className="w-3.5 h-3.5" />
+                Technikai adatok
+              </span>
+              <TechSpecs movieId={movie.id} loadTechSpecs={loadTechSpecs} />
+            </div>
+          )}
 
           {movie.countries?.length > 0 && (
             <div className="flex items-center gap-2 flex-wrap">
