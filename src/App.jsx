@@ -39,6 +39,7 @@ import {
 import { generateSmartListFromPrompt } from './services/smartListEngine';
 import MoviePosterCard from './components/MoviePosterCard';
 import MovieListRow from './components/MovieListRow';
+import { loadImdb, refreshImdb, IMDB_MAX_AGE_MS } from './services/imdbData';
 import { loadLetterboxd, fetchMissingLetterboxd, isLetterboxdStale } from './services/letterboxdData';
 import { combinedScore, compareNullable, tmdbValue } from './services/ratings';
 import SortModal from './components/SortModal';
@@ -93,6 +94,8 @@ export default function App() {
   const [crewMap, setCrewMap] = useState(new Map());
   // Letterboxd-értékelések (tmdbId -> { rating, count, slug, fetchedAt }).
   const [lbMap, setLbMap] = useState(new Map());
+  // IMDb-értékelések (imdbId -> { rating, votes, fetchedAt }).
+  const [imdbMap, setImdbMap] = useState(new Map());
   // A dúsított filmobjektumokat újrahasznosítjuk, amíg a forrásuk nem változik: így a háttérben érkező
   // adagok csak az érintett kártyákat rajzoltatják újra (React.memo), nem az egész könyvtárat.
   const enrichCache = useRef(new Map());
@@ -103,8 +106,10 @@ export default function App() {
       const key = m.tmdbId ? String(m.tmdbId) : null;
       const crew = key ? crewMap.get(key) : undefined;
       const lb = key ? lbMap.get(key) : undefined;
+      const imdbKey = m.imdbId || crew?.imdbId || null;
+      const imdb = imdbKey ? imdbMap.get(imdbKey) : undefined;
       const hit = prev.get(m.id);
-      if (hit && hit.src === m && hit.crew === crew && hit.lb === lb) {
+      if (hit && hit.src === m && hit.crew === crew && hit.lb === lb && hit.imdb === imdb) {
         next.set(m.id, hit);
         return hit.out;
       }
@@ -114,12 +119,13 @@ export default function App() {
         res = { ...res, tmdbRating: crew.tmdbRating, tmdbVotes: crew.tmdbVotes };
       }
       if (lb?.rating) res = { ...res, letterboxdRating: lb.rating, letterboxdSlug: lb.slug, letterboxdVotes: lb.count };
-      next.set(m.id, { src: m, crew, lb, out: res });
+      if (imdb?.rating) res = { ...res, imdbRating: imdb.rating, imdbVotes: imdb.votes, imdbKey };
+      next.set(m.id, { src: m, crew, lb, imdb, out: res });
       return res;
     });
     enrichCache.current = next;
     return out;
-  }, [rawMovies, crewMap, lbMap]);
+  }, [rawMovies, crewMap, lbMap, imdbMap]);
   const [connection, setConnection] = useState({
     mode: 'disconnected',
     serverUrl: DEFAULT_SERVER_URL,
@@ -434,6 +440,47 @@ export default function App() {
       });
   }, [sbUser?.id, crewReadyFor, rawMovies, crewMap]);
 
+  // IMDb-értékelések: a tárolt adatok azonnal; ha van a könyvtárban olyan film, amelyről nincs adat, vagy a
+  // legutóbbi frissítés egy hétnél régebbi, egyetlen hívással frissítjük az egészet (munkamenetenként egyszer).
+  const imdbLoadedFor = useRef(null);
+  const imdbRefreshed = useRef(false);
+  const [imdbReadyFor, setImdbReadyFor] = useState(null);
+  useEffect(() => {
+    if (!sbUser) {
+      imdbLoadedFor.current = null;
+      imdbRefreshed.current = false;
+      setImdbReadyFor(null);
+      setImdbMap(new Map());
+      return;
+    }
+    if (imdbLoadedFor.current === sbUser.id) return;
+    const uid = sbUser.id;
+    imdbLoadedFor.current = uid;
+    loadImdb()
+      .then((map) => setImdbMap((prev) => new Map([...map, ...prev])))
+      .catch((err) => console.warn(err.message))
+      .finally(() => setImdbReadyFor(uid));
+  }, [sbUser?.id]);
+
+  useEffect(() => {
+    if (!sbUser || imdbReadyFor !== sbUser.id || crewReadyFor !== sbUser.id || imdbRefreshed.current || !rawMovies.length) return;
+    const ids = [
+      ...new Set(
+        rawMovies
+          .map((m) => m.imdbId || crewMap.get(String(m.tmdbId))?.imdbId)
+          .filter((id) => id && /^tt\d+$/.test(id))
+      ),
+    ];
+    if (!ids.length) return;
+    const newest = Math.max(0, ...[...imdbMap.values()].map((v) => v.fetchedAt));
+    const missing = ids.some((id) => !imdbMap.has(id));
+    if (!missing && Date.now() - newest < IMDB_MAX_AGE_MS) return;
+    imdbRefreshed.current = true;
+    refreshImdb(ids)
+      .then((fresh) => setImdbMap((prev) => new Map([...prev, ...fresh])))
+      .catch((err) => console.warn(err.message));
+  }, [sbUser?.id, imdbReadyFor, crewReadyFor, rawMovies, crewMap, imdbMap]);
+
   // Letterboxd-értékelések: ugyanúgy, mint az operatőrök – a tárolt adatok azonnal, a hiányzók és elavultak
   // a háttérben (egy munkamenetben minden azonosítót legfeljebb egyszer kérünk).
   const lbLoadedFor = useRef(null);
@@ -709,6 +756,8 @@ export default function App() {
           return compareNullable(tmdbValue(a), tmdbValue(b), dir);
         case 'CriticRating':
           return compareNullable(a.criticRating || null, b.criticRating || null, dir);
+        case 'ImdbRating':
+          return compareNullable(a.imdbRating || null, b.imdbRating || null, dir);
         case 'LetterboxdRating':
           return compareNullable(a.letterboxdRating || null, b.letterboxdRating || null, dir);
         case 'CombinedScore':
@@ -1480,7 +1529,8 @@ export default function App() {
             )}
             <p className="text-[10px] text-slate-600">
               A filmadatok egy része a TMDB-ből származik. Ez a termék a TMDB API-t használja, de a TMDB nem támogatja
-              vagy hagyja jóvá.
+              vagy hagyja jóvá. Az IMDb-értékelések forrása: Information courtesy of IMDb (https://www.imdb.com),
+              nem kereskedelmi célú felhasználással. A Letterboxd-értékelések forrása: letterboxd.com.
             </p>
           </div>
         )}

@@ -51,7 +51,12 @@ function MovieListRow({ movie, isInAnyList, onOpenAddList, onSelectMovie }) {
           {directorsOf(movie).length ? <span className="text-slate-500"> · {directorsOf(movie).join(', ')}</span> : null}
         </p>
         <div className="flex flex-wrap items-center gap-1.5 mt-1 text-[10px] font-bold">
-          {tmdbValue(movie) !== null && (
+          {movie.imdbRating > 0 && (
+            <span className="rounded bg-yellow-500/15 border border-yellow-500/30 px-1.5 py-0.5 text-yellow-300">
+              IMDb {movie.imdbRating.toFixed(1)}
+            </span>
+          )}
+          {!(movie.imdbRating > 0) && tmdbValue(movie) !== null && (
             <span className="rounded bg-brand-500/15 border border-brand-500/30 px-1.5 py-0.5 text-brand-300">
               TMDb {tmdbValue(movie).toFixed(1)}
             </span>
@@ -70,7 +75,7 @@ function MovieListRow({ movie, isInAnyList, onOpenAddList, onSelectMovie }) {
       </div>
 
       {combined !== null && (
-        <div className="flex flex-col items-center shrink-0 w-10 sm:w-12" title="Értékelés: a TMDb, a Letterboxd és a Rotten Tomatoes szavazatszámmal súlyozott átlaga, kevés szavazatnál a semleges 6.5 felé húzva (0–10)">
+        <div className="flex flex-col items-center shrink-0 w-10 sm:w-12" title="Értékelés: az IMDb, a Letterboxd, a TMDb és a Rotten Tomatoes szavazatszámmal súlyozott átlaga, kevés szavazatnál a semleges 6.5 felé húzva (0–10)">
           <span className="text-base font-extrabold text-white leading-none">{combined.toFixed(1)}</span>
           <span className="text-[9px] uppercase tracking-wide text-slate-500 mt-0.5">érték.</span>
         </div>

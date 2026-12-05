@@ -12,7 +12,7 @@ export async function loadCrew() {
   for (let from = 0; from < 50000; from += PAGE) {
     const { data, error } = await supabase
       .from(TABLE)
-      .select('tmdb_id,cinematographers,tmdb_rating,tmdb_votes')
+      .select('tmdb_id,cinematographers,tmdb_rating,tmdb_votes,imdb_id')
       .order('tmdb_id')
       .range(from, from + PAGE - 1);
     if (error) throw new Error('Az operatőradatok betöltése nem sikerült: ' + error.message);
@@ -21,6 +21,7 @@ export async function loadCrew() {
         dop: r.cinematographers || [],
         tmdbRating: r.tmdb_rating === null ? null : Number(r.tmdb_rating),
         tmdbVotes: r.tmdb_votes,
+        imdbId: r.imdb_id,
       });
     }
     if (!data || data.length < PAGE) break;
@@ -44,7 +45,7 @@ export async function fetchMissingCrew(tmdbIds, onBatch) {
       const out = {};
       for (const [id, dop] of Object.entries(data.crew)) {
         const r = data.ratings?.[id];
-        out[id] = { dop, tmdbRating: r?.rating ?? null, tmdbVotes: r ? r.votes : null };
+        out[id] = { dop, tmdbRating: r?.rating ?? null, tmdbVotes: r ? r.votes : null, imdbId: r?.imdb ?? null };
       }
       onBatch(out);
     }

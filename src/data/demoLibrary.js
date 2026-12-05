@@ -32,9 +32,10 @@ export const BASIC_GENRES = [
 export const JELLYFIN_SORT_OPTIONS = [
   { id: 'SortName', label: 'Név', defaultDir: 'asc' },
   { id: 'Random', label: 'Véletlenszerű', defaultDir: 'asc' },
-  { id: 'CommunityRating', label: 'TMDb értékelés', defaultDir: 'desc' },
+  { id: 'ImdbRating', label: 'IMDb értékelés', short: 'IMDb', defaultDir: 'desc' },
   { id: 'LetterboxdRating', label: 'Letterboxd értékelés', short: 'Letterboxd', defaultDir: 'desc' },
   { id: 'CriticRating', label: 'Rotten Tomatoes (kritikusok)', short: 'Rotten Tomatoes', defaultDir: 'desc' },
+  { id: 'CommunityRating', label: 'TMDb értékelés', short: 'TMDb', defaultDir: 'desc' },
   { id: 'CombinedScore', label: 'Értékelés', short: 'Értékelés', defaultDir: 'desc' },
   { id: 'DateCreated', label: 'Hozzáadás dátuma', defaultDir: 'desc' },
   { id: 'PremiereDate', label: 'Kiadás dátuma', defaultDir: 'desc' },

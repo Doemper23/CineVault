@@ -29,7 +29,9 @@ Egyetlen felhasználó (Döme) használja.
   `dm_letterboxd` (Letterboxd-átlag 0.5–5, `dometeka-letterboxd`). A Letterboxdnak nincs nyilvános API-ja: a függvény a
   `letterboxd.com/tmdb/{id}/` oldal JSON-LD-jéből olvas, kis adagokban; 429/403-nál leáll. Az adat 60 naponként frissül.
 - Az „Értékelés” (összesített pontszám, 0–10; ez látszik a plakátokon is): bayesi átlag, a szabály és a paraméterek
-  a `src/services/ratings.js`-ben. Források: TMDb (átlag + szavazatszám a `dm_tmdb_crew`-ból; a Jellyfin CommunityRating
+  a `src/services/ratings.js`-ben. Források: IMDb (átlag + szavazatszám a `dm_imdb`-ből; a `dometeka-imdb` függvény az
+  IMDb nem kereskedelmi adatcsomagjából – datasets.imdbws.com/title.ratings.tsv.gz – frissíti, legfeljebb hetente, egy
+  hívással; forrásmegjelölés kötelező, az Advanced fül alján van), TMDb fél súllyal (átlag + szavazatszám a `dm_tmdb_crew`-ból; a Jellyfin CommunityRating
   is TMDb-érték), Letterboxd ×2 (szavazatszámmal), Rotten Tomatoes ÷10 (fél súllyal, darabszám nélkül). Forrásonként
   súly = alapsúly × n/(n+k); az eredmény a semleges 6.5 felé húzódik, így a kevés szavazatú szélső értékek nem kerülnek előre.
 - A Könyvtár rendezése és nézete (plakátrács / sávos lista) eszközönként a `localStorage`-ban marad meg.

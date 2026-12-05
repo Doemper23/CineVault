@@ -94,6 +94,17 @@ export default function MovieDetailModal({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 my-4">
+          {movie.imdbRating > 0 && (
+            <a
+              href={movie.imdbKey ? `https://www.imdb.com/title/${movie.imdbKey}/` : undefined}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-yellow-500/15 border border-yellow-500/30 px-3 py-1.5 text-xs font-bold text-yellow-300 hover:bg-yellow-500/25"
+            >
+              IMDb: {movie.imdbRating.toFixed(1)}
+              {movie.imdbVotes > 0 && <span className="font-normal text-yellow-300/70">({formatVotes(movie.imdbVotes)})</span>}
+            </a>
+          )}
           {tmdbValue(movie) !== null && (
             <span className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500/15 border border-brand-500/30 px-3 py-1.5 text-xs font-bold text-brand-300">
               <Star className="w-3.5 h-3.5 fill-brand-400 text-brand-400" />
@@ -121,7 +132,7 @@ export default function MovieDetailModal({
           )}
           {combinedScore(movie) !== null && (
             <span
-              title="Értékelés: a TMDb, a Letterboxd és a Rotten Tomatoes szavazatszámmal súlyozott átlaga, kevés szavazatnál a semleges 6.5 felé húzva (0–10)"
+              title="Értékelés: az IMDb, a Letterboxd, a TMDb és a Rotten Tomatoes szavazatszámmal súlyozott átlaga, kevés szavazatnál a semleges 6.5 felé húzva (0–10)"
               className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 border border-slate-700 px-3 py-1.5 text-xs font-bold text-slate-100"
             >
               Értékelés: {combinedScore(movie).toFixed(1)}

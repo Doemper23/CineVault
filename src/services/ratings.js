@@ -1,8 +1,10 @@
 // Értékelések közös, 0–10-es skálán, és az összesített „Értékelés” szabálya.
 //
 // Források:
+//  - IMDb: átlag 1–10 és szavazatszám (dm_imdb, az IMDb nem kereskedelmi adatcsomagjából).
 //  - TMDb: átlag 0–10 és szavazatszám (dm_tmdb_crew). Ha a szavazatszám még nincs meg, a Jellyfin
-//    CommunityRating mezőjét használjuk (az is TMDb-érték), csökkentett megbízhatósággal.
+//    CommunityRating mezőjét használjuk (az is TMDb-érték), csökkentett megbízhatósággal. Fél súllyal számít,
+//    mert ugyanazt méri, mint az IMDb (közönség), csak jóval kevesebb szavazattal.
 //  - Letterboxd: 0.5–5 → ×2, szavazatszámmal (dm_letterboxd).
 //  - Rotten Tomatoes: a kritikusok hány %-a pozitív (Jellyfin CriticRating) → ÷10. Ez nem minőségi pontszám
 //    és nincs mögötte darabszám, ezért csak kis súllyal számít.
@@ -14,11 +16,13 @@
 export const RATING_RULE = {
   prior: 6.5, // semleges kiindulópont, 0–10
   priorWeight: 0.5, // ennyi „teljes értékű forrásnyi” súllyal húz a semleges érték felé
-  tmdb: { base: 1, k: 150, unknownConfidence: 0.33 },
+  imdb: { base: 1, k: 1000, unknownConfidence: 0.5 },
+  tmdb: { base: 0.5, k: 150, unknownConfidence: 0.33 },
   letterboxd: { base: 1, k: 1000, unknownConfidence: 0.5 },
   rt: { base: 0.5, confidence: 0.5 },
 };
 
+export const imdbValue = (m) => (m.imdbRating > 0 ? m.imdbRating : null);
 export const tmdbValue = (m) => {
   if (m.tmdbRating > 0) return m.tmdbRating;
   if (m.tmdbVotes === undefined && m.communityRating > 0) return m.communityRating;
@@ -34,6 +38,8 @@ const confidence = (votes, { k, unknownConfidence }) =>
 export function ratingParts(m) {
   const R = RATING_RULE;
   const parts = [];
+  const i = imdbValue(m);
+  if (i !== null) parts.push({ source: 'IMDb', value: i, weight: R.imdb.base * confidence(m.imdbVotes, R.imdb) });
   const t = tmdbValue(m);
   if (t !== null) parts.push({ source: 'TMDb', value: t, weight: R.tmdb.base * confidence(m.tmdbVotes, R.tmdb) });
   const l = letterboxdValue(m);
