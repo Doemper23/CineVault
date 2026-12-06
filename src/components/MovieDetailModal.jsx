@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { X, Star, Globe, Tag, Plus, Check, Eye, ExternalLink, Play, MonitorPlay, Volume2, Subtitles, Trash2 } from 'lucide-react';
 import { directorsOf } from '../services/jellyfinApi';
-import { combinedScore, tmdbValue } from '../services/ratings';
+import SimilarMovies from './SimilarMovies';
+import { combinedScore, tmdbValue, scoreTone } from '../services/ratings';
 
 const formatVotes = (n) => (n >= 1000 ? `${Math.round(n / 100) / 10}e szavazat` : `${n} szavazat`);
 
@@ -131,7 +132,15 @@ export default function MovieDetailModal({
   infuseUrl,
   loadTechSpecs,
   onDelete,
+  allMovies,
+  onSelectMovie,
 }) {
+  const scroller = React.useRef(null);
+  const [bgFailed, setBgFailed] = React.useState(false);
+  React.useEffect(() => {
+    setBgFailed(false);
+    if (scroller.current) scroller.current.scrollTop = 0;
+  }, [movie?.id]);
   if (!movie) return null;
   const directors = directorsOf(movie);
 
@@ -142,8 +151,21 @@ export default function MovieDetailModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
+        ref={scroller}
         className="w-full max-w-xl rounded-2xl bg-slate-900 border border-slate-800 p-6 shadow-2xl max-h-[88vh] overflow-y-auto"
       >
+        {(movie.backdropUrl || movie.posterUrl) && (
+          <div className="relative -mx-6 -mt-6 mb-3 h-40 overflow-hidden rounded-t-2xl bg-slate-950">
+            <img
+              src={movie.backdropUrl && !bgFailed ? movie.backdropUrl : movie.posterUrl}
+              alt=""
+              decoding="async"
+              onError={() => setBgFailed(true)}
+              className={`absolute inset-0 w-full h-full object-cover ${movie.backdropUrl && !bgFailed ? 'opacity-70' : 'opacity-40 blur-xl scale-125'}`}
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/40 to-transparent" />
+          </div>
+        )}
         <div className="flex items-start justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400 mb-1">
@@ -214,7 +236,7 @@ export default function MovieDetailModal({
           {combinedScore(movie) !== null && (
             <span
               title="Értékelés: az IMDb, a Letterboxd, a TMDb és a Rotten Tomatoes szavazatszámmal súlyozott átlaga, kevés szavazatnál a semleges 6.5 felé húzva (0–10)"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 border border-slate-700 px-3 py-1.5 text-xs font-bold text-slate-100"
+              className={`inline-flex items-center gap-1.5 rounded-lg bg-slate-800 border px-3 py-1.5 text-xs font-bold ${scoreTone(combinedScore(movie)).text} ${scoreTone(combinedScore(movie)).border}`}
             >
               Értékelés: {combinedScore(movie).toFixed(1)}
             </span>
@@ -290,6 +312,8 @@ export default function MovieDetailModal({
             onSelectPerson={onSelectPerson}
             limit={ACTORS_SHOWN}
           />
+
+          {allMovies && onSelectMovie && <SimilarMovies movie={movie} movies={allMovies} onSelect={onSelectMovie} />}
 
           {loadTechSpecs && (
             <div className="border-t border-slate-800 pt-3">

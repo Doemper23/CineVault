@@ -5,6 +5,8 @@ import {
   FolderHeart,
   Bookmark,
   Search,
+  Dices,
+  BarChart3,
   SlidersHorizontal,
   ArrowUpDown,
   Server,
@@ -55,6 +57,9 @@ import MovieDetailModal from './components/MovieDetailModal';
 import { supabase } from './services/supabaseClient';
 import { signIn, signOut, loadTags, parseQuery, runSync, searchWithTags, describeFilters, TAG_SCHEMA_VERSION } from './services/tagSearch';
 import IdentifyPanel from './components/IdentifyPanel';
+import SlotMachineModal from './components/SlotMachineModal';
+import StatsModal from './components/StatsModal';
+import BulkDeleteModal from './components/BulkDeleteModal';
 import ListAddSearch from './components/ListAddSearch';
 import DeleteMovieModal from './components/DeleteMovieModal';
 import { readLibrary, writeLibrary, readCached, writeCached } from './services/libraryCache';
@@ -1066,6 +1071,55 @@ export default function App() {
   };
 
   // Film törlése a Jellyfinből (fájllal együtt); siker után a film minden listából és a helyi adatokból is kikerül.
+  const removeMoviesLocally = (ids) => {
+    const gone = new Set(ids);
+    setMovies((prev) => prev.filter((m) => !gone.has(m.id)));
+    setSpecsMap((prev) => {
+      const next = new Map(prev);
+      gone.forEach((id) => next.delete(id));
+      return next;
+    });
+    setWatchlist((prev) => prev.filter((w) => !gone.has(w.movieId)));
+    setCustomLists((prev) =>
+      prev.map((l) => (l.movieIds.some((id) => gone.has(id)) ? { ...l, movieIds: l.movieIds.filter((id) => !gone.has(id)) } : l))
+    );
+    setDetailMovie((prev) => (prev && gone.has(prev.id) ? null : prev));
+  };
+
+  // Tömeges törlés a Specs oldalról: egyenként, sorban; a sikertelenek (pl. jogosultság) a végén kerülnek jelzésre.
+  const [bulkTargets, setBulkTargets] = useState(null);
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [bulkProgress, setBulkProgress] = useState({ done: 0, total: 0 });
+  const handleBulkConfirm = async () => {
+    const targets = bulkTargets;
+    if (!targets?.length || bulkBusy) return;
+    setBulkBusy(true);
+    setBulkProgress({ done: 0, total: targets.length });
+    const removed = [];
+    let firstError = null;
+    for (const m of targets) {
+      try {
+        if (connection.mode === 'live' && !String(m.id).startsWith('demo-')) {
+          await deleteItem({ baseUrl: connection.baseUrl, accessToken: connection.accessToken, itemId: m.id });
+        }
+        removed.push(m.id);
+      } catch (err) {
+        firstError = firstError || err.message;
+      }
+      setBulkProgress({ done: removed.length, total: targets.length });
+    }
+    if (removed.length) removeMoviesLocally(removed);
+    setBulkBusy(false);
+    setBulkTargets(null);
+    showToast(
+      firstError
+        ? `${removed.length} film törölve, ${targets.length - removed.length} nem sikerült: ${firstError}`
+        : `${removed.length} film törölve.`
+    );
+  };
+
+  const [slotOpen, setSlotOpen] = useState(false);
+  const [statsOpen, setStatsOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const handleConfirmDelete = async () => {
@@ -1076,15 +1130,7 @@ export default function App() {
       if (connection.mode === 'live' && !String(movie.id).startsWith('demo-')) {
         await deleteItem({ baseUrl: connection.baseUrl, accessToken: connection.accessToken, itemId: movie.id });
       }
-      setMovies((prev) => prev.filter((m) => m.id !== movie.id));
-      setSpecsMap((prev) => {
-        const next = new Map(prev);
-        next.delete(movie.id);
-        return next;
-      });
-      setWatchlist((prev) => prev.filter((w) => w.movieId !== movie.id));
-      setCustomLists((prev) => prev.map((l) => (l.movieIds.includes(movie.id) ? { ...l, movieIds: l.movieIds.filter((id) => id !== movie.id) } : l)));
-      setDetailMovie((prev) => (prev && prev.id === movie.id ? null : prev));
+      removeMoviesLocally([movie.id]);
       setDeleteTarget(null);
       showToast(`„${movie.name}” törölve.`);
     } catch (err) {
@@ -1290,6 +1336,28 @@ export default function App() {
                 <RefreshCw className="w-3 h-3 animate-spin" />
                 {libraryStatus}
               </span>
+            )}
+            {movies.length > 0 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setSlotOpen(true)}
+                  title="Mit nézzek? (nyerőgép)"
+                  aria-label="Mit nézzek? nyerőgép"
+                  className="inline-flex items-center justify-center rounded-full w-8 h-8 border bg-gradient-to-br from-amber-400/20 to-red-500/20 border-amber-400/50 text-amber-300 hover:border-amber-300 transition"
+                >
+                  <Dices className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStatsOpen(true)}
+                  title="Statisztika"
+                  aria-label="Statisztika"
+                  className="inline-flex items-center justify-center rounded-full w-8 h-8 border bg-slate-900 border-slate-700 text-slate-300 hover:border-brand-500/50 hover:text-brand-300 transition"
+                >
+                  <BarChart3 className="w-4 h-4" />
+                </button>
+              </>
             )}
             {!sbUser && (
               <button
@@ -1758,6 +1826,7 @@ export default function App() {
             isLive={connection.mode === 'live'}
             syncPanel={syncPanel}
             onDeleteMovie={setDeleteTarget}
+            onBulkDelete={setBulkTargets}
           />
         )}
 
@@ -2111,6 +2180,29 @@ export default function App() {
         }
         loadTechSpecs={techSpecsLoader}
         onDelete={setDeleteTarget}
+        allMovies={movies}
+        onSelectMovie={setDetailMovie}
+      />
+
+      {slotOpen && (
+        <SlotMachineModal
+          movies={movies}
+          onClose={() => setSlotOpen(false)}
+          onOpenMovie={(m) => {
+            setSlotOpen(false);
+            setDetailMovie(m);
+          }}
+        />
+      )}
+      {statsOpen && <StatsModal movies={movies} specsMap={specsMap} onClose={() => setStatsOpen(false)} />}
+      <BulkDeleteModal
+        key={bulkTargets ? 'open' : 'closed'}
+        movies={bulkTargets}
+        specsMap={specsMap}
+        busy={bulkBusy}
+        progress={bulkProgress}
+        onCancel={() => setBulkTargets(null)}
+        onConfirm={handleBulkConfirm}
       />
 
       <DeleteMovieModal

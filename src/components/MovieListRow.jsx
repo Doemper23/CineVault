@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Plus, Check, Eye } from 'lucide-react';
-import { combinedScore, tmdbValue } from '../services/ratings';
+import { combinedScore, tmdbValue, scoreTone } from '../services/ratings';
 import { directorsOf } from '../services/jellyfinApi';
 
 // Vízszintes sávos listanézet egy sora: kis plakát, cím, alapadatok és az összes értékelés egy pillantásra.
@@ -76,7 +76,7 @@ function MovieListRow({ movie, isInAnyList, onOpenAddList, onSelectMovie }) {
 
       {combined !== null && (
         <div className="flex flex-col items-center shrink-0 w-10 sm:w-12" title="Értékelés: az IMDb, a Letterboxd, a TMDb és a Rotten Tomatoes szavazatszámmal súlyozott átlaga, kevés szavazatnál a semleges 6.5 felé húzva (0–10)">
-          <span className="text-base font-extrabold text-white leading-none">{combined.toFixed(1)}</span>
+          <span className={`text-base font-extrabold leading-none ${scoreTone(combined).text}`}>{combined.toFixed(1)}</span>
           <span className="text-[9px] uppercase tracking-wide text-slate-500 mt-0.5">érték.</span>
         </div>
       )}

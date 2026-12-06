@@ -40,6 +40,14 @@ Egyetlen felhasználó (Döme) használja.
   gyorsítótárazva, naponta frissülnek. Itt van a Jellyfin-kapcsolat, a könyvtár újratöltése és az okoskereső-szinkron is.
 - A Könyvtár rendezése és nézete (plakátrács / sávos lista) eszközönként a `localStorage`-ban marad meg.
 
+## Funkciók röviden
+
+- **Nyerőgép** (fejléc, kockaikon): három pörgő plakáthenger, „tartom” gombokkal; alapból a még nem látott filmekből választ.
+- **Statisztika** (fejléc): darabszám, látott arány, játékidő, műfaj/évtized/rendező/színész eloszlás, a Specs-ből lemezterület és felbontások.
+- **Hasonló a könyvtáradból** (adatlap): közös rendező, operatőr, műfaj, színészek alapján.
+- **Törlés**: adatlapon és a Specs oldalon; a Jellyfin a fájlt (saját mappás filmnél a mappát) a lemezről is törli. A Specs „Kijelölés” módja tömeges törlést tesz lehetővé, a „TÖRLÉS” szó beírásával.
+- **Értékelés színkód**: ≥7,5 zöld, ≥6,5 sárga, ≥5,5 narancs, alatta piros.
+
 ## Színvilág
 - Kék–lila márkaszín: `brand` skála a `tailwind.config.js`-ben; kiemelő gombok `from-blue-500 to-violet-600` átmenettel.
   A kapcsolat-állapot pötty szándékosan borostyán (figyelmeztetés).

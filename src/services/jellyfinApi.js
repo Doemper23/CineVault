@@ -217,6 +217,9 @@ export async function fetchJellyfinMovies({ baseUrl, accessToken, userId, withDe
       posterUrl: item.ImageTags?.Primary
         ? `${baseUrl}/Items/${item.Id}/Images/Primary?fillHeight=450&fillWidth=300&quality=80&api_key=${accessToken}`
         : null,
+      backdropUrl: item.BackdropImageTags?.length
+        ? `${baseUrl}/Items/${item.Id}/Images/Backdrop/0?maxWidth=900&quality=70&api_key=${accessToken}`
+        : null,
       tmdbId: item.ProviderIds?.Tmdb || item.ProviderIds?.tmdb || null,
       imdbId: item.ProviderIds?.Imdb || item.ProviderIds?.imdb || null,
       hasOverview: Boolean(item.Overview),

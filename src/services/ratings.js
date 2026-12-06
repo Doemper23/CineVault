@@ -71,3 +71,11 @@ export function compareNullable(a, b, dir) {
   if (b === null) return -1;
   return (a - b) * dir;
 }
+
+// Értékelés színkódja: gyors vizuális tájékozódás a rácsban és a listában.
+export function scoreTone(v) {
+  if (v >= 7.5) return { text: 'text-emerald-300', border: 'border-emerald-500/40' };
+  if (v >= 6.5) return { text: 'text-yellow-300', border: 'border-yellow-500/40' };
+  if (v >= 5.5) return { text: 'text-orange-300', border: 'border-orange-500/40' };
+  return { text: 'text-red-400', border: 'border-red-500/40' };
+}

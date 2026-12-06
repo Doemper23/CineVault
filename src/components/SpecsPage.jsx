@@ -80,19 +80,24 @@ function DeleteButton({ movie, onDelete, className = '' }) {
   );
 }
 
-function SpecRow({ movie, specs, loaded, onSelectMovie, onDelete }) {
+function SpecRow({ movie, specs, loaded, onSelectMovie, onDelete, selecting, selected, onToggle }) {
   const best = specs?.best;
   const versions = specs?.sources?.length || 0;
   return (
     <div
-      onClick={() => onSelectMovie(movie)}
-      className="rounded-xl bg-slate-900/80 border border-slate-800/90 px-3 py-2 cursor-pointer hover:border-brand-500/50 transition-colors [content-visibility:auto] [contain-intrinsic-size:auto_72px]"
+      onClick={() => (selecting ? onToggle(movie.id) : onSelectMovie(movie))}
+      className={`rounded-xl bg-slate-900/80 border px-3 py-2 cursor-pointer transition-colors [content-visibility:auto] [contain-intrinsic-size:auto_72px] ${
+        selected ? 'border-red-500/70 bg-red-950/20' : 'border-slate-800/90 hover:border-brand-500/50'
+      }`}
     >
       <div className="flex items-baseline gap-2 min-w-0">
+        {selecting && (
+          <input type="checkbox" readOnly checked={!!selected} className="accent-red-500 self-center shrink-0 w-4 h-4" aria-label={`Kijelölés: ${movie.name}`} />
+        )}
         <h3 className="text-sm font-semibold text-slate-100 truncate">{movie.name}</h3>
         <span className="text-[11px] text-slate-500 shrink-0">{movie.year || ''}</span>
         {versions > 1 && <span className="ml-auto shrink-0"><Tag tone="violet">{versions} verzió</Tag></span>}
-        {onDelete && <DeleteButton movie={movie} onDelete={onDelete} className={versions > 1 ? '' : 'ml-auto'} />}
+        {onDelete && !selecting && <DeleteButton movie={movie} onDelete={onDelete} className={versions > 1 ? '' : 'ml-auto'} />}
       </div>
       {best ? (
         <>
@@ -145,7 +150,7 @@ function findDuplicates(movies, specsMap) {
   return out.sort((a, b) => a.title.localeCompare(b.title, 'hu'));
 }
 
-export default function SpecsPage({ movies, specsMap, specsStatus, onLoadSpecs, onSelectMovie, syncPanel, isLive, onDeleteMovie }) {
+export default function SpecsPage({ movies, specsMap, specsStatus, onLoadSpecs, onSelectMovie, syncPanel, isLive, onDeleteMovie, onBulkDelete }) {
   const [query, setQuery] = useState('');
   const [res, setRes] = useState('Mind');
   const [range, setRange] = useState('Mind');
@@ -155,6 +160,15 @@ export default function SpecsPage({ movies, specsMap, specsStatus, onLoadSpecs, 
   const [sort, setSort] = useState('name');
   const [showRules, setShowRules] = useState(false);
   const [dupes, setDupes] = useState(null);
+  const [selecting, setSelecting] = useState(false);
+  const [selectedIds, setSelectedIds] = useState(new Set());
+  const toggleSelected = (id) =>
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
 
   // Első megnyitáskor betöltjük (vagy a gyorsítótárból mutatjuk) a fájladatokat.
   useEffect(() => {
@@ -218,6 +232,12 @@ export default function SpecsPage({ movies, specsMap, specsStatus, onLoadSpecs, 
   const sentinel = useRef(null);
   useEffect(() => setLimit(RENDER_CHUNK), [query, res, range, codec, audio, onlyReplace, sort]);
   const hasMore = limit < filtered.length;
+  // Csak a még létező filmek számítanak kijelöltnek (törlés után automatikusan kiesnek).
+  const selectedMovies = useMemo(() => movies.filter((m) => selectedIds.has(m.id)), [movies, selectedIds]);
+  const selectedBytes = useMemo(
+    () => selectedMovies.reduce((a, m) => a + (specsMap.get(m.id)?.sources || []).reduce((x, src) => x + (src.raw?.sizeBytes || 0), 0), 0),
+    [selectedMovies, specsMap]
+  );
   useEffect(() => {
     const el = sentinel.current;
     if (!el || !hasMore) return undefined;
@@ -341,6 +361,21 @@ export default function SpecsPage({ movies, specsMap, specsStatus, onLoadSpecs, 
               {filtered.length} film
               {anyFilter ? ` a ${rows.length}-ből` : ''}
             </span>
+            {onBulkDelete && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelecting((v) => !v);
+                  setSelectedIds(new Set());
+                }}
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 font-semibold ${
+                  selecting ? 'bg-red-600/20 border-red-500/50 text-red-300' : 'bg-slate-800 border-slate-700 text-slate-200'
+                }`}
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                {selecting ? 'Kijelölés vége' : 'Kijelölés'}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setDupes(dupes ? null : findDuplicates(movies, specsMap))}
@@ -405,10 +440,40 @@ export default function SpecsPage({ movies, specsMap, specsStatus, onLoadSpecs, 
 
           <div className="flex flex-col gap-1.5">
             {filtered.slice(0, limit).map(({ movie, specs }) => (
-              <SpecRow key={movie.id} movie={movie} specs={specs} loaded={specsMap.size > 0 && !specsStatus.busy} onSelectMovie={onSelectMovie} onDelete={onDeleteMovie} />
+              <SpecRow key={movie.id} movie={movie} specs={specs} loaded={specsMap.size > 0 && !specsStatus.busy} onSelectMovie={onSelectMovie} onDelete={onDeleteMovie} selecting={selecting} selected={selectedIds.has(movie.id)} onToggle={toggleSelected} />
             ))}
           </div>
           {hasMore && <div ref={sentinel} className="h-px" aria-hidden="true" />}
+          {selecting && (
+            <div className="sticky bottom-24 z-30 flex flex-wrap items-center gap-2 rounded-2xl bg-slate-900/95 border border-red-500/40 backdrop-blur px-3 py-2.5 shadow-xl">
+              <span className="text-xs text-slate-200 mr-auto">
+                {selectedMovies.length} kijelölve
+                {selectedBytes ? ` · ${(selectedBytes / 1073741824).toFixed(1)} GB` : ''}
+              </span>
+              <button
+                type="button"
+                onClick={() => setSelectedIds(new Set(filtered.map((r) => r.movie.id)))}
+                className="rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-1 text-[11px] font-semibold text-slate-200"
+              >
+                Mind ({filtered.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedIds(new Set())}
+                className="rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-1 text-[11px] font-semibold text-slate-200"
+              >
+                Törlés a kijelölésből
+              </button>
+              <button
+                type="button"
+                disabled={!selectedMovies.length}
+                onClick={() => onBulkDelete(selectedMovies)}
+                className="inline-flex items-center gap-1 rounded-lg bg-red-600 hover:bg-red-500 disabled:opacity-40 px-3 py-1 text-xs font-bold text-white"
+              >
+                <Trash2 className="w-3.5 h-3.5" /> Törlés…
+              </button>
+            </div>
+          )}
         </>
       )}
     </div>
