@@ -1,36 +1,79 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#1e0b4b"/>
-      <stop offset="0.55" stop-color="#5b21b6"/>
-      <stop offset="1" stop-color="#a855f7"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b0764"/>
+      <stop offset="1" stop-color="#140226"/>
     </linearGradient>
-    <radialGradient id="glow" cx="0.85" cy="0.9" r="0.6">
-      <stop offset="0" stop-color="#f472b6" stop-opacity="0.55"/>
-      <stop offset="1" stop-color="#f472b6" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="stripe" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#f472b6"/>
-      <stop offset="0.5" stop-color="#fb923c"/>
-      <stop offset="1" stop-color="#facc15"/>
+    <linearGradient id="shell" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#26232b"/>
+      <stop offset="1" stop-color="#0d0c10"/>
     </linearGradient>
+    <linearGradient id="labelg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a0b2e"/>
+      <stop offset="1" stop-color="#0b0414"/>
+    </linearGradient>
+    <pattern id="scan" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="3" fill="#000" opacity="0.22"/>
+    </pattern>
+    <!-- D betű: középre igazítva (0,0) körül -->
+    <path id="D" fill-rule="evenodd" d="M-125 -165 h115 a165 165 0 0 1 0 330 h-115 z M-48 -92 h38 a92 92 0 0 1 0 184 h-38 z"/>
+    <mask id="cut">
+      <rect x="-400" y="-400" width="800" height="800" fill="#fff"/>
+      <rect x="-400" y="-62" width="800" height="22" fill="#000"/>
+      <rect x="-400" y="70" width="800" height="14" fill="#000"/>
+    </mask>
+    <clipPath id="band1"><rect x="-400" y="-62" width="800" height="22"/></clipPath>
+    <clipPath id="band2"><rect x="-400" y="70" width="800" height="14"/></clipPath>
+    <g id="reel">
+      <circle r="58" fill="#e7e5e4"/>
+      <circle r="58" fill="none" stroke="#a8a29e" stroke-width="4"/>
+      <circle r="24" fill="#18161b"/>
+      <g fill="#18161b">
+        <rect x="-5" y="-40" width="10" height="16" rx="2"/>
+        <rect x="-5" y="-40" width="10" height="16" rx="2" transform="rotate(60)"/>
+        <rect x="-5" y="-40" width="10" height="16" rx="2" transform="rotate(120)"/>
+        <rect x="-5" y="-40" width="10" height="16" rx="2" transform="rotate(180)"/>
+        <rect x="-5" y="-40" width="10" height="16" rx="2" transform="rotate(240)"/>
+        <rect x="-5" y="-40" width="10" height="16" rx="2" transform="rotate(300)"/>
+      </g>
+    </g>
   </defs>
+
   <rect width="1024" height="1024" fill="url(#bg)"/>
-  <rect width="1024" height="1024" fill="url(#glow)"/>
-  <path d="M250 600 C 180 500, 290 350, 210 250 S 150 120, 210 80" fill="none" stroke="url(#stripe)" stroke-width="18" stroke-linecap="round" opacity="0.9"/>
-  <g transform="translate(600 560) rotate(-15) scale(0.8)">
-    <rect x="-460" y="-290" width="920" height="580" rx="56" fill="#0c0618"/>
-    <rect x="-460" y="-290" width="920" height="580" rx="56" fill="none" stroke="#c4b5fd" stroke-opacity="0.35" stroke-width="6"/>
+
+  <!-- VHS-kazetta (szemből) -->
+  <g transform="translate(512 512) scale(0.82)">
+    <rect x="-440" y="-260" width="880" height="520" rx="30" fill="url(#shell)"/>
+    <rect x="-440" y="-260" width="880" height="520" rx="30" fill="none" stroke="#4b4452" stroke-width="5"/>
+    <!-- recés oldalsó fogórész -->
+    <g stroke="#3a3540" stroke-width="6">
+      <path d="M-420 -200 v400 M-404 -200 v400 M-388 -200 v400"/>
+      <path d="M420 -200 v400 M404 -200 v400 M388 -200 v400"/>
+    </g>
     <!-- címke -->
-    <rect x="-400" y="-240" width="800" height="250" rx="26" fill="#faf5ff"/>
-    <rect x="-400" y="-16" width="800" height="26" fill="url(#stripe)"/>
-    <!-- D betű (geometrikus) -->
-    <path fill="#6d28d9" fill-rule="evenodd" d="M-360 -222 h100 a98 98 0 0 1 0 196 h-100 z M-304 -166 h44 a42 42 0 0 1 0 84 h-44 z"/>
-    <!-- ablak és tekercsek -->
-    <rect x="-280" y="60" width="560" height="170" rx="85" fill="#1c1030"/>
-    <circle cx="-165" cy="145" r="62" fill="none" stroke="#faf5ff" stroke-width="22"/>
-    <circle cx="165" cy="145" r="62" fill="none" stroke="#faf5ff" stroke-width="22"/>
-    <circle cx="-165" cy="145" r="14" fill="#faf5ff"/>
-    <circle cx="165" cy="145" r="14" fill="#faf5ff"/>
+    <rect x="-360" y="-225" width="720" height="290" rx="14" fill="url(#labelg)" stroke="#a855f7" stroke-opacity="0.5" stroke-width="4"/>
+    <rect x="-360" y="40" width="720" height="10" fill="#f472b6"/>
+    <rect x="-360" y="50" width="720" height="10" fill="#a855f7"/>
+    <!-- ablak a tekercsekkel -->
+    <rect x="-250" y="95" width="500" height="135" rx="16" fill="#060508" stroke="#3a3540" stroke-width="5"/>
+    <rect x="-120" y="150" width="240" height="26" fill="#2a1a12"/>
+    <use href="#reel" x="-150" y="163"/>
+    <use href="#reel" x="150" y="163"/>
+    <rect x="-250" y="95" width="500" height="40" rx="16" fill="#fff" opacity="0.05"/>
+
+    <!-- gliccselő D a címke közepén -->
+    <g transform="translate(-31 -88) scale(0.76)">
+      <use href="#D" fill="#22d3ee" opacity="0.95" x="-16" y="3"/>
+      <use href="#D" fill="#ff2bd6" opacity="0.95" x="16" y="-3"/>
+      <use href="#D" fill="#faf5ff" mask="url(#cut)"/>
+      <g clip-path="url(#band1)"><use href="#D" fill="#faf5ff" x="26"/></g>
+      <g clip-path="url(#band2)"><use href="#D" fill="#faf5ff" x="-18"/></g>
+    </g>
   </g>
+
+  <!-- követési (tracking) zaj és pásztázó sorok -->
+  <rect x="0" y="300" width="1024" height="6" fill="#e9d5ff" opacity="0.18"/>
+  <rect x="0" y="312" width="1024" height="2" fill="#e9d5ff" opacity="0.12"/>
+  <rect x="0" y="742" width="1024" height="4" fill="#e9d5ff" opacity="0.14"/>
+  <rect width="1024" height="1024" fill="url(#scan)"/>
 </svg>
