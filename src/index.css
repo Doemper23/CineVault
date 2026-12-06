@@ -36,3 +36,9 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* iPhone kezdőképernyős (standalone) mód: a teljes képernyős rétegek ne csússzanak a notch / a Home-csík alá. */
+.fixed.inset-0 {
+  padding-top: max(1rem, env(safe-area-inset-top));
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}

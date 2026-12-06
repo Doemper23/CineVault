@@ -1311,7 +1311,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-      <header className="fixed top-0 inset-x-0 z-40 h-16 bg-slate-950/90 backdrop-blur-xl border-b border-slate-800/90">
+      <header className="fixed top-0 inset-x-0 z-40 h-16 box-content pt-[env(safe-area-inset-top)] bg-slate-950/90 backdrop-blur-xl border-b border-slate-800/90">
         <div className="max-w-7xl mx-auto h-full px-4 flex items-center justify-between gap-3">
           <div
             onClick={() => setActiveTab('library')}
@@ -1443,12 +1443,12 @@ export default function App() {
       )}
 
       {toast && (
-        <div className="fixed top-20 right-4 z-50 rounded-xl bg-slate-900 border border-brand-500/50 px-4 py-2.5 text-xs font-medium text-brand-200 shadow-2xl">
+        <div className="fixed top-[calc(5rem+env(safe-area-inset-top))] right-4 z-50 rounded-xl bg-slate-900 border border-brand-500/50 px-4 py-2.5 text-xs font-medium text-brand-200 shadow-2xl">
           {toast}
         </div>
       )}
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 pt-20 pb-24">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 pt-[calc(5rem+env(safe-area-inset-top))] pb-[calc(6rem+env(safe-area-inset-bottom))]">
         {activeTab === 'library' && (
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row gap-2.5">
@@ -1939,7 +1939,7 @@ export default function App() {
         )}
       </main>
 
-      <nav className="fixed bottom-0 inset-x-0 z-40 h-[4.5rem] bg-slate-950/95 backdrop-blur-xl border-t border-slate-800/90">
+      <nav className="fixed bottom-0 inset-x-0 z-40 h-[4.5rem] box-content pb-[env(safe-area-inset-bottom)] bg-slate-950/95 backdrop-blur-xl border-t border-slate-800/90">
         <div className="max-w-2xl mx-auto h-full px-2 py-1.5 grid grid-cols-5 gap-1">
           {[
             { id: 'library', label: 'Könyvtár', icon: Film, count: movies.length },
