@@ -55,6 +55,7 @@ import MovieDetailModal from './components/MovieDetailModal';
 import { supabase } from './services/supabaseClient';
 import { signIn, signOut, loadTags, parseQuery, runSync, searchWithTags, describeFilters, TAG_SCHEMA_VERSION } from './services/tagSearch';
 import IdentifyPanel from './components/IdentifyPanel';
+import ListAddSearch from './components/ListAddSearch';
 import DeleteMovieModal from './components/DeleteMovieModal';
 import { readLibrary, writeLibrary, readCached, writeCached } from './services/libraryCache';
 import SpecsPage from './components/SpecsPage';
@@ -2031,9 +2032,16 @@ export default function App() {
                   </div>
                 )}
 
+                <ListAddSearch
+                  key={activeCustomList.id}
+                  movies={movies}
+                  inListIds={activeCustomList.movieIds}
+                  onAdd={(id) => handleToggleMovieInList(activeCustomList.id, id)}
+                />
+
                 {activeCustomList.movieIds.length === 0 ? (
                   <p className="text-xs text-slate-500 py-6 text-center">
-                    Ez a lista még üres. A Könyvtárban a plakátok „+ Lista” gombjával adhatsz hozzá filmeket.
+                    Ez a lista még üres. A fenti keresőben gépelve, vagy a Könyvtárban a „+ Lista” gombbal adhatsz hozzá filmeket.
                   </p>
                 ) : (
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5">
