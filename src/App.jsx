@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import {
   Film,
   Sparkles,
@@ -1140,6 +1140,11 @@ export default function App() {
     }
   };
 
+  // Stabil hivatkozás a kártyáknak, hogy a memoizált csempék ne rajzolódjanak újra minden renderkor.
+  const togglePlayedRef = useRef(handleTogglePlayed);
+  togglePlayedRef.current = handleTogglePlayed;
+  const togglePlayedStable = useCallback((id) => togglePlayedRef.current(id), []);
+
   const activeCustomList = customLists.find((l) => l.id === openListId) || null;
   // Listáim: ábécé szerint (magyar rendezés), a filmek gyors elérése azonosító szerint.
   const sortedLists = useMemo(
@@ -1597,6 +1602,7 @@ export default function App() {
                         movie={movie}
                         isInAnyList={isMovieInAnyList(movie.id)}
                         onOpenAddList={setAddListMovie}
+                        onTogglePlayed={togglePlayedStable}
                         onSelectMovie={setDetailMovie}
                       />
                     ))}
@@ -1609,6 +1615,7 @@ export default function App() {
                         movie={movie}
                         isInAnyList={isMovieInAnyList(movie.id)}
                         onOpenAddList={setAddListMovie}
+                        onTogglePlayed={togglePlayedStable}
                         onSelectMovie={setDetailMovie}
                       />
                     ))}
@@ -1741,6 +1748,7 @@ export default function App() {
                           movie={movie}
                           isInAnyList={isMovieInAnyList(movie.id)}
                           onOpenAddList={setAddListMovie}
+                          onTogglePlayed={togglePlayedStable}
                           onSelectMovie={setDetailMovie}
                         />
                         {reason && <p className="text-[10px] text-slate-500 leading-snug">{reason}</p>}
@@ -2131,6 +2139,7 @@ export default function App() {
                             movie={movie}
                             isInAnyList={isMovieInAnyList(movie.id)}
                             onOpenAddList={setAddListMovie}
+                            onTogglePlayed={togglePlayedStable}
                             onSelectMovie={setDetailMovie}
                           />
                         </div>

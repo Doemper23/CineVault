@@ -8,6 +8,7 @@ function MoviePosterCard({
   onOpenAddList,
   onSelectMovie,
   badgeText,
+  onTogglePlayed,
 }) {
   const [imgFailed, setImgFailed] = useState(false);
   const score = combinedScore(movie);
@@ -155,15 +156,26 @@ function MoviePosterCard({
             <span />
           )}
 
-          {movie.played && (
-            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-950/95 px-2 py-0.5 text-[11px] font-semibold text-emerald-300 border border-emerald-500/30">
-              <Eye className="w-3 h-3" />
-              Látva
-            </span>
-          )}
         </div>
 
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent p-2.5 pt-8 flex items-end justify-end">
+        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent p-2.5 pt-8 flex items-end justify-end gap-1.5">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onTogglePlayed?.(movie.id);
+            }}
+            aria-label={movie.played ? 'Látva – kattintásra nem látott' : 'Nem látott – kattintásra látott'}
+            aria-pressed={!!movie.played}
+            title={movie.played ? 'Látva (kattints a visszavonáshoz)' : 'Megjelölés látottként'}
+            className={`inline-flex items-center justify-center rounded-lg w-[30px] h-[30px] border transition active:scale-95 ${
+              movie.played
+                ? 'bg-violet-600 border-violet-400 text-white shadow-md shadow-violet-900/40'
+                : 'bg-slate-900/90 border-slate-700 text-slate-500 hover:text-slate-300'
+            }`}
+          >
+            <Eye className="w-4 h-4" />
+          </button>
           <button
             type="button"
             onClick={(e) => {

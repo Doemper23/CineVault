@@ -4,7 +4,7 @@ import { combinedScore, tmdbValue, scoreTone } from '../services/ratings';
 import { directorsOf } from '../services/jellyfinApi';
 
 // Vízszintes sávos listanézet egy sora: kis plakát, cím, alapadatok és az összes értékelés egy pillantásra.
-function MovieListRow({ movie, isInAnyList, onOpenAddList, onSelectMovie }) {
+function MovieListRow({ movie, isInAnyList, onOpenAddList, onSelectMovie, onTogglePlayed }) {
   const [imgFailed, setImgFailed] = useState(false);
   const combined = combinedScore(movie);
   const meta = [
@@ -41,7 +41,6 @@ function MovieListRow({ movie, isInAnyList, onOpenAddList, onSelectMovie }) {
           <h3 className="text-sm font-semibold text-slate-100 truncate group-hover:text-brand-400 transition-colors">
             {movie.name}
           </h3>
-          {movie.played && <Eye className="w-3.5 h-3.5 shrink-0 text-emerald-400" aria-label="Látva" />}
         </div>
         {movie.originalTitle && movie.originalTitle !== movie.name && (
           <p className="text-[11px] text-slate-500 italic truncate">{movie.originalTitle}</p>
@@ -80,6 +79,24 @@ function MovieListRow({ movie, isInAnyList, onOpenAddList, onSelectMovie }) {
           <span className="text-[9px] uppercase tracking-wide text-slate-500 mt-0.5">érték.</span>
         </div>
       )}
+
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          onTogglePlayed?.(movie.id);
+        }}
+        aria-label={movie.played ? 'Látva – kattintásra nem látott' : 'Nem látott – kattintásra látott'}
+        aria-pressed={!!movie.played}
+        title={movie.played ? 'Látva (kattints a visszavonáshoz)' : 'Megjelölés látottként'}
+        className={`shrink-0 inline-flex items-center justify-center rounded-lg w-8 h-8 border transition active:scale-95 ${
+          movie.played
+            ? 'bg-violet-600 border-violet-400 text-white shadow-md shadow-violet-900/40'
+            : 'bg-slate-900/90 border-slate-700 text-slate-500 hover:text-slate-300'
+        }`}
+      >
+        <Eye className="w-4 h-4" />
+      </button>
 
       <button
         type="button"
