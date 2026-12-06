@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Search, X, RefreshCw, Copy, AlertTriangle, HardDrive } from 'lucide-react';
+import { Search, X, RefreshCw, Copy, AlertTriangle, HardDrive, Trash2 } from 'lucide-react';
 import { codecGroup, formatBitrate, formatSize, REPLACE_RULES } from '../services/techSpecs';
 
 const RENDER_CHUNK = 80;
@@ -63,7 +63,24 @@ const sourceTags = (src) => {
   ].filter(Boolean);
 };
 
-function SpecRow({ movie, specs, loaded, onSelectMovie }) {
+function DeleteButton({ movie, onDelete, className = '' }) {
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        onDelete(movie);
+      }}
+      aria-label={`Törlés: ${movie.name}`}
+      title="Film törlése (fájllal együtt)"
+      className={`shrink-0 rounded-lg p-1 text-slate-500 hover:text-red-400 hover:bg-red-500/10 ${className}`}
+    >
+      <Trash2 className="w-4 h-4" />
+    </button>
+  );
+}
+
+function SpecRow({ movie, specs, loaded, onSelectMovie, onDelete }) {
   const best = specs?.best;
   const versions = specs?.sources?.length || 0;
   return (
@@ -75,6 +92,7 @@ function SpecRow({ movie, specs, loaded, onSelectMovie }) {
         <h3 className="text-sm font-semibold text-slate-100 truncate">{movie.name}</h3>
         <span className="text-[11px] text-slate-500 shrink-0">{movie.year || ''}</span>
         {versions > 1 && <span className="ml-auto shrink-0"><Tag tone="violet">{versions} verzió</Tag></span>}
+        {onDelete && <DeleteButton movie={movie} onDelete={onDelete} className={versions > 1 ? '' : 'ml-auto'} />}
       </div>
       {best ? (
         <>
@@ -127,7 +145,7 @@ function findDuplicates(movies, specsMap) {
   return out.sort((a, b) => a.title.localeCompare(b.title, 'hu'));
 }
 
-export default function SpecsPage({ movies, specsMap, specsStatus, onLoadSpecs, onSelectMovie, syncPanel, isLive }) {
+export default function SpecsPage({ movies, specsMap, specsStatus, onLoadSpecs, onSelectMovie, syncPanel, isLive, onDeleteMovie }) {
   const [query, setQuery] = useState('');
   const [res, setRes] = useState('Mind');
   const [range, setRange] = useState('Mind');
@@ -350,8 +368,9 @@ export default function SpecsPage({ movies, specsMap, specsStatus, onLoadSpecs, 
                     <div
                       key={i}
                       onClick={() => onSelectMovie(movie)}
-                      className="ml-2 rounded-lg border border-slate-800 bg-slate-950/60 px-2.5 py-1.5 cursor-pointer hover:border-slate-700"
+                      className="ml-2 flex items-start gap-2 rounded-lg border border-slate-800 bg-slate-950/60 px-2.5 py-1.5 cursor-pointer hover:border-slate-700"
                     >
+                      <div className="min-w-0 flex-1">
                       {src.missing ? (
                         <span className="text-[11px] text-slate-500">Fájladat még nincs betöltve.</span>
                       ) : (
@@ -370,8 +389,15 @@ export default function SpecsPage({ movies, specsMap, specsStatus, onLoadSpecs, 
                           )}
                         </>
                       )}
+                      </div>
+                      {onDeleteMovie && g.separateItems && <DeleteButton movie={movie} onDelete={onDeleteMovie} />}
                     </div>
                   ))}
+                  {onDeleteMovie && !g.separateItems && (
+                    <p className="ml-2 text-[10px] text-slate-500">
+                      Egy tétel több verziója: a törlés mindet érintené, ezért itt nincs gomb. Külön verziót a Jellyfinben törölhetsz.
+                    </p>
+                  )}
                 </div>
               ))}
             </div>
@@ -379,7 +405,7 @@ export default function SpecsPage({ movies, specsMap, specsStatus, onLoadSpecs, 
 
           <div className="flex flex-col gap-1.5">
             {filtered.slice(0, limit).map(({ movie, specs }) => (
-              <SpecRow key={movie.id} movie={movie} specs={specs} loaded={specsMap.size > 0 && !specsStatus.busy} onSelectMovie={onSelectMovie} />
+              <SpecRow key={movie.id} movie={movie} specs={specs} loaded={specsMap.size > 0 && !specsStatus.busy} onSelectMovie={onSelectMovie} onDelete={onDeleteMovie} />
             ))}
           </div>
           {hasMore && <div ref={sentinel} className="h-px" aria-hidden="true" />}

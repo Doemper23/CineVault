@@ -39,6 +39,7 @@ import {
   isAppleDevice,
   infusePlayUrl,
   setPlayedState,
+  deleteItem,
 } from './services/jellyfinApi';
 import { generateSmartListFromPrompt } from './services/smartListEngine';
 import MoviePosterCard from './components/MoviePosterCard';
@@ -54,6 +55,7 @@ import MovieDetailModal from './components/MovieDetailModal';
 import { supabase } from './services/supabaseClient';
 import { signIn, signOut, loadTags, parseQuery, runSync, searchWithTags, describeFilters, TAG_SCHEMA_VERSION } from './services/tagSearch';
 import IdentifyPanel from './components/IdentifyPanel';
+import DeleteMovieModal from './components/DeleteMovieModal';
 import { readLibrary, writeLibrary, readCached, writeCached } from './services/libraryCache';
 import SpecsPage from './components/SpecsPage';
 import { loadCrew, fetchMissingCrew } from './services/crewData';
@@ -1062,6 +1064,35 @@ export default function App() {
     }
   };
 
+  // Film törlése a Jellyfinből (fájllal együtt); siker után a film minden listából és a helyi adatokból is kikerül.
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const handleConfirmDelete = async () => {
+    const movie = deleteTarget;
+    if (!movie || deleteBusy) return;
+    setDeleteBusy(true);
+    try {
+      if (connection.mode === 'live' && !String(movie.id).startsWith('demo-')) {
+        await deleteItem({ baseUrl: connection.baseUrl, accessToken: connection.accessToken, itemId: movie.id });
+      }
+      setMovies((prev) => prev.filter((m) => m.id !== movie.id));
+      setSpecsMap((prev) => {
+        const next = new Map(prev);
+        next.delete(movie.id);
+        return next;
+      });
+      setWatchlist((prev) => prev.filter((w) => w.movieId !== movie.id));
+      setCustomLists((prev) => prev.map((l) => (l.movieIds.includes(movie.id) ? { ...l, movieIds: l.movieIds.filter((id) => id !== movie.id) } : l)));
+      setDetailMovie((prev) => (prev && prev.id === movie.id ? null : prev));
+      setDeleteTarget(null);
+      showToast(`„${movie.name}” törölve.`);
+    } catch (err) {
+      showToast(err.message);
+    } finally {
+      setDeleteBusy(false);
+    }
+  };
+
   const activeCustomList = customLists.find((l) => l.id === openListId) || null;
   // Listáim: ábécé szerint (magyar rendezés), a filmek gyors elérése azonosító szerint.
   const sortedLists = useMemo(
@@ -1725,6 +1756,7 @@ export default function App() {
             onSelectMovie={setDetailMovie}
             isLive={connection.mode === 'live'}
             syncPanel={syncPanel}
+            onDeleteMovie={setDeleteTarget}
           />
         )}
 
@@ -2070,6 +2102,15 @@ export default function App() {
             : null
         }
         loadTechSpecs={techSpecsLoader}
+        onDelete={setDeleteTarget}
+      />
+
+      <DeleteMovieModal
+        movie={deleteTarget}
+        specs={deleteTarget ? specsMap.get(deleteTarget.id) : null}
+        busy={deleteBusy}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={handleConfirmDelete}
       />
 
       <ServerConnectModal

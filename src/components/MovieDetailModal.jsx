@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { X, Star, Globe, Tag, Plus, Check, Eye, ExternalLink, Play, MonitorPlay, Volume2, Subtitles } from 'lucide-react';
+import { X, Star, Globe, Tag, Plus, Check, Eye, ExternalLink, Play, MonitorPlay, Volume2, Subtitles, Trash2 } from 'lucide-react';
 import { directorsOf } from '../services/jellyfinApi';
 import { combinedScore, tmdbValue } from '../services/ratings';
 
@@ -130,6 +130,7 @@ export default function MovieDetailModal({
   jellyfinUrl,
   infuseUrl,
   loadTechSpecs,
+  onDelete,
 }) {
   if (!movie) return null;
   const directors = directorsOf(movie);
@@ -327,6 +328,19 @@ export default function MovieDetailModal({
             </div>
           )}
         </div>
+
+        {onDelete && (
+          <div className="mt-5 border-t border-slate-800 pt-4">
+            <button
+              type="button"
+              onClick={() => onDelete(movie)}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-500 py-2.5 text-sm font-bold text-white transition"
+            >
+              <Trash2 className="w-4 h-4" />
+              Film törlése (fájllal együtt)
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

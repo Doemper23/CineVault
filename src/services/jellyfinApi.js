@@ -349,6 +349,19 @@ export async function setPlayedState({ baseUrl, accessToken, userId, itemId, pla
   if (!res.ok) throw new Error(`A látott-állapot mentése nem sikerült (${res.status}).`);
 }
 
+// ---------- Film végleges törlése (a Jellyfin a fájlt a lemezről is törli; admin vagy törlési jog kell) ----------
+export async function deleteItem({ baseUrl, accessToken, itemId }) {
+  const res = await fetch(`${baseUrl}/Items/${encodeURIComponent(itemId)}`, {
+    method: 'DELETE',
+    headers: { ...clientHeaders(), 'X-Emby-Token': accessToken },
+  });
+  if (res.status === 401 || res.status === 403) {
+    throw new Error('A Jellyfin megtagadta a törlést: a felhasználódnak kell a „Médiatartalmak törlése” jog (Jellyfin → Felhasználók → Jogosultságok).');
+  }
+  if (res.status === 404) throw new Error('A film már nincs a Jellyfinben (frissítsd a könyvtárat).');
+  if (!res.ok) throw new Error(`A törlés nem sikerült (${res.status}).`);
+}
+
 // ---------- Kézi metaadat (ha sem a Jellyfin, sem a TMDB nem ismeri a filmet; admin jog kell) ----------
 async function jfFetch(baseUrl, accessToken, path, init = {}) {
   const res = await fetch(`${baseUrl}${path}`, {
