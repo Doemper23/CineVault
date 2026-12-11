@@ -1322,9 +1322,7 @@ export default function App() {
             onClick={() => setActiveTab('library')}
             className="flex items-center gap-2.5 cursor-pointer"
           >
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-violet-600 flex items-center justify-center text-white shadow-lg shadow-violet-500/30">
-              <Film className="w-5 h-5 stroke-[2.4]" />
-            </div>
+            <img src="/icon.svg" alt="" className="w-9 h-9 rounded-xl shadow-lg shadow-violet-500/30" />
             <div>
               <h1 className="text-base sm:text-lg font-extrabold tracking-tight text-white leading-none">
                 <span className="bg-gradient-to-r from-blue-400 to-violet-400 bg-clip-text text-transparent">Dömetéka</span>
