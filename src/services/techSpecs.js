@@ -10,6 +10,11 @@ const headers = (accessToken) => ({
   'X-Emby-Token': accessToken,
 });
 
+// Egy film gyorsítótárazott adatainak eldobása (pl. felirat letöltése után, hogy a friss állapot töltődjön be).
+export function invalidateTechSpecs(userId, itemId) {
+  cache.delete(`${userId}:${itemId}`);
+}
+
 export async function fetchTechSpecs({ baseUrl, accessToken, userId, itemId }) {
   const key = `${userId}:${itemId}`;
   if (cache.has(key)) return cache.get(key);

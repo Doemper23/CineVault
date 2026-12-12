@@ -42,12 +42,14 @@ import {
   infusePlayUrl,
   setPlayedState,
   deleteItem,
+  searchSubtitles,
+  downloadSubtitle,
 } from './services/jellyfinApi';
 import { generateSmartListFromPrompt } from './services/smartListEngine';
 import MoviePosterCard from './components/MoviePosterCard';
 import MovieListRow from './components/MovieListRow';
 import ListRow from './components/ListRow';
-import { fetchTechSpecs, fetchLibrarySpecs, primeTechSpecs } from './services/techSpecs';
+import { fetchTechSpecs, fetchLibrarySpecs, primeTechSpecs, invalidateTechSpecs } from './services/techSpecs';
 import { loadImdb, refreshImdb, IMDB_MAX_AGE_MS } from './services/imdbData';
 import { loadLetterboxd, fetchMissingLetterboxd, isLetterboxdStale } from './services/letterboxdData';
 import { combinedScore, compareNullable, tmdbValue } from './services/ratings';
@@ -60,6 +62,7 @@ import IdentifyPanel from './components/IdentifyPanel';
 import SlotMachineModal from './components/SlotMachineModal';
 import StatsModal from './components/StatsModal';
 import BulkDeleteModal from './components/BulkDeleteModal';
+import SubtitleSearchModal from './components/SubtitleSearchModal';
 import ListAddSearch from './components/ListAddSearch';
 import DeleteMovieModal from './components/DeleteMovieModal';
 import { readLibrary, writeLibrary, readCached, writeCached } from './services/libraryCache';
@@ -626,6 +629,29 @@ export default function App() {
     [connection.baseUrl, connection.accessToken, connection.userId]
   );
   const techSpecsLoader = connection.mode === 'live' ? loadTechSpecs : null;
+
+  // Feliratkeresés: a Jellyfin felirat-szolgáltatóin át; letöltés után a film technikai adatai frissülnek.
+  const [subtitleMovie, setSubtitleMovie] = useState(null);
+  const [specsNonce, setSpecsNonce] = useState(0);
+  const subtitleApi = useMemo(
+    () => ({
+      search: (itemId, language, perfectOnly) =>
+        searchSubtitles({ baseUrl: connection.baseUrl, accessToken: connection.accessToken, itemId, language, perfectOnly }),
+      download: (itemId, subtitleId) =>
+        downloadSubtitle({ baseUrl: connection.baseUrl, accessToken: connection.accessToken, itemId, subtitleId }),
+      loadSpecs: loadTechSpecs,
+    }),
+    [connection.baseUrl, connection.accessToken, loadTechSpecs]
+  );
+  const handleSubtitleDownloaded = (itemId) => {
+    // A Jellyfin a letöltés után sorba állítja a film frissítését: kétszer is újratöltjük az adatokat.
+    [4000, 15000].forEach((ms) =>
+      setTimeout(() => {
+        invalidateTechSpecs(connection.userId, itemId);
+        setSpecsNonce((n) => n + 1);
+      }, ms)
+    );
+  };
 
   const [libraryStatus, setLibraryStatus] = useState('');
   const [smartQuery, setSmartQuery] = useState('');
@@ -2187,10 +2213,20 @@ export default function App() {
         }
         loadTechSpecs={techSpecsLoader}
         onDelete={setDeleteTarget}
+        onOpenSubtitles={connection.mode === 'live' ? setSubtitleMovie : null}
+        specsNonce={specsNonce}
         allMovies={movies}
         onSelectMovie={setDetailMovie}
       />
 
+      {subtitleMovie && (
+        <SubtitleSearchModal
+          movie={subtitleMovie}
+          api={subtitleApi}
+          onClose={() => setSubtitleMovie(null)}
+          onDownloaded={handleSubtitleDownloaded}
+        />
+      )}
       {slotOpen && (
         <SlotMachineModal
           movies={movies}

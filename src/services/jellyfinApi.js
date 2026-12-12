@@ -352,6 +352,33 @@ export async function setPlayedState({ baseUrl, accessToken, userId, itemId, pla
   if (!res.ok) throw new Error(`A látott-állapot mentése nem sikerült (${res.status}).`);
 }
 
+// ---------- Feliratkeresés és -letöltés (a Jellyfin felirat-szolgáltatóin át, pl. Open Subtitles bővítmény) ----------
+// A letöltött felirat a szerverre, a film mellé kerül, így minden lejátszó (Infuse, Jellyfin) látja.
+// Jogosultság: „Feliratok kezelése” (vagy admin) a Jellyfin-felhasználón.
+const SUB_DENIED =
+  'A Jellyfin megtagadta: a felhasználódnak kell a „Feliratok kezelésének engedélyezése” jog (Jellyfin → Felhasználók → a felhasználó).';
+export async function searchSubtitles({ baseUrl, accessToken, itemId, language, perfectOnly }) {
+  const q = perfectOnly ? '?isPerfectMatch=true' : '';
+  const res = await fetch(
+    `${baseUrl}/Items/${encodeURIComponent(itemId)}/RemoteSearch/Subtitles/${encodeURIComponent(language)}${q}`,
+    { headers: { ...clientHeaders(), 'X-Emby-Token': accessToken } }
+  );
+  if (res.status === 401 || res.status === 403) throw new Error(SUB_DENIED);
+  if (!res.ok) throw new Error(`A feliratkeresés nem sikerült (${res.status}).`);
+  const list = await res.json();
+  return (Array.isArray(list) ? list : []).sort(
+    (a, b) => (b.IsHashMatch ? 1 : 0) - (a.IsHashMatch ? 1 : 0) || (b.DownloadCount || 0) - (a.DownloadCount || 0)
+  );
+}
+export async function downloadSubtitle({ baseUrl, accessToken, itemId, subtitleId }) {
+  const res = await fetch(
+    `${baseUrl}/Items/${encodeURIComponent(itemId)}/RemoteSearch/Subtitles/${encodeURIComponent(subtitleId)}`,
+    { method: 'POST', headers: { ...clientHeaders(), 'X-Emby-Token': accessToken } }
+  );
+  if (res.status === 401 || res.status === 403) throw new Error(SUB_DENIED);
+  if (!res.ok) throw new Error(`A felirat letöltése nem sikerült (${res.status}).`);
+}
+
 // ---------- Film végleges törlése (a Jellyfin a fájlt a lemezről is törli; admin vagy törlési jog kell) ----------
 export async function deleteItem({ baseUrl, accessToken, itemId }) {
   const res = await fetch(`${baseUrl}/Items/${encodeURIComponent(itemId)}`, {

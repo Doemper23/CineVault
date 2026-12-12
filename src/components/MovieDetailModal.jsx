@@ -132,6 +132,8 @@ export default function MovieDetailModal({
   infuseUrl,
   loadTechSpecs,
   onDelete,
+  onOpenSubtitles,
+  specsNonce = 0,
   allMovies,
   onSelectMovie,
 }) {
@@ -277,6 +279,17 @@ export default function MovieDetailModal({
             {movie.played ? 'Látva' : 'Megjelölés látottként'}
           </button>
 
+          {onOpenSubtitles && !String(movie.id).startsWith('demo-') && (
+            <button
+              type="button"
+              onClick={() => onOpenSubtitles(movie)}
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold border bg-slate-800 border-slate-700 text-slate-300 hover:text-white transition"
+            >
+              <Subtitles className="w-3.5 h-3.5" />
+              Feliratok
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => onOpenAddList(movie)}
@@ -323,7 +336,7 @@ export default function MovieDetailModal({
                 <Subtitles className="w-3.5 h-3.5" />
                 Technikai adatok
               </span>
-              <TechSpecs movieId={movie.id} loadTechSpecs={loadTechSpecs} />
+              <TechSpecs key={`${movie.id}-${specsNonce}`} movieId={movie.id} loadTechSpecs={loadTechSpecs} />
             </div>
           )}
 
