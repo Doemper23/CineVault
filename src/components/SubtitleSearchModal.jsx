@@ -47,6 +47,21 @@ function SourcesHelp({ setup }) {
     if (!navigator.clipboard) return;
     navigator.clipboard.writeText(repo).then(() => setCopied(true)).catch(() => {});
   };
+  const hasSubbuzz = (setup?.providers || []).some((n) => /subbuzz/i.test(n));
+  if (hasSubbuzz) {
+    return (
+      <div className="mt-3 rounded-xl bg-slate-950/60 border border-slate-800 p-3 text-[11px] text-slate-400 space-y-1.5">
+        <div className="flex flex-wrap gap-1">
+          {setup.providers.map((n) => (
+            <span key={n} className="rounded-full bg-slate-800 border border-slate-700 px-2 py-0.5 text-slate-200">
+              {n}
+            </span>
+          ))}
+        </div>
+        <p>A subbuzz forrásait a Jellyfinben kapcsolhatod be: Bővítmények → subbuzz.</p>
+      </div>
+    );
+  }
   return (
     <div className="mt-3 rounded-xl bg-slate-950/60 border border-slate-800 p-3 text-[11px] text-slate-400 space-y-2">
       <p>

@@ -4,7 +4,6 @@ import { directorsOf } from '../services/jellyfinApi';
 import SimilarMovies from './SimilarMovies';
 import { combinedScore, tmdbValue, scoreTone } from '../services/ratings';
 
-const formatVotes = (n) => (n >= 1000 ? `${Math.round(n / 100) / 10}e szavazat` : `${n} szavazat`);
 
 const ACTORS_SHOWN = 8;
 
@@ -121,6 +120,81 @@ function TechSpecs({ movieId, loadTechSpecs }) {
   );
 }
 
+const shortVotes = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1000 ? `${Math.round(n / 100) / 10}e` : String(n));
+
+// Kompakt értékelés-sáv: forrásonként egy kis csempe (név, érték, szavazatszám).
+function RatingStrip({ movie }) {
+  const combined = combinedScore(movie);
+  const items = [
+    combined !== null && {
+      label: 'Értékelés',
+      value: combined.toFixed(1),
+      tone: scoreTone(combined).text,
+      main: true,
+    },
+    movie.imdbRating > 0 && {
+      label: 'IMDb',
+      value: movie.imdbRating.toFixed(1),
+      votes: movie.imdbVotes,
+      tone: 'text-yellow-300',
+      href: movie.imdbKey ? `https://www.imdb.com/title/${movie.imdbKey}/` : null,
+    },
+    tmdbValue(movie) !== null && { label: 'TMDb', value: tmdbValue(movie).toFixed(1), votes: movie.tmdbVotes, tone: 'text-sky-300' },
+    movie.letterboxdRating > 0 && {
+      label: 'LB',
+      value: movie.letterboxdRating.toFixed(1),
+      votes: movie.letterboxdVotes,
+      tone: 'text-orange-300',
+      href: movie.letterboxdSlug ? `https://letterboxd.com/film/${movie.letterboxdSlug}/` : null,
+    },
+    movie.criticRating > 0 && { label: 'RT', value: `${movie.criticRating}%`, tone: 'text-emerald-300' },
+  ].filter(Boolean);
+  if (!items.length) return null;
+  return (
+    <div className="mt-4 grid gap-2" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
+      {items.map((it) => {
+        const Tag = it.href ? 'a' : 'div';
+        return (
+          <Tag
+            key={it.label}
+            {...(it.href ? { href: it.href, target: '_blank', rel: 'noopener noreferrer' } : {})}
+            title={it.main ? 'Az IMDb, a Letterboxd, a TMDb és a Rotten Tomatoes szavazatszámmal súlyozott átlaga' : undefined}
+            className={`rounded-xl border px-1 py-1.5 text-center ${
+              it.main ? `bg-slate-950/70 border-2 ${scoreTone(combined).border}` : 'bg-slate-800/60 border-slate-700/60'
+            }`}
+          >
+            <span className="block text-[9px] text-slate-500 truncate">{it.label}</span>
+            <span className={`block text-base font-extrabold leading-tight ${it.tone}`}>{it.value}</span>
+            {it.votes > 0 && <span className="block text-[9px] text-slate-500">{shortVotes(it.votes)}</span>}
+          </Tag>
+        );
+      })}
+    </div>
+  );
+}
+
+// Ikonos műveletgomb apró felirattal (iOS-stílusú műveletsor).
+function ActionButton({ label, icon, onClick, href, active }) {
+  const cls = `flex flex-col items-center gap-1 rounded-xl py-2 transition ${
+    active ? 'bg-violet-600 text-white' : 'bg-slate-800/70 text-slate-300 hover:text-white'
+  }`;
+  const inner = (
+    <>
+      {icon}
+      <span className="text-[10px] font-semibold">{label}</span>
+    </>
+  );
+  return href ? (
+    <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>
+      {inner}
+    </a>
+  ) : (
+    <button type="button" onClick={onClick} aria-pressed={active === undefined ? undefined : !!active} className={cls}>
+      {inner}
+    </button>
+  );
+}
+
 export default function MovieDetailModal({
   movie,
   onClose,
@@ -168,140 +242,66 @@ export default function MovieDetailModal({
             <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/40 to-transparent" />
           </div>
         )}
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400 mb-1">
-              <span>{movie.year}</span>
-              <span>•</span>
-              <span>{movie.runtimeMinutes} perc</span>
-              {movie.officialRating && (
-                <>
-                  <span>•</span>
-                  <span className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-300 font-medium">
-                    {movie.officialRating}
-                  </span>
-                </>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Bezárás"
+          className="sticky top-0 float-right -mt-2 -mr-2 z-10 rounded-full p-2 bg-slate-950/60 backdrop-blur text-slate-300 hover:text-white"
+        >
+          <X className="w-5 h-5" />
+        </button>
+
+        <div className="flex items-end justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-xs text-slate-400 mb-1">
+              {[movie.year, movie.runtimeMinutes ? `${movie.runtimeMinutes} perc` : null].filter(Boolean).join(' · ')}
+              {movie.officialRating && movie.officialRating !== 'NR' && (
+                <span className="ml-2 rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300 font-medium">{movie.officialRating}</span>
               )}
-            </div>
-            <h2 className="text-xl font-bold text-white">{movie.name}</h2>
+            </p>
+            <h2 className="text-2xl font-extrabold text-white leading-tight">{movie.name}</h2>
             {movie.originalTitle && movie.originalTitle !== movie.name && (
               <p className="text-sm text-slate-400 italic">{movie.originalTitle}</p>
             )}
           </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
-          >
-            <X className="w-5 h-5" />
-          </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 my-4">
-          {movie.imdbRating > 0 && (
-            <a
-              href={movie.imdbKey ? `https://www.imdb.com/title/${movie.imdbKey}/` : undefined}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-yellow-500/15 border border-yellow-500/30 px-3 py-1.5 text-xs font-bold text-yellow-300 hover:bg-yellow-500/25"
-            >
-              IMDb: {movie.imdbRating.toFixed(1)}
-              {movie.imdbVotes > 0 && <span className="font-normal text-yellow-300/70">({formatVotes(movie.imdbVotes)})</span>}
-            </a>
-          )}
-          {tmdbValue(movie) !== null && (
-            <span className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500/15 border border-brand-500/30 px-3 py-1.5 text-xs font-bold text-brand-300">
-              <Star className="w-3.5 h-3.5 fill-brand-400 text-brand-400" />
-              TMDb: {tmdbValue(movie).toFixed(1)}
-              {movie.tmdbVotes > 0 && <span className="font-normal text-brand-300/70">({formatVotes(movie.tmdbVotes)})</span>}
-            </span>
-          )}
-          {movie.letterboxdRating > 0 && (
-            <a
-              href={movie.letterboxdSlug ? `https://letterboxd.com/film/${movie.letterboxdSlug}/` : undefined}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-orange-500/15 border border-orange-500/30 px-3 py-1.5 text-xs font-bold text-orange-300 hover:bg-orange-500/25"
-            >
-              Letterboxd: {movie.letterboxdRating.toFixed(2)}
-              {movie.letterboxdVotes > 0 && (
-                <span className="font-normal text-orange-300/70">({formatVotes(movie.letterboxdVotes)})</span>
-              )}
-            </a>
-          )}
-          {movie.criticRating > 0 && (
-            <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-3 py-1.5 text-xs font-bold text-emerald-300">
-              Rotten Tomatoes: {movie.criticRating}%
-            </span>
-          )}
-          {combinedScore(movie) !== null && (
-            <span
-              title="Értékelés: az IMDb, a Letterboxd, a TMDb és a Rotten Tomatoes szavazatszámmal súlyozott átlaga, kevés szavazatnál a semleges 6.5 felé húzva (0–10)"
-              className={`inline-flex items-center gap-1.5 rounded-lg bg-slate-800 border px-3 py-1.5 text-xs font-bold ${scoreTone(combinedScore(movie)).text} ${scoreTone(combinedScore(movie)).border}`}
-            >
-              Értékelés: {combinedScore(movie).toFixed(1)}
-            </span>
-          )}
+        <RatingStrip movie={movie} />
 
+        <div className="mt-4 mb-5 space-y-3">
           {infuseUrl && (
             <a
               href={infuseUrl}
-              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold bg-orange-500 hover:bg-orange-400 text-white transition"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold bg-orange-500 hover:bg-orange-400 text-white transition"
             >
-              <Play className="w-3.5 h-3.5 fill-white" />
-              Lejátszás Infuse-ban
+              <Play className="w-4 h-4 fill-white" />
+              Lejátszás
             </a>
           )}
-
-          {jellyfinUrl && (
-            <a
-              href={jellyfinUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold bg-violet-500 hover:bg-violet-400 text-white transition"
-            >
-              <ExternalLink className="w-3.5 h-3.5" />
-              Megnézem Jellyfinben
-            </a>
-          )}
-
-          <button
-            type="button"
-            onClick={() => onTogglePlayed(movie.id)}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold border transition ${
-              movie.played
-                ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-200'
-                : 'bg-slate-800 border-slate-700 text-slate-300 hover:text-white'
-            }`}
-          >
-            <Eye className="w-3.5 h-3.5" />
-            {movie.played ? 'Látva' : 'Megjelölés látottként'}
-          </button>
-
-          {onOpenSubtitles && !String(movie.id).startsWith('demo-') && (
-            <button
-              type="button"
-              onClick={() => onOpenSubtitles(movie)}
-              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold border bg-slate-800 border-slate-700 text-slate-300 hover:text-white transition"
-            >
-              <Subtitles className="w-3.5 h-3.5" />
-              Feliratok
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={() => onOpenAddList(movie)}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-              isInAnyList
-                ? 'bg-gradient-to-r from-blue-500 to-violet-600 text-white'
-                : 'bg-indigo-600 hover:bg-indigo-500 text-white'
-            }`}
-          >
-            {isInAnyList ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
-            + Lista
-          </button>
+          <div className="grid grid-cols-4 gap-2">
+            <ActionButton
+              label={movie.played ? 'Látva' : 'Nem látott'}
+              active={movie.played}
+              onClick={() => onTogglePlayed(movie.id)}
+              icon={<Eye className="w-5 h-5" />}
+            />
+            <ActionButton
+              label="Lista"
+              active={isInAnyList}
+              onClick={() => onOpenAddList(movie)}
+              icon={isInAnyList ? <Check className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
+            />
+            {onOpenSubtitles && !String(movie.id).startsWith('demo-') ? (
+              <ActionButton label="Felirat" onClick={() => onOpenSubtitles(movie)} icon={<Subtitles className="w-5 h-5" />} />
+            ) : (
+              <span />
+            )}
+            {jellyfinUrl ? (
+              <ActionButton label="Jellyfin" href={jellyfinUrl} icon={<ExternalLink className="w-5 h-5" />} />
+            ) : (
+              <span />
+            )}
+          </div>
         </div>
 
         <p className="text-sm text-slate-300 leading-relaxed mb-5">{movie.overview}</p>
