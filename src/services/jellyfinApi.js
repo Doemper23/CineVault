@@ -370,6 +370,20 @@ export async function searchSubtitles({ baseUrl, accessToken, itemId, language, 
     (a, b) => (b.IsHashMatch ? 1 : 0) - (a.IsHashMatch ? 1 : 0) || (b.DownloadCount || 0) - (a.DownloadCount || 0)
   );
 }
+// A Jellyfinre telepített felirat-szolgáltatók (bővítmények) nevei és a szerver verziója.
+// A kézi keresés az összes telepített szolgáltatót egyszerre kérdezi (SearchAllProviders), az eredményt összefésüli.
+export async function fetchSubtitleSetup({ baseUrl, accessToken }) {
+  const h = { headers: { ...clientHeaders(), 'X-Emby-Token': accessToken } };
+  const [opts, info] = await Promise.all([
+    fetch(`${baseUrl}/Libraries/AvailableOptions?libraryContentType=movies`, h).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    fetch(`${baseUrl}/System/Info/Public`, h).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+  ]);
+  return {
+    providers: opts ? (opts.SubtitleFetchers || []).map((f) => f.Name).filter(Boolean) : null,
+    version: info?.Version || null,
+  };
+}
+
 export async function downloadSubtitle({ baseUrl, accessToken, itemId, subtitleId }) {
   const res = await fetch(
     `${baseUrl}/Items/${encodeURIComponent(itemId)}/RemoteSearch/Subtitles/${encodeURIComponent(subtitleId)}`,

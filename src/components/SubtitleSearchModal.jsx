@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { X, Search, Download, Check, Subtitles, Loader2 } from 'lucide-react';
+import { X, Search, Download, Check, Subtitles, Loader2, ChevronDown, Plus } from 'lucide-react';
 
 // A Jellyfin háromjegyű (ISO 639-2/B) nyelvkódjai, amelyeket a felirat-szolgáltatók kérnek.
 const LANGS = [
@@ -30,6 +30,52 @@ const LANGS = [
 ];
 const LANG_KEY = 'dometeka.subtitleLang';
 
+// A subbuzz bővítmény tárolójának címe a szerver verziójához (a projekt README-je szerint).
+function subbuzzRepo(version) {
+  const [maj, min] = String(version || '').split('.').map(Number);
+  if (maj >= 12) return 'https://raw.githubusercontent.com/josdion/subbuzz/master/repo/jellyfin_12.json';
+  if (maj === 10 && (min === 10 || min === 11)) return `https://raw.githubusercontent.com/josdion/subbuzz/master/repo/jellyfin_10.${min}.json`;
+  return null;
+}
+
+function SourcesHelp({ setup }) {
+  const [open, setOpen] = useState(false);
+  const repo = subbuzzRepo(setup?.version);
+  return (
+    <div className="mt-2 rounded-xl border border-slate-800 bg-slate-950/50">
+      <button type="button" onClick={() => setOpen((v) => !v)} className="w-full flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-300">
+        <Plus className="w-3.5 h-3.5" /> Több feliratforrás hozzáadása
+        <ChevronDown className={`w-3.5 h-3.5 ml-auto transition ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <div className="px-3 pb-3 text-[11px] text-slate-400 space-y-2 leading-relaxed">
+          <p>
+            A Dömetéka a Jellyfinre telepített összes felirat-szolgáltatóban egyszerre keres. Új forrást a Jellyfinben kell hozzáadni
+            (Vezérlőpult → Bővítmények), utána itt magától megjelenik.
+          </p>
+          <p>
+            <b className="text-slate-200">subbuzz</b> (9 forrás egyben: Addic7ed, OpenSubtitles.com, SubDL, SubSource, Subf2m, Titlovi, YIFY,
+            Subs.sab.bz, Subsunacs): Bővítmények → Tárolók → új tároló, ezzel a címmel:
+            <span className="block mt-1 break-all rounded bg-slate-900 border border-slate-700 px-2 py-1 text-slate-200 select-all">
+              {repo || 'https://github.com/josdion/subbuzz (a README-ben a Jellyfin-verziódhoz tartozó cím)'}
+            </span>
+            Utána Katalógus → subbuzz → Telepítés, majd a szerver újraindítása.
+          </p>
+          <p>
+            <b className="text-slate-200">feliratok.eu</b> (magyar feliratok): létezik hozzá közösségi bővítmény (decko1976/jellyfin-plugin-feliratok-eu),
+            de tárolója nincs, kézzel kell lefordítani és bemásolni; kevéssé kipróbált.
+          </p>
+          <p>
+            <b className="text-slate-200">Bazarr</b>: ha futtatsz Bazarrt, a „bazarr-jellyfin” bővítménnyel annak összes forrása
+            elérhető innen is.
+          </p>
+          {setup?.version && <p className="text-slate-500">Jellyfin-verziód: {setup.version}</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Badge({ children, tone = 'slate' }) {
   const tones = {
     slate: 'bg-slate-800 border-slate-700 text-slate-300',
@@ -47,6 +93,11 @@ export default function SubtitleSearchModal({ movie, api, onClose, onDownloaded 
   const [downloading, setDownloading] = useState(null);
   const [done, setDone] = useState(new Set());
   const [existing, setExisting] = useState(null);
+  const [setup, setSetup] = useState(null);
+  const [provider, setProvider] = useState('Mind');
+  useEffect(() => {
+    api.setup?.().then(setSetup).catch(() => setSetup(null));
+  }, [api]);
 
   const refreshExisting = () =>
     api
@@ -66,6 +117,7 @@ export default function SubtitleSearchModal({ movie, api, onClose, onDownloaded 
     setState({ status: 'loading', results: [], error: '' });
     try {
       const results = await api.search(movie.id, lang, perfectOnly);
+      setProvider('Mind');
       setState({ status: 'ready', results, error: '' });
     } catch (err) {
       setState({ status: 'error', results: [], error: err.message });
@@ -105,6 +157,13 @@ export default function SubtitleSearchModal({ movie, api, onClose, onDownloaded 
                 Már fent: {existing.length ? existing.join(', ') : 'nincs felirat'}
               </p>
             )}
+            {setup?.providers && (
+              <p className={`text-[11px] mt-0.5 ${setup.providers.length ? 'text-slate-500' : 'text-amber-300'}`}>
+                {setup.providers.length
+                  ? `Források (${setup.providers.length}): ${setup.providers.join(', ')}`
+                  : 'Nincs felirat-szolgáltató telepítve a Jellyfinben.'}
+              </p>
+            )}
           </div>
           <button type="button" onClick={onClose} aria-label="Bezárás" className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white">
             <X className="w-5 h-5" />
@@ -131,7 +190,7 @@ export default function SubtitleSearchModal({ movie, api, onClose, onDownloaded 
             className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 px-3.5 py-2 text-sm font-bold text-white"
           >
             {state.status === 'loading' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
-            Keresés
+            {state.status === 'loading' && setup?.providers?.length > 1 ? `Keresés ${setup.providers.length} forrásban…` : 'Keresés'}
           </button>
           <label className="flex items-center gap-1.5 text-xs text-slate-300 select-none">
             <input type="checkbox" checked={perfectOnly} onChange={(e) => setPerfectOnly(e.target.checked)} className="accent-violet-500" />
@@ -139,7 +198,29 @@ export default function SubtitleSearchModal({ movie, api, onClose, onDownloaded 
           </label>
         </div>
 
+        <SourcesHelp setup={setup} />
+
         {state.error && <p className="mt-3 text-xs text-red-300">{state.error}</p>}
+
+        {state.status === 'ready' && state.results.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {['Mind', ...new Set(state.results.map((r) => r.ProviderName || 'Ismeretlen'))].map((name) => {
+              const count = name === 'Mind' ? state.results.length : state.results.filter((r) => (r.ProviderName || 'Ismeretlen') === name).length;
+              return (
+                <button
+                  key={name}
+                  type="button"
+                  onClick={() => setProvider(name)}
+                  className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
+                    provider === name ? 'bg-violet-600 border-violet-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-300'
+                  }`}
+                >
+                  {name} ({count})
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         <div className="mt-3 overflow-y-auto -mx-1 px-1 space-y-1.5">
           {state.status === 'ready' && state.results.length === 0 && (
@@ -148,7 +229,7 @@ export default function SubtitleSearchModal({ movie, api, onClose, onDownloaded 
               Jellyfinben (Vezérlőpult → Bővítmények → Open Subtitles, a könyvtár beállításaiban pedig a feliratletöltő).
             </p>
           )}
-          {state.results.map((sub) => {
+          {state.results.filter((r) => provider === 'Mind' || (r.ProviderName || 'Ismeretlen') === provider).map((sub) => {
             const isDone = done.has(sub.Id);
             return (
               <div key={sub.Id} className="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 flex items-start gap-3">

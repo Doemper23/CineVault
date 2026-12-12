@@ -44,6 +44,7 @@ import {
   deleteItem,
   searchSubtitles,
   downloadSubtitle,
+  fetchSubtitleSetup,
 } from './services/jellyfinApi';
 import { generateSmartListFromPrompt } from './services/smartListEngine';
 import MoviePosterCard from './components/MoviePosterCard';
@@ -640,6 +641,7 @@ export default function App() {
       download: (itemId, subtitleId) =>
         downloadSubtitle({ baseUrl: connection.baseUrl, accessToken: connection.accessToken, itemId, subtitleId }),
       loadSpecs: loadTechSpecs,
+      setup: () => fetchSubtitleSetup({ baseUrl: connection.baseUrl, accessToken: connection.accessToken }),
     }),
     [connection.baseUrl, connection.accessToken, loadTechSpecs]
   );
