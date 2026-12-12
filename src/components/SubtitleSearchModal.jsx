@@ -42,8 +42,10 @@ function subbuzzRepo(version) {
 function SourcesHelp({ setup }) {
   const [copied, setCopied] = useState(false);
   const repo = subbuzzRepo(setup?.version);
+  // iOS kezdőképernyős módban a vágólap API nem mindig érhető el: akkor a teljes cím kijelölhető marad.
   const copy = () => {
-    navigator.clipboard?.writeText(repo).then(() => setCopied(true));
+    if (!navigator.clipboard) return;
+    navigator.clipboard.writeText(repo).then(() => setCopied(true)).catch(() => {});
   };
   return (
     <div className="mt-3 rounded-xl bg-slate-950/60 border border-slate-800 p-3 text-[11px] text-slate-400 space-y-2">
@@ -61,7 +63,7 @@ function SourcesHelp({ setup }) {
         onClick={copy}
         className="w-full flex items-center gap-2 rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-left text-slate-200"
       >
-        <span className="min-w-0 flex-1 truncate">{repo}</span>
+        <span className="min-w-0 flex-1 break-all select-all">{repo}</span>
         {copied ? <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" /> : <Copy className="w-3.5 h-3.5 shrink-0" />}
       </button>
       ) : (
