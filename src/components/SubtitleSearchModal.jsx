@@ -34,8 +34,8 @@ const LANG_KEY = 'dometeka.subtitleLang';
 function subbuzzRepo(version) {
   const [maj, min] = String(version || '').split('.').map(Number);
   if (maj >= 12) return 'https://raw.githubusercontent.com/josdion/subbuzz/master/repo/jellyfin_12.json';
-  if (maj === 10 && (min === 10 || min === 11)) return `https://raw.githubusercontent.com/josdion/subbuzz/master/repo/jellyfin_10.${min}.json`;
-  return 'https://github.com/josdion/subbuzz';
+  if (maj === 10 && min >= 8) return `https://raw.githubusercontent.com/josdion/subbuzz/master/repo/jellyfin_10.${min}.json`;
+  return null;
 }
 
 // Tömör súgó: a subbuzz (9 forrás egyben) tárolócíme másolható formában.
@@ -50,6 +50,12 @@ function SourcesHelp({ setup }) {
       <p>
         Több forrás: telepítsd a <b className="text-slate-200">subbuzz</b> bővítményt a Jellyfinben (Bővítmények → Tárolók).
       </p>
+      {setup?.version && (
+        <p className="text-slate-500">
+          Jellyfin {setup.version} · a Katalógusban a „{Number(String(setup.version).split('.')[1]) >= 11 || Number(String(setup.version).split('.')[0]) >= 12 ? 'Feliratok' : 'Metaadatok'}” csoportban lesz
+        </p>
+      )}
+      {repo ? (
       <button
         type="button"
         onClick={copy}
@@ -58,6 +64,9 @@ function SourcesHelp({ setup }) {
         <span className="min-w-0 flex-1 truncate">{repo}</span>
         {copied ? <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" /> : <Copy className="w-3.5 h-3.5 shrink-0" />}
       </button>
+      ) : (
+        <p className="text-amber-300">{setup?.version ? `A subbuzz ezt a Jellyfin-verziót (${setup.version}) nem támogatja; legalább 10.8 kell.` : 'A Jellyfin verziója nem kérdezhető le.'}</p>
+      )}
     </div>
   );
 }
