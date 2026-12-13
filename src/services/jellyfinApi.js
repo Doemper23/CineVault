@@ -394,16 +394,55 @@ export async function downloadSubtitle({ baseUrl, accessToken, itemId, subtitleI
 }
 
 // ---------- Film végleges törlése (a Jellyfin a fájlt a lemezről is törli; admin vagy törlési jog kell) ----------
+// Létezik-e még az elem a Jellyfinben (időtúllépés / hálózati hiba után ezzel ellenőrizzük, törlődött-e).
+export async function itemExists({ baseUrl, accessToken, itemId }) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 15000);
+  try {
+    const res = await fetch(`${baseUrl}/Items?Ids=${encodeURIComponent(itemId)}&Recursive=true`, {
+      headers: { ...clientHeaders(), 'X-Emby-Token': accessToken },
+      signal: ctrl.signal,
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return (data.Items || []).length > 0;
+  } catch {
+    return null; // nem tudtuk megállapítani
+  } finally {
+    clearTimeout(t);
+  }
+}
+
 export async function deleteItem({ baseUrl, accessToken, itemId }) {
-  const res = await fetch(`${baseUrl}/Items/${encodeURIComponent(itemId)}`, {
-    method: 'DELETE',
-    headers: { ...clientHeaders(), 'X-Emby-Token': accessToken },
-  });
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 60000);
+  let res;
+  try {
+    res = await fetch(`${baseUrl}/Items/${encodeURIComponent(itemId)}`, {
+      method: 'DELETE',
+      headers: { ...clientHeaders(), 'X-Emby-Token': accessToken },
+      signal: ctrl.signal,
+    });
+  } catch (err) {
+    // Időtúllépés vagy hálózati/CORS hiba: lehet, hogy a Jellyfin közben mégis törölt.
+    const gone = await itemExists({ baseUrl, accessToken, itemId });
+    if (gone === false) return;
+    if (err.name === 'AbortError') {
+      throw new Error('A Jellyfin 60 másodperc alatt sem válaszolt a törlésre (lassú vagy lekapcsolt tárhely?). A film még megvan; ellenőrizd a Jellyfin naplóját.');
+    }
+    throw new Error('A törlési kérés nem jutott el a Jellyfinhez (hálózati vagy CORS hiba – a DELETE metódust a szerver/proxy talán nem engedi).');
+  } finally {
+    clearTimeout(timer);
+  }
   if (res.status === 401 || res.status === 403) {
     throw new Error('A Jellyfin megtagadta a törlést: a felhasználódnak kell a „Médiatartalmak törlése” jog (Jellyfin → Felhasználók → Jogosultságok).');
   }
   if (res.status === 404) throw new Error('A film már nincs a Jellyfinben (frissítsd a könyvtárat).');
-  if (!res.ok) throw new Error(`A törlés nem sikerült (${res.status}).`);
+  if (!res.ok) {
+    const gone = await itemExists({ baseUrl, accessToken, itemId });
+    if (gone === false) return;
+    throw new Error(`A törlés nem sikerült (a Jellyfin ${res.status} hibát adott – valószínűleg a fájlrendszer jogosultsága: a Jellyfin-felhasználónak írási joga kell a film mappájára).`);
+  }
 }
 
 // ---------- Kézi metaadat (ha sem a Jellyfin, sem a TMDB nem ismeri a filmet; admin jog kell) ----------

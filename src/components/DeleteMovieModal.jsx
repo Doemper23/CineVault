@@ -2,7 +2,7 @@ import React from 'react';
 import { Trash2, X, AlertTriangle } from 'lucide-react';
 
 // Törlés megerősítése: kiírja, mi törlődik pontosan, és hogy a fájl a lemezről is eltűnik.
-export default function DeleteMovieModal({ movie, specs, busy, onCancel, onConfirm }) {
+export default function DeleteMovieModal({ movie, specs, busy, error, onCancel, onConfirm }) {
   if (!movie) return null;
   const sources = specs?.sources || [];
   return (
@@ -44,6 +44,10 @@ export default function DeleteMovieModal({ movie, specs, busy, onCancel, onConfi
         )}
         {sources.length > 1 && (
           <p className="mt-2 text-[11px] text-amber-300">Ennek a tételnek több verziója van: mind törlődik.</p>
+        )}
+        {busy && <p className="mt-3 text-[11px] text-slate-400">Törlés folyamatban… nagy fájlnál vagy lassú tárhelyen eltarthat egy ideig (legfeljebb 60 mp).</p>}
+        {error && !busy && (
+          <p role="alert" className="mt-3 rounded-lg bg-red-950/60 border border-red-500/40 px-2.5 py-2 text-xs text-red-200">{error}</p>
         )}
         <div className="mt-4 flex gap-2">
           <button

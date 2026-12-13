@@ -1150,10 +1150,15 @@ export default function App() {
   const [statsOpen, setStatsOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+  useEffect(() => {
+    setDeleteError('');
+  }, [deleteTarget]);
   const handleConfirmDelete = async () => {
     const movie = deleteTarget;
     if (!movie || deleteBusy) return;
     setDeleteBusy(true);
+    setDeleteError('');
     try {
       if (connection.mode === 'live' && !String(movie.id).startsWith('demo-')) {
         await deleteItem({ baseUrl: connection.baseUrl, accessToken: connection.accessToken, itemId: movie.id });
@@ -1162,7 +1167,7 @@ export default function App() {
       setDeleteTarget(null);
       showToast(`„${movie.name}” törölve.`);
     } catch (err) {
-      showToast(err.message);
+      setDeleteError(err.message || 'A törlés nem sikerült.');
     } finally {
       setDeleteBusy(false);
     }
@@ -2254,6 +2259,7 @@ export default function App() {
         movie={deleteTarget}
         specs={deleteTarget ? specsMap.get(deleteTarget.id) : null}
         busy={deleteBusy}
+        error={deleteError}
         onCancel={() => setDeleteTarget(null)}
         onConfirm={handleConfirmDelete}
       />
