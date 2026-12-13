@@ -1,3 +1,5 @@
+import { FitIcon } from './FitBadge';
+import { setupFit } from '../services/setupFit';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, X, RefreshCw, Copy, AlertTriangle, HardDrive, Trash2 } from 'lucide-react';
 import { codecGroup, formatBitrate, formatSize, REPLACE_RULES } from '../services/techSpecs';
@@ -94,6 +96,7 @@ function SpecRow({ movie, specs, loaded, onSelectMovie, onDelete, selecting, sel
         {selecting && (
           <input type="checkbox" readOnly checked={!!selected} className="accent-red-500 self-center shrink-0 w-4 h-4" aria-label={`Kijelölés: ${movie.name}`} />
         )}
+        {best && <FitIcon src={best} className="w-4 h-4 self-center" />}
         <h3 className="text-sm font-semibold text-slate-100 truncate">{movie.name}</h3>
         <span className="text-[11px] text-slate-500 shrink-0">{movie.year || ''}</span>
         {versions > 1 && <span className="ml-auto shrink-0"><Tag tone="violet">{versions} verzió</Tag></span>}
@@ -157,6 +160,7 @@ export default function SpecsPage({ movies, specsMap, specsStatus, onLoadSpecs, 
   const [codec, setCodec] = useState('Mind');
   const [audio, setAudio] = useState('Mind');
   const [onlyReplace, setOnlyReplace] = useState(false);
+  const [fit, setFit] = useState('Mind');
   const [sort, setSort] = useState('name');
   const [showRules, setShowRules] = useState(false);
   const [dupes, setDupes] = useState(null);
@@ -199,7 +203,7 @@ export default function SpecsPage({ movies, specsMap, specsStatus, onLoadSpecs, 
     const list = rows.filter(({ movie, specs }) => {
       if (q && !`${movie.name} ${movie.originalTitle} ${movie.year}`.toLowerCase().includes(q)) return false;
       const b = specs?.best;
-      const anyFilter = res !== 'Mind' || range !== 'Mind' || codec !== 'Mind' || audio !== 'Mind' || onlyReplace;
+      const anyFilter = res !== 'Mind' || range !== 'Mind' || codec !== 'Mind' || audio !== 'Mind' || onlyReplace || fit !== 'Mind';
       if (!b) return !anyFilter;
       if (res !== 'Mind' && b.raw.resKey !== res) return false;
       if (range === 'HDR' && !b.raw.hdr) return false;
@@ -209,6 +213,11 @@ export default function SpecsPage({ movies, specsMap, specsStatus, onLoadSpecs, 
       if (audio === 'Atmos / DTS:X' && !b.raw.immersive) return false;
       if (audio === 'Csak veszteséges' && b.raw.lossless) return false;
       if (onlyReplace && !b.replaceReasons.length) return false;
+      if (fit !== 'Mind') {
+        const t = setupFit(b).tier;
+        if (fit === 'Ideális' && t !== 'ideal') return false;
+        if (fit === 'Nem ideális' && t === 'ideal') return false;
+      }
       return true;
     });
     const key = {
@@ -225,12 +234,12 @@ export default function SpecsPage({ movies, specsMap, specsStatus, onLoadSpecs, 
       }
       return a.movie.name.localeCompare(b.movie.name, 'hu');
     });
-  }, [rows, query, res, range, codec, audio, onlyReplace, sort]);
+  }, [rows, query, res, range, codec, audio, onlyReplace, fit, sort]);
 
   // Fokozatos kirajzolás, mint a Könyvtárban.
   const [limit, setLimit] = useState(RENDER_CHUNK);
   const sentinel = useRef(null);
-  useEffect(() => setLimit(RENDER_CHUNK), [query, res, range, codec, audio, onlyReplace, sort]);
+  useEffect(() => setLimit(RENDER_CHUNK), [query, res, range, codec, audio, onlyReplace, fit, sort]);
   const hasMore = limit < filtered.length;
   // Csak a még létező filmek számítanak kijelöltnek (törlés után automatikusan kiesnek).
   const selectedMovies = useMemo(() => movies.filter((m) => selectedIds.has(m.id)), [movies, selectedIds]);
@@ -248,7 +257,7 @@ export default function SpecsPage({ movies, specsMap, specsStatus, onLoadSpecs, 
     return () => io.disconnect();
   }, [hasMore, limit]);
 
-  const anyFilter = query || res !== 'Mind' || range !== 'Mind' || codec !== 'Mind' || audio !== 'Mind' || onlyReplace;
+  const anyFilter = query || res !== 'Mind' || range !== 'Mind' || codec !== 'Mind' || audio !== 'Mind' || onlyReplace || fit !== 'Mind';
 
   return (
     <div className="space-y-4">
@@ -325,6 +334,7 @@ export default function SpecsPage({ movies, specsMap, specsStatus, onLoadSpecs, 
             <Chips label="Kép" options={RANGE_FILTERS} value={range} onChange={setRange} />
             <Chips label="Kódek" options={CODEC_FILTERS} value={codec} onChange={setCodec} />
             <Chips label="Hang" options={AUDIO_FILTERS} value={audio} onChange={setAudio} />
+            <Chips label="Setup" options={['Mind', 'Ideális', 'Nem ideális']} value={fit} onChange={setFit} />
           </div>
 
           <div className="flex flex-wrap items-center gap-3 text-xs">

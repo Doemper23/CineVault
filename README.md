@@ -46,6 +46,7 @@ Egyetlen felhasználó (Döme) használja.
 - **Statisztika** (fejléc): darabszám, látott arány, játékidő, műfaj/évtized/rendező/színész eloszlás, a Specs-ből lemezterület és felbontások.
 - **Hasonló a könyvtáradból** (adatlap): közös rendező, operatőr, műfaj, színészek alapján.
 - **Törlés**: adatlapon és a Specs oldalon; a Jellyfin a fájlt (saját mappás filmnél a mappát) a lemezről is törli. A Specs „Kijelölés” módja tömeges törlést tesz lehetővé, a „TÖRLÉS” szó beírásával.
+- **Setup-illeszkedés** (adatlap Technikai adatok + Specs ikon és „Setup” szűrő): zöld = ideális (4K, HDR10/HDR10+/HLG vagy DV+HDR10, HEVC, legalább 5.1 hang), sárga = jó, de nem ideális (1080p, csak DV, 4K SDR, AV1/VP9, 4K H.264, sztereó), piros = csere ajánlott. A szabályok: `src/services/setupFit.js` (Samsung Q7F + Apple TV 4K + Sony HT-S40R).
 - **Értékelés színkód**: ≥7,5 zöld, ≥6,5 sárga, ≥5,5 narancs, alatta piros.
 
 ## Színvilág

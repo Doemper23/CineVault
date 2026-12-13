@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { X, Star, Globe, Tag, Plus, Check, Eye, ExternalLink, Play, MonitorPlay, Volume2, Subtitles, Trash2 } from 'lucide-react';
 import { directorsOf } from '../services/jellyfinApi';
 import SimilarMovies from './SimilarMovies';
+import FitBadge from './FitBadge';
 import { combinedScore, tmdbValue, scoreTone } from '../services/ratings';
 
 
@@ -74,6 +75,7 @@ function TechSpecs({ movieId, loadTechSpecs }) {
       {sources.map((src, i) => (
         <div key={i} className="space-y-1.5">
           {sources.length > 1 && <p className="text-slate-400 font-semibold">{i + 1}. verzió{src.name ? `: ${src.name}` : ''}</p>}
+          <FitBadge src={src} />
           {src.summary.length > 0 && (
             <div className="flex flex-wrap gap-1.5 mb-1">
               {src.summary.map((s) => (
