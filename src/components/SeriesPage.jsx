@@ -1,0 +1,462 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Search, ArrowDownAZ, ArrowUpAZ, RefreshCw, Tv, Eye, Play, X, ChevronDown, Check } from 'lucide-react';
+import {
+  fetchSeriesList,
+  fetchSeriesPeople,
+  fetchSeriesEpisodes,
+  setPlayedState,
+  infusePlayUrl,
+  isAppleDevice,
+} from '../services/jellyfinApi';
+
+const SORTS = [
+  { id: 'name', label: 'Név' },
+  { id: 'year', label: 'Megjelenés éve' },
+  { id: 'added', label: 'Hozzáadva' },
+  { id: 'episodes', label: 'Epizódok száma' },
+];
+const PREF_KEY = 'dometeka.seriesSort';
+
+function readPrefs() {
+  try {
+    const p = JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
+    return { sort: SORTS.some((s) => s.id === p.sort) ? p.sort : 'name', desc: Boolean(p.desc) };
+  } catch {
+    return { sort: 'name', desc: false };
+  }
+}
+
+const fmtDate = (iso) => {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('hu-HU', { year: 'numeric', month: 'short', day: 'numeric' });
+};
+
+function SeriesCard({ s, onOpen }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={() => onOpen(s)}
+      className="group text-left rounded-xl bg-slate-900/80 border border-slate-800/90 overflow-hidden hover:border-brand-500/50 transition-colors"
+    >
+      <div className="relative aspect-[2/3] bg-slate-950">
+        {s.posterUrl && !failed ? (
+          <img
+            src={s.posterUrl}
+            alt={s.name}
+            loading="lazy"
+            decoding="async"
+            onError={() => setFailed(true)}
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+          />
+        ) : (
+          <div className="h-full w-full flex items-center justify-center bg-gradient-to-br from-slate-800 to-slate-950">
+            <Tv className="w-10 h-10 text-slate-600" />
+          </div>
+        )}
+        {s.unplayed > 0 && (
+          <span className="absolute top-1.5 right-1.5 rounded-full bg-violet-600 px-2 py-0.5 text-[10px] font-bold text-white shadow">
+            {s.unplayed}
+          </span>
+        )}
+      </div>
+      <div className="p-2">
+        <p className="text-xs font-semibold text-slate-100 line-clamp-2 leading-snug">{s.name}</p>
+        <p className="mt-0.5 text-[10px] text-slate-500">
+          {[s.year || null, s.seasonCount ? `${s.seasonCount} évad` : null, s.episodeCount ? `${s.episodeCount} ep.` : null]
+            .filter(Boolean)
+            .join(' · ')}
+        </p>
+      </div>
+    </button>
+  );
+}
+
+function EpisodeRow({ ep, onToggle, playUrl }) {
+  const [open, setOpen] = useState(false);
+  const [imgFailed, setImgFailed] = useState(false);
+  const numLabel = ep.number != null ? `${ep.number}${ep.numberEnd && ep.numberEnd !== ep.number ? `–${ep.numberEnd}` : ''}.` : '';
+  const cast = [...ep.guests, ...ep.actors].slice(0, 12);
+  const meta = [fmtDate(ep.premiereDate), ep.runtimeMinutes ? `${ep.runtimeMinutes} perc` : null].filter(Boolean).join(' · ');
+  return (
+    <li className="rounded-xl bg-slate-900/70 border border-slate-800 p-2.5">
+      <div className="flex gap-3">
+        <div className="relative shrink-0 w-28 sm:w-40 aspect-video rounded-lg overflow-hidden bg-slate-950">
+          {ep.thumbUrl && !imgFailed ? (
+            <img
+              src={ep.thumbUrl}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              onError={() => setImgFailed(true)}
+              className={`h-full w-full object-cover ${ep.played ? 'opacity-50' : ''}`}
+            />
+          ) : (
+            <div className="h-full w-full flex items-center justify-center">
+              <Tv className="w-6 h-6 text-slate-700" />
+            </div>
+          )}
+          {playUrl && (
+            <a
+              href={playUrl}
+              aria-label="Lejátszás Infusében"
+              className="absolute inset-0 flex items-center justify-center bg-black/0 hover:bg-black/40 transition"
+            >
+              <Play className="w-7 h-7 text-white/90 fill-white/90 drop-shadow" />
+            </a>
+          )}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-2">
+            <p className="text-sm font-semibold text-white leading-snug">
+              {numLabel && <span className="text-slate-500 font-normal mr-1.5">{numLabel}</span>}
+              {ep.name}
+            </p>
+            <button
+              type="button"
+              onClick={() => onToggle(ep)}
+              aria-pressed={ep.played}
+              aria-label={ep.played ? 'Megjelölés nem láttaként' : 'Megjelölés láttaként'}
+              title={ep.played ? 'Látott' : 'Nem látott'}
+              className={`shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-full border transition ${
+                ep.played
+                  ? 'bg-violet-600/90 border-violet-400/60 text-white'
+                  : 'bg-slate-800 border-slate-700 text-slate-500 hover:text-slate-300'
+              }`}
+            >
+              <Eye className="w-3.5 h-3.5" />
+            </button>
+          </div>
+          {meta && <p className="text-[11px] text-slate-500 mt-0.5">{meta}</p>}
+          {ep.overview && (
+            <p
+              onClick={() => setOpen((v) => !v)}
+              className={`mt-1.5 text-xs text-slate-300 leading-relaxed cursor-pointer ${open ? '' : 'line-clamp-3'}`}
+            >
+              {ep.overview}
+            </p>
+          )}
+        </div>
+      </div>
+      {(cast.length > 0 || ep.directors.length > 0 || ep.writers.length > 0) && (
+        <div className="mt-2 space-y-1 text-[11px] leading-relaxed">
+          {ep.directors.length > 0 && (
+            <p className="text-slate-400"><span className="text-slate-500">Rendező: </span>{ep.directors.join(', ')}</p>
+          )}
+          {ep.writers.length > 0 && (
+            <p className="text-slate-400"><span className="text-slate-500">Író: </span>{ep.writers.join(', ')}</p>
+          )}
+          {cast.length > 0 && (
+            <p className="text-slate-400"><span className="text-slate-500">Szereplők: </span>{cast.join(', ')}</p>
+          )}
+        </div>
+      )}
+    </li>
+  );
+}
+
+function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast }) {
+  const [episodes, setEpisodes] = useState(null);
+  const [people, setPeople] = useState(null);
+  const [error, setError] = useState('');
+  const [season, setSeason] = useState(null);
+  const args = { baseUrl: conn.baseUrl, accessToken: conn.accessToken, userId: conn.userId, seriesId: series.id };
+
+  useEffect(() => {
+    let alive = true;
+    fetchSeriesEpisodes(args)
+      .then((eps) => {
+        if (!alive) return;
+        setEpisodes(eps);
+        const first = eps.find((e) => !e.played) || eps[0];
+        setSeason(first ? first.seasonNumber : 0);
+      })
+      .catch((e) => alive && setError(e.message));
+    fetchSeriesPeople(args).then((p) => alive && setPeople(p)).catch(() => {});
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [series.id]);
+
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [onClose]);
+
+  const seasons = useMemo(() => {
+    const map = new Map();
+    (episodes || []).forEach((e) => {
+      const g = map.get(e.seasonNumber) || { number: e.seasonNumber, name: e.seasonName, eps: [] };
+      g.eps.push(e);
+      map.set(e.seasonNumber, g);
+    });
+    return [...map.values()].sort((a, b) => a.number - b.number);
+  }, [episodes]);
+
+  const current = seasons.find((s) => s.number === season) || seasons[0];
+  const seasonLabel = (s) => (s.number === 0 ? 'Különleges' : `${s.number}. évad`);
+
+  const unplayedTotal = (episodes || []).filter((e) => !e.played).length;
+  useEffect(() => {
+    if (episodes) onUnplayedChange(series.id, unplayedTotal);
+  }, [unplayedTotal, episodes, series.id, onUnplayedChange]);
+
+  const applyPlayed = (ids, played) =>
+    setEpisodes((prev) => prev.map((e) => (ids.has(e.id) ? { ...e, played } : e)));
+
+  const toggleEpisode = async (ep) => {
+    const next = !ep.played;
+    applyPlayed(new Set([ep.id]), next);
+    try {
+      await setPlayedState({ baseUrl: conn.baseUrl, accessToken: conn.accessToken, userId: conn.userId, itemId: ep.id, played: next });
+    } catch (err) {
+      applyPlayed(new Set([ep.id]), !next);
+      showToast(err.message);
+    }
+  };
+
+  // Egész évad: az epizódokat egyenként állítjuk (biztos, szerverfüggetlen megoldás).
+  const markSeason = async (g, played) => {
+    const targets = g.eps.filter((e) => e.played !== played);
+    if (!targets.length) return;
+    const ids = new Set(targets.map((e) => e.id));
+    applyPlayed(ids, played);
+    const failed = [];
+    for (const e of targets) {
+      try {
+        await setPlayedState({ baseUrl: conn.baseUrl, accessToken: conn.accessToken, userId: conn.userId, itemId: e.id, played });
+      } catch {
+        failed.push(e.id);
+      }
+    }
+    if (failed.length) {
+      applyPlayed(new Set(failed), !played);
+      showToast(`${failed.length} epizód állapotát nem sikerült menteni.`);
+    }
+  };
+
+  const apple = isAppleDevice();
+  const playUrlOf = (ep) =>
+    apple ? infusePlayUrl({ serverUrl: conn.serverUrl, accessToken: conn.accessToken, itemId: ep.id, name: ep.name }) : null;
+  const seasonAllPlayed = current ? current.eps.every((e) => e.played) : false;
+
+  return (
+    <div className="fixed inset-0 z-[45] bg-slate-950 overflow-y-auto" role="dialog" aria-label={series.name}>
+      <div className="relative h-44 sm:h-56 bg-slate-900 overflow-hidden">
+        {(series.backdropUrl || series.posterUrl) && (
+          <img
+            src={series.backdropUrl || series.posterUrl}
+            alt=""
+            className={`h-full w-full object-cover ${series.backdropUrl ? '' : 'blur-md scale-110'} opacity-60`}
+          />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/50 to-transparent" />
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Bezárás"
+          className="fixed top-[max(0.75rem,env(safe-area-inset-top))] right-3 z-10 inline-flex items-center justify-center w-9 h-9 rounded-full bg-slate-900/90 border border-slate-700 text-slate-200 hover:text-white"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+      <div className="max-w-3xl mx-auto px-4 -mt-14 relative pb-12">
+        <h2 className="text-2xl font-extrabold text-white leading-tight">{series.name}</h2>
+        <p className="mt-1 text-xs text-slate-400">
+          {[
+            series.year ? (series.endYear && series.endYear !== series.year ? `${series.year}–${series.endYear}` : series.year) : null,
+            series.status === 'Continuing' ? 'Fut' : series.status === 'Ended' ? 'Befejezett' : null,
+            series.genres.slice(0, 3).join(', ') || null,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </p>
+        {series.overview && <p className="mt-3 text-sm text-slate-300 leading-relaxed">{series.overview}</p>}
+        {people && (people.creators.length > 0 || people.actors.length > 0) && (
+          <div className="mt-3 space-y-1 text-xs leading-relaxed">
+            {people.creators.length > 0 && (
+              <p className="text-slate-400"><span className="text-slate-500">Alkotók: </span>{people.creators.join(', ')}</p>
+            )}
+            {people.actors.length > 0 && (
+              <p className="text-slate-400"><span className="text-slate-500">Szereplők: </span>{people.actors.join(', ')}</p>
+            )}
+          </div>
+        )}
+
+        {error && <p className="mt-6 text-sm text-rose-400">{error}</p>}
+        {!episodes && !error && (
+          <p className="mt-6 flex items-center gap-2 text-sm text-slate-400">
+            <RefreshCw className="w-4 h-4 animate-spin" /> Epizódok betöltése…
+          </p>
+        )}
+
+        {episodes && seasons.length > 0 && (
+          <>
+            <div className="mt-6 flex gap-1.5 overflow-x-auto pb-1 -mx-4 px-4">
+              {seasons.map((s) => {
+                const done = s.eps.every((e) => e.played);
+                return (
+                  <button
+                    key={s.number}
+                    type="button"
+                    onClick={() => setSeason(s.number)}
+                    className={`shrink-0 inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold border transition ${
+                      current?.number === s.number
+                        ? 'bg-gradient-to-r from-blue-500 to-violet-600 border-transparent text-white'
+                        : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-brand-500/50'
+                    }`}
+                  >
+                    {seasonLabel(s)}
+                    {done && <Check className="w-3 h-3" />}
+                  </button>
+                );
+              })}
+            </div>
+            {current && (
+              <div className="mt-3 flex items-center justify-between gap-2">
+                <p className="text-xs text-slate-500">
+                  {current.eps.length} epizód · {current.eps.filter((e) => !e.played).length} nem látott
+                </p>
+                <button
+                  type="button"
+                  onClick={() => markSeason(current, !seasonAllPlayed)}
+                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold border bg-slate-900 border-slate-700 text-slate-300 hover:border-violet-500/60 hover:text-violet-200 transition"
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  {seasonAllPlayed ? 'Évad: nem látott' : 'Évad: látott'}
+                </button>
+              </div>
+            )}
+            <ul className="mt-3 space-y-2.5">
+              {current?.eps.map((ep) => (
+                <EpisodeRow key={ep.id} ep={ep} onToggle={toggleEpisode} playUrl={playUrlOf(ep)} />
+              ))}
+            </ul>
+          </>
+        )}
+        {episodes && seasons.length === 0 && <p className="mt-6 text-sm text-slate-400">Ehhez a sorozathoz nincs epizód a Jellyfinben.</p>}
+      </div>
+    </div>
+  );
+}
+
+export default function SeriesPage({ conn, showToast }) {
+  const [list, setList] = useState(null);
+  const [error, setError] = useState('');
+  const [query, setQuery] = useState('');
+  const [prefs, setPrefs] = useState(readPrefs);
+  const [openSeries, setOpenSeries] = useState(null);
+
+  useEffect(() => {
+    localStorage.setItem(PREF_KEY, JSON.stringify(prefs));
+  }, [prefs]);
+
+  useEffect(() => {
+    let alive = true;
+    setList(null);
+    setError('');
+    fetchSeriesList({ baseUrl: conn.baseUrl, accessToken: conn.accessToken, userId: conn.userId })
+      .then((l) => alive && setList(l))
+      .catch((e) => alive && setError(e.message));
+    return () => {
+      alive = false;
+    };
+  }, [conn.baseUrl, conn.accessToken, conn.userId]);
+
+  const visible = useMemo(() => {
+    if (!list) return [];
+    const q = query.trim().toLowerCase();
+    const arr = q ? list.filter((s) => s.name.toLowerCase().includes(q)) : [...list];
+    const dir = prefs.desc ? -1 : 1;
+    const cmp = {
+      name: (a, b) => a.sortName.localeCompare(b.sortName, 'hu', { sensitivity: 'base', numeric: true }),
+      year: (a, b) => (a.year || 0) - (b.year || 0),
+      added: (a, b) => String(a.dateCreated).localeCompare(String(b.dateCreated)),
+      episodes: (a, b) => a.episodeCount - b.episodeCount,
+    }[prefs.sort];
+    return arr.sort((a, b) => dir * cmp(a, b) || a.sortName.localeCompare(b.sortName, 'hu'));
+  }, [list, query, prefs]);
+
+  const onUnplayedChange = React.useCallback((id, n) => {
+    setList((prev) => (prev ? prev.map((s) => (s.id === id && s.unplayed !== n ? { ...s, unplayed: n } : s)) : prev));
+  }, []);
+  const closeDetail = React.useCallback(() => setOpenSeries(null), []);
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-col sm:flex-row gap-2.5">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Keresés a sorozatok között…"
+            aria-label="Sorozat keresése"
+            className="w-full rounded-xl bg-slate-900 border border-slate-800 pl-9 pr-3 py-2 text-sm text-slate-100 focus:border-brand-500 focus:outline-none"
+          />
+        </div>
+        <div className="flex gap-2">
+          <div className="relative flex-1 sm:flex-none">
+            <select
+              value={prefs.sort}
+              onChange={(e) => setPrefs((p) => ({ ...p, sort: e.target.value }))}
+              aria-label="Rendezés"
+              className="appearance-none w-full rounded-xl bg-slate-900 border border-slate-800 pl-3 pr-8 py-2 text-sm text-slate-100 focus:border-brand-500 focus:outline-none"
+            >
+              {SORTS.map((s) => (
+                <option key={s.id} value={s.id}>{s.label}</option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+          </div>
+          <button
+            type="button"
+            onClick={() => setPrefs((p) => ({ ...p, desc: !p.desc }))}
+            aria-label={prefs.desc ? 'Csökkenő sorrend' : 'Növekvő sorrend'}
+            title={prefs.desc ? 'Csökkenő' : 'Növekvő'}
+            className="inline-flex items-center justify-center w-10 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:border-brand-500/50"
+          >
+            {prefs.desc ? <ArrowUpAZ className="w-4 h-4" /> : <ArrowDownAZ className="w-4 h-4" />}
+          </button>
+        </div>
+      </div>
+
+      {error && <p className="text-sm text-rose-400">{error}</p>}
+      {!list && !error && (
+        <p className="flex items-center gap-2 text-sm text-slate-400">
+          <RefreshCw className="w-4 h-4 animate-spin" /> Sorozatok betöltése…
+        </p>
+      )}
+      {list && (
+        <>
+          <p className="text-xs text-slate-500">{visible.length} sorozat</p>
+          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3">
+            {visible.map((s) => (
+              <SeriesCard key={s.id} s={s} onOpen={setOpenSeries} />
+            ))}
+          </div>
+          {visible.length === 0 && <p className="text-sm text-slate-500">Nincs találat.</p>}
+        </>
+      )}
+
+      {openSeries && (
+        <SeriesDetail
+          series={openSeries}
+          conn={conn}
+          onClose={closeDetail}
+          onUnplayedChange={onUnplayedChange}
+          showToast={showToast}
+        />
+      )}
+    </div>
+  );
+}

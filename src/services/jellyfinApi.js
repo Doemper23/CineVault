@@ -499,3 +499,99 @@ export async function uploadPoster({ baseUrl, accessToken, itemId, file }) {
   });
   if (!res.ok) throw new Error(`A plakát feltöltése nem sikerült (${res.status})`);
 }
+
+// ---------- Sorozatok (egyszerű böngészés, epizódszintű látott-állapottal) ----------
+const authHeaders = (accessToken) => ({ ...clientHeaders(), 'X-Emby-Token': accessToken });
+
+async function getJson(url, accessToken) {
+  const res = await fetch(url, { headers: authHeaders(accessToken) });
+  if (!res.ok) throw Object.assign(new Error(`Jellyfin hiba (${res.status})`), { status: res.status });
+  return res.json();
+}
+
+// Hány sorozat van a szerveren (a Filmek/Sorozatok kapcsoló csak akkor jelenik meg, ha > 0).
+export async function fetchSeriesCount({ baseUrl, accessToken, userId }) {
+  const p = new URLSearchParams({ IncludeItemTypes: 'Series', Recursive: 'true', Limit: '0' });
+  const data = await getJson(`${baseUrl}/Users/${userId}/Items?${p}`, accessToken);
+  return data.TotalRecordCount || 0;
+}
+
+export async function fetchSeriesList({ baseUrl, accessToken, userId }) {
+  const p = new URLSearchParams({
+    IncludeItemTypes: 'Series',
+    Recursive: 'true',
+    Fields: 'Overview,Genres,PremiereDate,DateCreated,ChildCount,RecursiveItemCount,Status,EndDate',
+    SortBy: 'SortName',
+    SortOrder: 'Ascending',
+    EnableImageTypes: 'Primary,Backdrop',
+    ImageTypeLimit: '1',
+  });
+  const data = await getJson(`${baseUrl}/Users/${userId}/Items?${p}`, accessToken);
+  return (data.Items || []).map((it) => ({
+    id: it.Id,
+    name: it.Name,
+    sortName: it.SortName || it.Name,
+    year: it.ProductionYear || (it.PremiereDate ? new Date(it.PremiereDate).getFullYear() : 0),
+    endYear: it.EndDate ? new Date(it.EndDate).getFullYear() : 0,
+    status: it.Status || '',
+    dateCreated: it.DateCreated || '',
+    overview: it.Overview || '',
+    genres: it.Genres || [],
+    seasonCount: it.ChildCount || 0,
+    episodeCount: it.RecursiveItemCount || 0,
+    unplayed: it.UserData?.UnplayedItemCount ?? null,
+    posterUrl: it.ImageTags?.Primary
+      ? `${baseUrl}/Items/${it.Id}/Images/Primary?fillHeight=450&fillWidth=300&quality=80&api_key=${accessToken}`
+      : null,
+    backdropUrl: it.BackdropImageTags?.length
+      ? `${baseUrl}/Items/${it.Id}/Images/Backdrop/0?maxWidth=1000&quality=70&api_key=${accessToken}`
+      : null,
+  }));
+}
+
+// A sorozat szereplői/alkotói (az egyedi elem végpont mindig adja a People mezőt).
+export async function fetchSeriesPeople({ baseUrl, accessToken, userId, seriesId }) {
+  const it = await getJson(`${baseUrl}/Users/${userId}/Items/${encodeURIComponent(seriesId)}`, accessToken);
+  const people = it.People || [];
+  const names = (pred) => [...new Set(people.filter(pred).map((p) => p.Name).filter(Boolean))];
+  return {
+    actors: names((p) => p.Type === 'Actor').slice(0, 24),
+    creators: names((p) => p.Type === 'Director' || p.Type === 'Producer' || p.Type === 'Creator').slice(0, 6),
+  };
+}
+
+// Egy sorozat összes epizódja (évad szerint csoportosítható az seasonNumber mezővel).
+export async function fetchSeriesEpisodes({ baseUrl, accessToken, userId, seriesId }) {
+  const p = new URLSearchParams({
+    userId,
+    Fields: 'Overview,People,PremiereDate,RunTimeTicks,DateCreated',
+    EnableImageTypes: 'Primary',
+    ImageTypeLimit: '1',
+    IsMissing: 'false',
+  });
+  const data = await getJson(`${baseUrl}/Shows/${encodeURIComponent(seriesId)}/Episodes?${p}`, accessToken);
+  return (data.Items || []).map((e) => {
+    const people = e.People || [];
+    const names = (pred) => [...new Set(people.filter(pred).map((x) => x.Name).filter(Boolean))];
+    return {
+      id: e.Id,
+      name: e.Name || 'Epizód',
+      seasonId: e.SeasonId || '',
+      seasonNumber: typeof e.ParentIndexNumber === 'number' ? e.ParentIndexNumber : 0,
+      seasonName: e.SeasonName || '',
+      number: typeof e.IndexNumber === 'number' ? e.IndexNumber : null,
+      numberEnd: typeof e.IndexNumberEnd === 'number' ? e.IndexNumberEnd : null,
+      overview: e.Overview || '',
+      premiereDate: e.PremiereDate || '',
+      runtimeMinutes: e.RunTimeTicks ? Math.round(e.RunTimeTicks / 600000000) : 0,
+      played: Boolean(e.UserData?.Played),
+      thumbUrl: e.ImageTags?.Primary
+        ? `${baseUrl}/Items/${e.Id}/Images/Primary?fillWidth=400&quality=75&api_key=${accessToken}`
+        : null,
+      directors: names((x) => x.Type === 'Director'),
+      writers: names((x) => x.Type === 'Writer'),
+      actors: names((x) => x.Type === 'Actor'),
+      guests: names((x) => x.Type === 'GuestStar'),
+    };
+  });
+}

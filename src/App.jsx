@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import {
   Film,
+  Tv,
   Sparkles,
   FolderHeart,
   Bookmark,
@@ -45,6 +46,7 @@ import {
   searchSubtitles,
   downloadSubtitle,
   fetchSubtitleSetup,
+  fetchSeriesCount,
 } from './services/jellyfinApi';
 import { generateSmartListFromPrompt } from './services/smartListEngine';
 import MoviePosterCard from './components/MoviePosterCard';
@@ -66,6 +68,7 @@ import BulkDeleteModal from './components/BulkDeleteModal';
 import SubtitleSearchModal from './components/SubtitleSearchModal';
 import ListAddSearch from './components/ListAddSearch';
 import DeleteMovieModal from './components/DeleteMovieModal';
+import SeriesPage from './components/SeriesPage';
 import { readLibrary, writeLibrary, readCached, writeCached } from './services/libraryCache';
 import SpecsPage from './components/SpecsPage';
 import { loadCrew, fetchMissingCrew } from './services/crewData';
@@ -155,6 +158,37 @@ export default function App() {
     baseUrl: '',
   });
   const [isServerModalOpen, setIsServerModalOpen] = useState(false);
+  // Filmek / Sorozatok kapcsoló: csak akkor jelenik meg, ha a szerveren van sorozat.
+  const [seriesCount, setSeriesCount] = useState(null);
+  const [mediaMode, setMediaMode] = useState(() => {
+    try {
+      return localStorage.getItem('dometeka.mediaMode') === 'series' ? 'series' : 'movies';
+    } catch {
+      return 'movies';
+    }
+  });
+  const chooseMediaMode = (m) => {
+    setMediaMode(m);
+    try {
+      localStorage.setItem('dometeka.mediaMode', m);
+    } catch {
+      /* ignore */
+    }
+  };
+  useEffect(() => {
+    if (connection.mode !== 'live' || !connection.accessToken || !connection.userId) {
+      setSeriesCount(null);
+      return undefined;
+    }
+    let alive = true;
+    fetchSeriesCount({ baseUrl: connection.baseUrl, accessToken: connection.accessToken, userId: connection.userId })
+      .then((n) => alive && setSeriesCount(n))
+      .catch(() => alive && setSeriesCount(0));
+    return () => {
+      alive = false;
+    };
+  }, [connection.mode, connection.baseUrl, connection.accessToken, connection.userId]);
+  const seriesMode = mediaMode === 'series' && connection.mode === 'live' && seriesCount !== 0;
 
   const [searchQuery, setSearchQuery] = useState('');
   // Az adatlapon kattintott személy (rendező, író, operatőr, színész): pontos névegyezésre szűr.
@@ -1366,14 +1400,49 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          {connection.mode === 'live' && seriesCount > 0 && (
+            <div
+              role="group"
+              aria-label="Filmek vagy sorozatok"
+              className="relative grid grid-cols-2 rounded-full bg-slate-900 border border-slate-700 p-0.5 text-[11px] font-semibold shrink-0"
+            >
+              <span
+                aria-hidden="true"
+                className={`absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-full bg-gradient-to-r from-blue-500 to-violet-600 shadow transition-transform duration-200 ${
+                  seriesMode ? 'translate-x-full' : ''
+                }`}
+              />
+              {[
+                ['movies', 'Filmek', Film],
+                ['series', 'Sorozatok', Tv],
+              ].map(([id, label, Icon]) => {
+                const on = (id === 'series') === seriesMode;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => chooseMediaMode(id)}
+                    aria-pressed={on}
+                    className={`relative z-10 inline-flex items-center justify-center gap-1 rounded-full px-2.5 py-1 transition-colors ${
+                      on ? 'text-white' : 'text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    <span className="hidden min-[400px]:inline">{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          <div className="flex items-center gap-2 ml-auto">
             {libraryStatus && (
               <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] text-slate-400">
                 <RefreshCw className="w-3 h-3 animate-spin" />
                 {libraryStatus}
               </span>
             )}
-            {movies.length > 0 && (
+            {movies.length > 0 && !seriesMode && (
               <>
                 <button
                   type="button"
@@ -1485,7 +1554,8 @@ export default function App() {
       )}
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 pt-[calc(5rem+env(safe-area-inset-top))] pb-[calc(6rem+env(safe-area-inset-bottom))]">
-        {activeTab === 'library' && (
+        {seriesMode && <SeriesPage conn={connection} showToast={showToast} />}
+        {!seriesMode && activeTab === 'library' && (
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row gap-2.5">
               <div className="relative flex-1">
@@ -1658,7 +1728,7 @@ export default function App() {
           </div>
         )}
 
-        {activeTab === 'advanced' && (
+        {!seriesMode && activeTab === 'advanced' && (
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row gap-2.5">
               <div className="relative flex-1">
@@ -1823,7 +1893,7 @@ export default function App() {
           </div>
         )}
 
-        {activeTab === 'lists' && (
+        {!seriesMode && activeTab === 'lists' && (
           <div className="space-y-5">
             {storageBanner}
             <div className="flex items-center justify-between gap-2">
@@ -1855,7 +1925,7 @@ export default function App() {
           </div>
         )}
 
-        {activeTab === 'specs' && (
+        {!seriesMode && activeTab === 'specs' && (
           <SpecsPage
             movies={movies}
             specsMap={specsMap}
@@ -1869,7 +1939,7 @@ export default function App() {
           />
         )}
 
-        {activeTab === 'watchlist' && (
+        {!seriesMode && activeTab === 'watchlist' && (
           <div className="space-y-4">
             {storageBanner}
             <div className="flex items-center justify-between">
@@ -1978,6 +2048,7 @@ export default function App() {
         )}
       </main>
 
+      {!seriesMode && (
       <nav className="fixed bottom-0 inset-x-0 z-40 h-[4.5rem] box-content pb-[env(safe-area-inset-bottom)] bg-slate-950/95 backdrop-blur-xl border-t border-slate-800/90">
         <div className="max-w-2xl mx-auto h-full px-2 py-1.5 grid grid-cols-5 gap-1">
           {[
@@ -2020,8 +2091,9 @@ export default function App() {
           })}
         </div>
       </nav>
+      )}
 
-      {activeTab === 'lists' && activeCustomList && (
+      {!seriesMode && activeTab === 'lists' && activeCustomList && (
         <div className="fixed inset-0 z-[45] bg-slate-950 overflow-y-auto" role="dialog" aria-label={activeCustomList.name}>
           <div className="max-w-7xl mx-auto px-4 py-4 pb-10">
             <div className="flex justify-end mb-2">
