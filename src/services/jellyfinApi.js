@@ -520,7 +520,7 @@ export async function fetchSeriesList({ baseUrl, accessToken, userId }) {
   const p = new URLSearchParams({
     IncludeItemTypes: 'Series',
     Recursive: 'true',
-    Fields: 'Overview,Genres,PremiereDate,DateCreated,ChildCount,RecursiveItemCount,Status,EndDate',
+    Fields: 'Overview,Genres,PremiereDate,DateCreated,ChildCount,RecursiveItemCount,Status,EndDate,OriginalTitle',
     SortBy: 'SortName',
     SortOrder: 'Ascending',
     EnableImageTypes: 'Primary,Backdrop',
@@ -529,8 +529,10 @@ export async function fetchSeriesList({ baseUrl, accessToken, userId }) {
   const data = await getJson(`${baseUrl}/Users/${userId}/Items?${p}`, accessToken);
   return (data.Items || []).map((it) => ({
     id: it.Id,
-    name: it.Name,
-    sortName: it.SortName || it.Name,
+    // Mindig az eredeti cím látszik (ha a Jellyfinben nincs, a megjelenített cím marad).
+    name: it.OriginalTitle || it.Name,
+    localName: it.Name,
+    sortName: it.OriginalTitle || it.SortName || it.Name,
     year: it.ProductionYear || (it.PremiereDate ? new Date(it.PremiereDate).getFullYear() : 0),
     endYear: it.EndDate ? new Date(it.EndDate).getFullYear() : 0,
     status: it.Status || '',

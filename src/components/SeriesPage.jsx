@@ -403,7 +403,7 @@ export default function SeriesPage({ conn, showToast, onOpenSubtitles }) {
   const visible = useMemo(() => {
     if (!list) return [];
     const q = query.trim().toLowerCase();
-    const arr = q ? list.filter((s) => s.name.toLowerCase().includes(q)) : [...list];
+    const arr = q ? list.filter((s) => (s.name + ' ' + (s.localName || '')).toLowerCase().includes(q)) : [...list];
     const dir = prefs.desc ? -1 : 1;
     const cmp = {
       name: (a, b) => a.sortName.localeCompare(b.sortName, 'hu', { sensitivity: 'base', numeric: true }),
