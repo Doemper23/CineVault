@@ -1423,12 +1423,13 @@ export default function App() {
                     type="button"
                     onClick={() => chooseMediaMode(id)}
                     aria-pressed={on}
-                    className={`relative z-10 inline-flex items-center justify-center gap-1 rounded-full px-2.5 py-1 transition-colors ${
+                    aria-label={label}
+                    title={label}
+                    className={`relative z-10 inline-flex items-center justify-center rounded-full w-8 h-7 transition-colors ${
                       on ? 'text-white' : 'text-slate-400 hover:text-slate-200'
                     }`}
                   >
-                    <Icon className="w-3.5 h-3.5" />
-                    <span className="hidden min-[400px]:inline">{label}</span>
+                    <Icon className="w-4 h-4" />
                   </button>
                 );
               })}
