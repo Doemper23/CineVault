@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Search, ArrowDownAZ, ArrowUpAZ, RefreshCw, Tv, Eye, Play, X, ChevronDown, Check } from 'lucide-react';
+import { Subtitles, Search, ArrowDownAZ, ArrowUpAZ, RefreshCw, Tv, Eye, Play, X, ChevronDown, Check } from 'lucide-react';
 import {
   fetchSeriesList,
   fetchSeriesPeople,
@@ -73,7 +73,7 @@ function SeriesCard({ s, onOpen }) {
   );
 }
 
-function EpisodeRow({ ep, onToggle, playUrl }) {
+function EpisodeRow({ ep, onToggle, playUrl, onSubtitles }) {
   const [open, setOpen] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
   const numLabel = ep.number != null ? `${ep.number}${ep.numberEnd && ep.numberEnd !== ep.number ? `–${ep.numberEnd}` : ''}.` : '';
@@ -113,13 +113,25 @@ function EpisodeRow({ ep, onToggle, playUrl }) {
               {numLabel && <span className="text-slate-500 font-normal mr-1.5">{numLabel}</span>}
               {ep.name}
             </p>
+            <div className="shrink-0 flex items-center gap-1.5">
+            {onSubtitles && (
+              <button
+                type="button"
+                onClick={() => onSubtitles(ep)}
+                aria-label="Felirat keresése"
+                title="Felirat keresése"
+                className="inline-flex items-center justify-center w-7 h-7 rounded-full border bg-slate-800 border-slate-700 text-slate-400 hover:text-brand-300 hover:border-brand-500/50 transition"
+              >
+                <Subtitles className="w-3.5 h-3.5" />
+              </button>
+            )}
             <button
               type="button"
               onClick={() => onToggle(ep)}
               aria-pressed={ep.played}
               aria-label={ep.played ? 'Megjelölés nem láttaként' : 'Megjelölés láttaként'}
               title={ep.played ? 'Látott' : 'Nem látott'}
-              className={`shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-full border transition ${
+              className={`inline-flex items-center justify-center w-7 h-7 rounded-full border transition ${
                 ep.played
                   ? 'bg-violet-600/90 border-violet-400/60 text-white'
                   : 'bg-slate-800 border-slate-700 text-slate-500 hover:text-slate-300'
@@ -127,6 +139,7 @@ function EpisodeRow({ ep, onToggle, playUrl }) {
             >
               <Eye className="w-3.5 h-3.5" />
             </button>
+            </div>
           </div>
           {meta && <p className="text-[11px] text-slate-500 mt-0.5">{meta}</p>}
           {ep.overview && (
@@ -156,7 +169,7 @@ function EpisodeRow({ ep, onToggle, playUrl }) {
   );
 }
 
-function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast }) {
+function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOpenSubtitles }) {
   const [episodes, setEpisodes] = useState(null);
   const [people, setPeople] = useState(null);
   const [error, setError] = useState('');
@@ -337,7 +350,23 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast }) {
             )}
             <ul className="mt-3 space-y-2.5">
               {current?.eps.map((ep) => (
-                <EpisodeRow key={ep.id} ep={ep} onToggle={toggleEpisode} playUrl={playUrlOf(ep)} />
+                <EpisodeRow
+                  key={ep.id}
+                  ep={ep}
+                  onToggle={toggleEpisode}
+                  playUrl={playUrlOf(ep)}
+                  onSubtitles={
+                    onOpenSubtitles
+                      ? (e) =>
+                          onOpenSubtitles({
+                            id: e.id,
+                            name: `${series.name} · ${e.seasonNumber === 0 ? 'Különleges' : `S${String(e.seasonNumber).padStart(2, '0')}`}${
+                              e.number != null ? `E${String(e.number).padStart(2, '0')}` : ''
+                            } – ${e.name}`,
+                          })
+                      : null
+                  }
+                />
               ))}
             </ul>
           </>
@@ -348,7 +377,7 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast }) {
   );
 }
 
-export default function SeriesPage({ conn, showToast }) {
+export default function SeriesPage({ conn, showToast, onOpenSubtitles }) {
   const [list, setList] = useState(null);
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
@@ -455,6 +484,7 @@ export default function SeriesPage({ conn, showToast }) {
           onClose={closeDetail}
           onUnplayedChange={onUnplayedChange}
           showToast={showToast}
+          onOpenSubtitles={onOpenSubtitles}
         />
       )}
     </div>
