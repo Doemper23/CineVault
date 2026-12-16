@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { X, BarChart3 } from 'lucide-react';
 import { combinedScore } from '../services/ratings';
 
@@ -54,6 +54,11 @@ function Card({ label, value, sub }) {
 }
 
 export default function StatsModal({ movies, specsMap, onClose }) {
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
   const s = useMemo(() => {
     const total = movies.length;
     const played = movies.filter((m) => m.played).length;

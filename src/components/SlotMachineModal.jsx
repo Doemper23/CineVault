@@ -58,6 +58,11 @@ function Reel({ strip, go, duration, picked }) {
 
 // Játékos randomizer: három henger, „tartom” gombokkal, mint egy igazi nyerőgépen.
 export default function SlotMachineModal({ movies, onClose, onOpenMovie }) {
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
   const unseenCount = useMemo(() => movies.filter((m) => !m.played).length, [movies]);
   const [unseenOnly, setUnseenOnly] = useState(unseenCount >= 3);
   const pool = useMemo(() => {
