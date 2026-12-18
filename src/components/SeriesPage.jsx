@@ -4,10 +4,12 @@ import {
   fetchSeriesList,
   fetchSeriesPeople,
   fetchSeriesEpisodes,
+  withSeriesImages,
   setPlayedState,
   infusePlayUrl,
   isAppleDevice,
 } from '../services/jellyfinApi';
+import { readSeriesList, writeSeriesList, readEpisodes, writeEpisodes } from '../services/seriesCache';
 
 const SORTS = [
   { id: 'name', label: 'Név' },
@@ -170,10 +172,15 @@ function EpisodeRow({ ep, onToggle, playUrl, onSubtitles }) {
 }
 
 function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOpenSubtitles }) {
-  const [episodes, setEpisodes] = useState(null);
+  const [episodes, setEpisodes] = useState(() => readEpisodes(series.id));
   const [people, setPeople] = useState(null);
   const [error, setError] = useState('');
-  const [season, setSeason] = useState(null);
+  const [season, setSeason] = useState(() => {
+    const cached = readEpisodes(series.id);
+    if (!cached) return null;
+    const first = cached.find((e) => !e.played) || cached[0];
+    return first ? first.seasonNumber : 0;
+  });
   const args = { baseUrl: conn.baseUrl, accessToken: conn.accessToken, userId: conn.userId, seriesId: series.id };
 
   useEffect(() => {
@@ -181,9 +188,13 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
     fetchSeriesEpisodes(args)
       .then((eps) => {
         if (!alive) return;
+        writeEpisodes(series.id, eps);
         setEpisodes(eps);
-        const first = eps.find((e) => !e.played) || eps[0];
-        setSeason(first ? first.seasonNumber : 0);
+        setSeason((cur) => {
+          if (cur !== null && eps.some((e) => e.seasonNumber === cur)) return cur;
+          const first = eps.find((e) => !e.played) || eps[0];
+          return first ? first.seasonNumber : 0;
+        });
       })
       .catch((e) => alive && setError(e.message));
     fetchSeriesPeople(args).then((p) => alive && setPeople(p)).catch(() => {});
@@ -223,7 +234,11 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
   }, [unplayedTotal, episodes, series.id, onUnplayedChange]);
 
   const applyPlayed = (ids, played) =>
-    setEpisodes((prev) => prev.map((e) => (ids.has(e.id) ? { ...e, played } : e)));
+    setEpisodes((prev) => {
+      const next = prev.map((e) => (ids.has(e.id) ? { ...e, played } : e));
+      writeEpisodes(series.id, next);
+      return next;
+    });
 
   const toggleEpisode = async (ep) => {
     const next = !ep.played;
@@ -378,7 +393,11 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
 }
 
 export default function SeriesPage({ conn, showToast, onOpenSubtitles }) {
-  const [list, setList] = useState(null);
+  const imgArgs = { baseUrl: conn.baseUrl, accessToken: conn.accessToken };
+  const [list, setList] = useState(() => {
+    const c = readSeriesList(conn.userId);
+    return c ? withSeriesImages(c, imgArgs) : null;
+  });
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
   const [prefs, setPrefs] = useState(readPrefs);
@@ -390,14 +409,18 @@ export default function SeriesPage({ conn, showToast, onOpenSubtitles }) {
 
   useEffect(() => {
     let alive = true;
-    setList(null);
     setError('');
     fetchSeriesList({ baseUrl: conn.baseUrl, accessToken: conn.accessToken, userId: conn.userId })
-      .then((l) => alive && setList(l))
+      .then((l) => {
+        if (!alive) return;
+        writeSeriesList(conn.userId, l);
+        setList(withSeriesImages(l, imgArgs));
+      })
       .catch((e) => alive && setError(e.message));
     return () => {
       alive = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conn.baseUrl, conn.accessToken, conn.userId]);
 
   const visible = useMemo(() => {

@@ -219,10 +219,10 @@ export async function fetchJellyfinMovies({ baseUrl, accessToken, userId, withDe
       played: Boolean(item.UserData?.Played),
       hasPrimaryImage: Boolean(item.ImageTags?.Primary),
       posterUrl: item.ImageTags?.Primary
-        ? `${baseUrl}/Items/${item.Id}/Images/Primary?fillHeight=450&fillWidth=300&quality=80&api_key=${accessToken}`
+        ? `${baseUrl}/Items/${item.Id}/Images/Primary?fillHeight=450&fillWidth=300&quality=80&tag=${item.ImageTags.Primary}&api_key=${accessToken}`
         : null,
       backdropUrl: item.BackdropImageTags?.length
-        ? `${baseUrl}/Items/${item.Id}/Images/Backdrop/0?maxWidth=900&quality=70&api_key=${accessToken}`
+        ? `${baseUrl}/Items/${item.Id}/Images/Backdrop/0?maxWidth=900&quality=70&tag=${item.BackdropImageTags[0]}&api_key=${accessToken}`
         : null,
       tmdbId: item.ProviderIds?.Tmdb || item.ProviderIds?.tmdb || null,
       imdbId: item.ProviderIds?.Imdb || item.ProviderIds?.imdb || null,
@@ -543,12 +543,8 @@ export async function fetchSeriesList({ baseUrl, accessToken, userId }) {
     seasonCount: it.ChildCount || 0,
     episodeCount: it.RecursiveItemCount || 0,
     unplayed: it.UserData?.UnplayedItemCount ?? null,
-    posterUrl: it.ImageTags?.Primary
-      ? `${baseUrl}/Items/${it.Id}/Images/Primary?fillHeight=450&fillWidth=300&quality=80&api_key=${accessToken}`
-      : null,
-    backdropUrl: it.BackdropImageTags?.length
-      ? `${baseUrl}/Items/${it.Id}/Images/Backdrop/0?maxWidth=1000&quality=70&api_key=${accessToken}`
-      : null,
+    posterTag: it.ImageTags?.Primary || '',
+    backdropTag: it.BackdropImageTags?.[0] || '',
   }));
 }
 
@@ -597,4 +593,18 @@ export async function fetchSeriesEpisodes({ baseUrl, accessToken, userId, series
       guests: names((x) => x.Type === 'GuestStar'),
     };
   });
+}
+
+// A képek URL-je nem kerül a gyorsítótárba (a token változhat), ezért futáskor állítjuk össze.
+// A tag paraméter miatt a Jellyfin hosszú lejáratú gyorsítótár-fejlécet küld, így a képek másodszorra azonnal megjelennek.
+export function withSeriesImages(list, { baseUrl, accessToken }) {
+  return (list || []).map((s) => ({
+    ...s,
+    posterUrl: s.posterTag
+      ? `${baseUrl}/Items/${s.id}/Images/Primary?fillHeight=450&fillWidth=300&quality=80&tag=${s.posterTag}&api_key=${accessToken}`
+      : null,
+    backdropUrl: s.backdropTag
+      ? `${baseUrl}/Items/${s.id}/Images/Backdrop/0?maxWidth=1000&quality=70&tag=${s.backdropTag}&api_key=${accessToken}`
+      : null,
+  }));
 }

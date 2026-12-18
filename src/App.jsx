@@ -47,7 +47,9 @@ import {
   downloadSubtitle,
   fetchSubtitleSetup,
   fetchSeriesCount,
+  fetchSeriesList,
 } from './services/jellyfinApi';
+import { readSeriesCount, writeSeriesCount, writeSeriesList } from './services/seriesCache';
 import { generateSmartListFromPrompt } from './services/smartListEngine';
 import MoviePosterCard from './components/MoviePosterCard';
 import MovieListRow from './components/MovieListRow';
@@ -159,7 +161,7 @@ export default function App() {
   });
   const [isServerModalOpen, setIsServerModalOpen] = useState(false);
   // Filmek / Sorozatok kapcsoló: csak akkor jelenik meg, ha a szerveren van sorozat.
-  const [seriesCount, setSeriesCount] = useState(null);
+  const [seriesCount, setSeriesCount] = useState(readSeriesCount);
   const [mediaMode, setMediaMode] = useState(() => {
     try {
       return localStorage.getItem('dometeka.mediaMode') === 'series' ? 'series' : 'movies';
@@ -176,14 +178,18 @@ export default function App() {
     }
   };
   useEffect(() => {
-    if (connection.mode !== 'live' || !connection.accessToken || !connection.userId) {
-      setSeriesCount(null);
-      return undefined;
-    }
+    if (connection.mode !== 'live' || !connection.accessToken || !connection.userId) return undefined;
     let alive = true;
-    fetchSeriesCount({ baseUrl: connection.baseUrl, accessToken: connection.accessToken, userId: connection.userId })
-      .then((n) => alive && setSeriesCount(n))
-      .catch(() => alive && setSeriesCount(0));
+    const args = { baseUrl: connection.baseUrl, accessToken: connection.accessToken, userId: connection.userId };
+    fetchSeriesCount(args)
+      .then((n) => {
+        if (!alive) return;
+        setSeriesCount(n);
+        writeSeriesCount(n);
+        // A sorozatlistát előre betöltjük, így a Sorozatok nézetre váltáskor már kész.
+        if (n > 0) fetchSeriesList(args).then((l) => writeSeriesList(args.userId, l)).catch(() => {});
+      })
+      .catch(() => {});
     return () => {
       alive = false;
     };
