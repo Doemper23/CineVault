@@ -42,7 +42,7 @@ Egyetlen felhasználó (Döme) használja.
 
 ## Funkciók röviden
 
-- **Filmek / Sorozatok kapcsoló** (fejléc, a logó mellett): csak akkor jelenik meg, ha a Jellyfinben van sorozat. A sorozat-nézet egyszerű: keresés, rendezés (név, év, hozzáadás, epizódszám), évadonkénti epizódlista címmel, leírással, szereplőkkel; epizódonként és évadonként állítható a látott-állapot, epizódonként feliratot is lehet keresni. Listák, specifikációk és értékelések itt nincsenek.
+- **Filmek / Sorozatok kapcsoló** (fejléc, a logó mellett): csak akkor jelenik meg, ha a Jellyfinben van sorozat. A sorozat-nézet egyszerű: keresés, rendezés (név, év, hozzáadás, epizódszám), évadonkénti epizódlista címmel, leírással, szereplőkkel; epizódonként és évadonként állítható a látott-állapot, epizódonként feliratot is lehet keresni. A Sorozatok gomb (és a lista melletti frissítés gomb) új fájlokat keres a szerveren, újratölti a listát, és a hiányos sorozatok adatait a Jellyfinen át pótolja (TMDb). Listák, specifikációk és értékelések itt nincsenek.
 - **Nyerőgép** (fejléc, kockaikon): három pörgő plakáthenger, „tartom” gombokkal; alapból a még nem látott filmekből választ.
 - **Statisztika** (fejléc): darabszám, látott arány, játékidő, műfaj/évtized/rendező/színész eloszlás, a Specs-ből lemezterület és felbontások.
 - **Hasonló a könyvtáradból** (adatlap): közös rendező, operatőr, műfaj, színészek alapján.

@@ -608,3 +608,26 @@ export function withSeriesImages(list, { baseUrl, accessToken }) {
       : null,
   }));
 }
+
+// ---------- Sorozatok frissítése: új fájlok keresése a szerveren és hiányzó metaadatok (TMDb) pótlása ----------
+// Mindkettő a Jellyfin saját feladata (admin jog kell hozzá); a hibát a hívó elnyeli, a lista frissítése így is megtörténik.
+export async function scanLibrary({ baseUrl, accessToken }) {
+  const res = await fetch(`${baseUrl}/Library/Refresh`, { method: 'POST', headers: authHeaders(accessToken) });
+  return res.ok;
+}
+
+// Csak a hiányzó adatokat pótolja (ReplaceAll*=false), az epizódokkal együtt.
+export async function refreshItemMetadata({ baseUrl, accessToken, itemId }) {
+  const p = new URLSearchParams({
+    Recursive: 'true',
+    MetadataRefreshMode: 'FullRefresh',
+    ImageRefreshMode: 'FullRefresh',
+    ReplaceAllMetadata: 'false',
+    ReplaceAllImages: 'false',
+  });
+  const res = await fetch(`${baseUrl}/Items/${encodeURIComponent(itemId)}/Refresh?${p}`, {
+    method: 'POST',
+    headers: authHeaders(accessToken),
+  });
+  return res.ok;
+}

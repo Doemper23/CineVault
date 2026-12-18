@@ -169,8 +169,11 @@ export default function App() {
       return 'movies';
     }
   });
+  const [seriesRefreshNonce, setSeriesRefreshNonce] = useState(0);
   const chooseMediaMode = (m) => {
     setMediaMode(m);
+    // A Sorozatok gomb minden megnyomása frissíti a sorozatadatbázist (új bejegyzések, hiányzó TMDb-adatok).
+    if (m === 'series') setSeriesRefreshNonce((n) => n + 1);
     try {
       localStorage.setItem('dometeka.mediaMode', m);
     } catch {
@@ -1561,7 +1564,7 @@ export default function App() {
       )}
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 pt-[calc(5rem+env(safe-area-inset-top))] pb-[calc(6rem+env(safe-area-inset-bottom))]">
-        {seriesMode && <SeriesPage conn={connection} showToast={showToast} onOpenSubtitles={setSubtitleMovie} />}
+        {seriesMode && <SeriesPage conn={connection} showToast={showToast} onOpenSubtitles={setSubtitleMovie} refreshNonce={seriesRefreshNonce} />}
         {!seriesMode && activeTab === 'library' && (
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row gap-2.5">

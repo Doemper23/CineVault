@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Subtitles, Search, ArrowDownAZ, ArrowUpAZ, RefreshCw, Tv, Eye, Play, X, ChevronDown, Check } from 'lucide-react';
+import { RefreshCw as RefreshIcon, Subtitles, Search, ArrowDownAZ, ArrowUpAZ, RefreshCw, Tv, Eye, Play, X, ChevronDown, Check } from 'lucide-react';
 import {
   fetchSeriesList,
   fetchSeriesPeople,
   fetchSeriesEpisodes,
   withSeriesImages,
+  scanLibrary,
+  refreshItemMetadata,
   setPlayedState,
   infusePlayUrl,
   isAppleDevice,
@@ -392,7 +394,7 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
   );
 }
 
-export default function SeriesPage({ conn, showToast, onOpenSubtitles }) {
+export default function SeriesPage({ conn, showToast, onOpenSubtitles, refreshNonce = 0 }) {
   const imgArgs = { baseUrl: conn.baseUrl, accessToken: conn.accessToken };
   const [list, setList] = useState(() => {
     const c = readSeriesList(conn.userId);
@@ -422,6 +424,63 @@ export default function SeriesPage({ conn, showToast, onOpenSubtitles }) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conn.baseUrl, conn.accessToken, conn.userId]);
+
+  // Frissítés: új fájlok keresése a szerveren, lista újratöltése, és a hiányos (leírás/borító nélküli)
+  // sorozatok metaadatának pótlása a Jellyfinen át (TMDb). A szerver ezt a háttérben végzi, ezért
+  // a listát később még kétszer újratöltjük.
+  const [refreshing, setRefreshing] = useState(false);
+  const listRef = React.useRef(list);
+  listRef.current = list;
+  const busyRef = React.useRef(false);
+  const runRefresh = React.useCallback(async () => {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setRefreshing(true);
+    const args = { baseUrl: conn.baseUrl, accessToken: conn.accessToken, userId: conn.userId };
+    const before = new Set((listRef.current || []).map((x) => x.id));
+    const load = async () => {
+      const l = await fetchSeriesList(args);
+      writeSeriesList(conn.userId, l);
+      setList(withSeriesImages(l, args));
+      return l;
+    };
+    try {
+      await scanLibrary(args).catch(() => false);
+      const first = await load();
+      const incomplete = first.filter((x) => !x.overview || !x.posterTag).slice(0, 20);
+      await Promise.all(incomplete.map((x) => refreshItemMetadata({ ...args, itemId: x.id }).catch(() => false)));
+      await new Promise((r) => setTimeout(r, 8000));
+      await load();
+      await new Promise((r) => setTimeout(r, 12000));
+      const last = await load();
+      const added = last.filter((x) => !before.has(x.id)).length;
+      showToast(
+        added > 0
+          ? `${added} új sorozat került be.${incomplete.length ? ` ${incomplete.length} sorozat adatait frissítettem.` : ''}`
+          : incomplete.length
+            ? `Nincs új sorozat; ${incomplete.length} hiányos sorozat adatait frissítettem.`
+            : 'Nincs új sorozat, az adatok naprakészek.'
+      );
+    } catch (e) {
+      showToast(`A frissítés nem sikerült: ${e.message}`);
+    } finally {
+      busyRef.current = false;
+      setRefreshing(false);
+    }
+  }, [conn.baseUrl, conn.accessToken, conn.userId, showToast]);
+  const lastNonce = React.useRef(null);
+  useEffect(() => {
+    // Első betöltéskor csak akkor frissítünk, ha a Sorozatok gomb megnyomása hozta ide (nonce > 0).
+    if (lastNonce.current === null) {
+      lastNonce.current = refreshNonce;
+      if (refreshNonce > 0) runRefresh();
+      return;
+    }
+    if (refreshNonce !== lastNonce.current) {
+      lastNonce.current = refreshNonce;
+      runRefresh();
+    }
+  }, [refreshNonce, runRefresh]);
 
   const visible = useMemo(() => {
     if (!list) return [];
@@ -478,6 +537,16 @@ export default function SeriesPage({ conn, showToast, onOpenSubtitles }) {
             className="inline-flex items-center justify-center w-10 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:border-brand-500/50"
           >
             {prefs.desc ? <ArrowUpAZ className="w-4 h-4" /> : <ArrowDownAZ className="w-4 h-4" />}
+          </button>
+          <button
+            type="button"
+            onClick={runRefresh}
+            disabled={refreshing}
+            aria-label="Sorozatok frissítése"
+            title="Új sorozatok és hiányzó adatok keresése"
+            className="inline-flex items-center justify-center w-10 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:border-brand-500/50 disabled:opacity-60"
+          >
+            <RefreshIcon className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
           </button>
         </div>
       </div>
