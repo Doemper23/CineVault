@@ -140,11 +140,12 @@ function GuestEditor({ ep, onSave, onCancel, suggestion }) {
   );
 }
 
-function EpisodeRow({ ep, onToggle, playUrl, onSubtitles, onSaveGuests, suggestion }) {
+function EpisodeRow({ ep, onToggle, playUrl, onSubtitles, onSaveGuests, suggestion, flat }) {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
-  const numLabel = ep.number != null ? `${ep.number}${ep.numberEnd && ep.numberEnd !== ep.number ? `–${ep.numberEnd}` : ''}.` : '';
+  // Egyetlen folyamatos listánál (Harmontown) a „különleges” epizódok sorszáma félrevezető lenne.
+  const numLabel = ep.number != null && !(flat && ep.seasonNumber === 0) ? `${ep.number}${ep.numberEnd && ep.numberEnd !== ep.number ? `–${ep.numberEnd}` : ''}.` : '';
   const cast = [...ep.guests, ...ep.actors];
   const meta = [fmtDate(ep.premiereDate), ep.runtimeMinutes ? `${ep.runtimeMinutes} perc` : null].filter(Boolean).join(' · ');
   return (
@@ -307,6 +308,19 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
   }, [onClose]);
 
   const seasons = useMemo(() => {
+    // Harmontown egyetlen folyamatos lista: nincsenek évadok vagy különlegesek, minden epizód együtt, időrendben.
+    if (isHarmontown(series.name)) {
+      const t = (e) => (e.premiereDate ? Date.parse(e.premiereDate) : NaN);
+      const eps = [...(episodes || [])].sort((a, b) => {
+        const ta = t(a);
+        const tb = t(b);
+        if (!Number.isNaN(ta) && !Number.isNaN(tb) && ta !== tb) return ta - tb;
+        const sa = a.seasonNumber === 0 ? 1e6 : a.seasonNumber;
+        const sb = b.seasonNumber === 0 ? 1e6 : b.seasonNumber;
+        return sa - sb || (a.number ?? 1e6) - (b.number ?? 1e6);
+      });
+      return eps.length ? [{ number: -1, name: 'Epizódok', eps }] : [];
+    }
     const map = new Map();
     (episodes || []).forEach((e) => {
       const g = map.get(e.seasonNumber) || { number: e.seasonNumber, name: e.seasonName, eps: [] };
@@ -314,7 +328,7 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
       map.set(e.seasonNumber, g);
     });
     return [...map.values()].sort((a, b) => a.number - b.number);
-  }, [episodes]);
+  }, [episodes, series.name]);
 
   const current = seasons.find((s) => s.number === season) || seasons[0];
   const seasonLabel = (s) => (s.number === 0 ? 'Különleges' : `${s.number}. évad`);
@@ -489,7 +503,7 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
                 )}
               </div>
             )}
-            <div className="mt-6 flex gap-1.5 overflow-x-auto pb-1 -mx-4 px-4">
+            <div className={`mt-6 flex gap-1.5 overflow-x-auto pb-1 -mx-4 px-4 ${isHarmontown(series.name) ? 'hidden' : ''}`}>
               {seasons.map((s) => {
                 const done = s.eps.every((e) => e.played);
                 return (
@@ -520,7 +534,7 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
                   className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold border bg-slate-900 border-slate-700 text-slate-300 hover:border-violet-500/60 hover:text-violet-200 transition"
                 >
                   <Eye className="w-3.5 h-3.5" />
-                  {seasonAllPlayed ? 'Évad: nem látott' : 'Évad: látott'}
+                  {isHarmontown(series.name) ? (seasonAllPlayed ? 'Mind: nem látott' : 'Mind: látott') : seasonAllPlayed ? 'Évad: nem látott' : 'Évad: látott'}
                 </button>
               </div>
             )}
@@ -532,6 +546,7 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
                   onToggle={toggleEpisode}
                   onSaveGuests={isHarmontown(series.name) ? saveGuests : null}
                   suggestion={wikiMatches.get(ep.id) || null}
+                  flat={harm}
                   playUrl={playUrlOf(ep)}
                   onSubtitles={
                     onOpenSubtitles
