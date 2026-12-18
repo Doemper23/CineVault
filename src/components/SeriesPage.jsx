@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { FileText, RefreshCw as RefreshIcon, Subtitles, Search, ArrowDownAZ, ArrowUpAZ, RefreshCw, Tv, Eye, Play, X, ChevronDown, Check } from 'lucide-react';
+import { Pencil, FileText, RefreshCw as RefreshIcon, Subtitles, Search, ArrowDownAZ, ArrowUpAZ, RefreshCw, Tv, Eye, Play, X, ChevronDown, Check } from 'lucide-react';
 import {
   fetchSeriesList,
   fetchSeriesPeople,
   fetchSeriesEpisodes,
   withSeriesImages,
+  setEpisodeGuests,
+  composeEpisodeTitle,
   scanLibrary,
   refreshItemMetadata,
   setPlayedState,
@@ -78,11 +80,57 @@ function SeriesCard({ s, onOpen }) {
   );
 }
 
-function EpisodeRow({ ep, onToggle, playUrl, onSubtitles }) {
+// Harmontown: videós podcast, a sorozatok között marad; a vendégek a címben és a szereplők között látszanak.
+const isHarmontown = (name) => /^harmontown$/i.test(String(name || '').trim());
+
+function GuestEditor({ ep, onSave, onCancel }) {
+  const [text, setText] = useState(ep.guests.join(', '));
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const guests = [...new Set(text.split(/[,;\n]/).map((g) => g.trim()).filter(Boolean))];
+  const submit = async () => {
+    setBusy(true);
+    setErr('');
+    try {
+      await onSave(ep, guests);
+    } catch (e) {
+      setErr(e.message);
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="mt-2 rounded-lg bg-slate-950/70 border border-slate-800 p-2.5 space-y-2">
+      <label className="block text-[11px] text-slate-400">
+        Vendégek (vesszővel elválasztva)
+        <input
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="pl. Rob Schrab, Jeff Davis"
+          className="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100 focus:border-brand-500 focus:outline-none"
+        />
+      </label>
+      <p className="text-[11px] text-slate-500 break-words">
+        Új cím: <span className="text-slate-300">{composeEpisodeTitle(ep.baseTitle, guests)}</span>
+      </p>
+      {err && <p className="text-[11px] text-rose-400">{err}</p>}
+      <div className="flex gap-2">
+        <button type="button" onClick={onCancel} disabled={busy} className="flex-1 rounded-lg bg-slate-800 border border-slate-700 py-1.5 text-xs font-semibold text-slate-200">
+          Mégse
+        </button>
+        <button type="button" onClick={submit} disabled={busy} className="flex-1 rounded-lg bg-gradient-to-r from-blue-500 to-violet-600 py-1.5 text-xs font-bold text-white disabled:opacity-60">
+          {busy ? 'Mentés…' : 'Mentés'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function EpisodeRow({ ep, onToggle, playUrl, onSubtitles, onSaveGuests }) {
   const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
   const numLabel = ep.number != null ? `${ep.number}${ep.numberEnd && ep.numberEnd !== ep.number ? `–${ep.numberEnd}` : ''}.` : '';
-  const cast = [...ep.guests, ...ep.actors].slice(0, 12);
+  const cast = [...ep.guests, ...ep.actors];
   const meta = [fmtDate(ep.premiereDate), ep.runtimeMinutes ? `${ep.runtimeMinutes} perc` : null].filter(Boolean).join(' · ');
   return (
     <li className="rounded-xl bg-slate-900/70 border border-slate-800 p-2.5">
@@ -119,6 +167,17 @@ function EpisodeRow({ ep, onToggle, playUrl, onSubtitles }) {
               {ep.name}
             </p>
             <div className="shrink-0 flex items-center gap-1.5">
+            {onSaveGuests && (
+              <button
+                type="button"
+                onClick={() => setEditing((v) => !v)}
+                aria-label="Vendégek szerkesztése"
+                title="Vendégek szerkesztése"
+                className="inline-flex items-center justify-center w-7 h-7 rounded-full border bg-slate-800 border-slate-700 text-slate-400 hover:text-brand-300 hover:border-brand-500/50 transition"
+              >
+                <Pencil className="w-3.5 h-3.5" />
+              </button>
+            )}
             {onSubtitles && (
               <button
                 type="button"
@@ -157,6 +216,16 @@ function EpisodeRow({ ep, onToggle, playUrl, onSubtitles }) {
           )}
         </div>
       </div>
+      {editing && onSaveGuests && (
+        <GuestEditor
+          ep={ep}
+          onCancel={() => setEditing(false)}
+          onSave={async (e, g) => {
+            await onSaveGuests(e, g);
+            setEditing(false);
+          }}
+        />
+      )}
       {(cast.length > 0 || ep.directors.length > 0 || ep.writers.length > 0) && (
         <div className="mt-2 space-y-1 text-[11px] leading-relaxed">
           {ep.directors.length > 0 && (
@@ -165,8 +234,11 @@ function EpisodeRow({ ep, onToggle, playUrl, onSubtitles }) {
           {ep.writers.length > 0 && (
             <p className="text-slate-400"><span className="text-slate-500">Író: </span>{ep.writers.join(', ')}</p>
           )}
-          {cast.length > 0 && (
-            <p className="text-slate-400"><span className="text-slate-500">Szereplők: </span>{cast.join(', ')}</p>
+          {ep.guests.length > 0 && (
+            <p className="text-slate-400"><span className="text-slate-500">Vendégek: </span>{ep.guests.join(', ')}</p>
+          )}
+          {ep.actors.length > 0 && (
+            <p className="text-slate-400"><span className="text-slate-500">Szereplők: </span>{ep.actors.slice(0, 12).join(', ')}</p>
           )}
         </div>
       )}
@@ -274,6 +346,15 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
     }
   };
 
+  const saveGuests = async (ep, guests) => {
+    const r = await setEpisodeGuests({ baseUrl: conn.baseUrl, accessToken: conn.accessToken, userId: conn.userId, itemId: ep.id, guests });
+    setEpisodes((prev) => {
+      const next = prev.map((e) => (e.id === ep.id ? { ...e, name: r.name, baseTitle: r.baseTitle, guests: r.guests } : e));
+      writeEpisodes(series.id, next);
+      return next;
+    });
+    showToast('Vendégek mentve. A Jellyfin az NFO-fájlt a háttérben írja.');
+  };
   const apple = isAppleDevice();
   const playUrlOf = (ep) =>
     apple ? infusePlayUrl({ serverUrl: conn.serverUrl, accessToken: conn.accessToken, itemId: ep.id, name: ep.name }) : null;
@@ -372,6 +453,7 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
                   key={ep.id}
                   ep={ep}
                   onToggle={toggleEpisode}
+                  onSaveGuests={isHarmontown(series.name) ? saveGuests : null}
                   playUrl={playUrlOf(ep)}
                   onSubtitles={
                     onOpenSubtitles

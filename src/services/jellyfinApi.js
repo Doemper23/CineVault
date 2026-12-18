@@ -563,7 +563,7 @@ export async function fetchSeriesPeople({ baseUrl, accessToken, userId, seriesId
 export async function fetchSeriesEpisodes({ baseUrl, accessToken, userId, seriesId }) {
   const p = new URLSearchParams({
     userId,
-    Fields: 'Overview,People,PremiereDate,RunTimeTicks,DateCreated',
+    Fields: 'Overview,People,PremiereDate,RunTimeTicks,DateCreated,OriginalTitle',
     EnableImageTypes: 'Primary',
     ImageTypeLimit: '1',
     IsMissing: 'false',
@@ -575,6 +575,7 @@ export async function fetchSeriesEpisodes({ baseUrl, accessToken, userId, series
     return {
       id: e.Id,
       name: e.Name || 'Epizód',
+      baseTitle: e.OriginalTitle || e.Name || '',
       seasonId: e.SeasonId || '',
       seasonNumber: typeof e.ParentIndexNumber === 'number' ? e.ParentIndexNumber : 0,
       seasonName: e.SeasonName || '',
@@ -647,4 +648,36 @@ export async function fetchAllItems({ baseUrl, accessToken, userId, params, onPr
     if (!got.length) break;
   }
   return items;
+}
+
+// ---------- Harmontown: vendégek az epizód címében és a szereplők között ----------
+// A cím alapja az OriginalTitle mezőbe kerül (így a művelet ismételhető és visszafordítható), a Name pedig
+// „Alapcím (Vendég1, Vendég2)” lesz. A vendégek GuestStar szereplőként kerülnek az epizódhoz, a Name és a Cast
+// mezők zárolva vannak, így a Jellyfin metaadat-frissítése nem írja felül. A Jellyfin az NFO-mentést bekapcsolt
+// könyvtárnál maga végzi. Admin jog kell hozzá.
+export function composeEpisodeTitle(base, guests) {
+  const b = String(base || '').trim();
+  return guests.length ? `${b} (${guests.join(', ')})` : b;
+}
+
+export async function setEpisodeGuests({ baseUrl, accessToken, userId, itemId, guests }) {
+  let res = await jfFetch(baseUrl, accessToken, `/Items/${itemId}?userId=${encodeURIComponent(userId)}`);
+  if (!res.ok) res = await jfFetch(baseUrl, accessToken, `/Users/${userId}/Items/${itemId}`);
+  if (!res.ok) throw new Error(`Az epizód adatai nem tölthetők be (${res.status})`);
+  const item = await res.json();
+  const clean = [...new Set(guests.map((g) => String(g).trim()).filter(Boolean))];
+  const base = (item.OriginalTitle || item.Name || '').trim();
+  const people = (item.People || []).filter((p) => p.Type !== 'GuestStar');
+  clean.forEach((name) => people.push({ Name: name, Type: 'GuestStar', Role: 'Vendég' }));
+  const locked = new Set([...(item.LockedFields || []), 'Name', 'Cast']);
+  const next = {
+    ...item,
+    OriginalTitle: base,
+    Name: composeEpisodeTitle(base, clean),
+    People: people,
+    LockedFields: [...locked],
+  };
+  const up = await jfFetch(baseUrl, accessToken, `/Items/${itemId}`, { method: 'POST', body: JSON.stringify(next) });
+  if (!up.ok) throw new Error(`A mentés nem sikerült (${up.status})`);
+  return { name: next.Name, baseTitle: base, guests: clean };
 }
