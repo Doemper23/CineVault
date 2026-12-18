@@ -1,10 +1,10 @@
 // Jellyfin-továbbító (Cloudflare Pages Function).
 // A Netlify `_redirects` sorát váltja ki:
-//   /jellyfin-proxy/*  https://doemper.ocean.usbx.me/jellyfin/:splat  200!
+//   /jellyfin-proxy/*  https://doemper.indigo.usbx.me/jellyfin/:splat  200!
 // Minden metódust, fejlécet, query-t és törzset változatlanul továbbít, és a választ
 // (státusz, fejlécek, törzs) változatlanul adja vissza. Csak API-hívások és
 // posztertképek mennek rajta, videó nem.
-const DEFAULT_UPSTREAM = 'https://doemper.ocean.usbx.me/jellyfin';
+const DEFAULT_UPSTREAM = 'https://doemper.indigo.usbx.me/jellyfin';
 
 export async function onRequest({ request, env }) {
   const upstream = (env.JELLYFIN_UPSTREAM || DEFAULT_UPSTREAM).replace(/\/+$/, '');

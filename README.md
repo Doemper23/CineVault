@@ -12,7 +12,7 @@ Egyetlen felhasználó (Döme) használja.
 
 ## Jellyfin-továbbító
 - `functions/jellyfin-proxy/[[path]].js` (Pages Function): a `/jellyfin-proxy/*` kéréseket változatlanul továbbítja a
-  `https://doemper.ocean.usbx.me/jellyfin` címre (metódus, fejlécek, query, törzs; a válasz is változatlan).
+  `https://doemper.indigo.usbx.me/jellyfin` címre (metódus, fejlécek, query, törzs; a válasz is változatlan).
   A cél felülírható a `JELLYFIN_UPSTREAM` környezeti változóval. Csak API-hívások és posztertképek mennek rajta, videó nem.
 - Helyi fejlesztéshez a `vite.config.js` proxyja ugyanezt csinálja.
 

@@ -7,7 +7,7 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/jellyfin-proxy': {
-        target: 'https://doemper.ocean.usbx.me/jellyfin',
+        target: 'https://doemper.indigo.usbx.me/jellyfin',
         changeOrigin: true,
         secure: true,
         rewrite: (path) => path.replace(/^\/jellyfin-proxy/, ''),

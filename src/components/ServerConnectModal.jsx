@@ -10,7 +10,7 @@ export default function ServerConnectModal({
   note = '',
 }) {
   const [serverUrl, setServerUrl] = useState(
-    connection.serverUrl || import.meta.env?.VITE_JELLYFIN_URL || 'https://doemper.ocean.usbx.me/jellyfin'
+    connection.serverUrl || import.meta.env?.VITE_JELLYFIN_URL || 'https://doemper.indigo.usbx.me/jellyfin'
   );
   const [username, setUsername] = useState(
     connection.username || import.meta.env?.VITE_JELLYFIN_USER || 'doemper'

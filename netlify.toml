@@ -4,7 +4,7 @@
 
 [[redirects]]
   from = "/jellyfin-proxy/*"
-  to = "https://doemper.ocean.usbx.me/jellyfin/:splat"
+  to = "https://doemper.indigo.usbx.me/jellyfin/:splat"
   status = 200
   force = true
 

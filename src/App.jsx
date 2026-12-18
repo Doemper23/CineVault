@@ -84,7 +84,7 @@ import {
 } from './services/userData';
 
 
-const DEFAULT_SERVER_URL = 'https://doemper.ocean.usbx.me/jellyfin';
+const DEFAULT_SERVER_URL = 'https://doemper.indigo.usbx.me/jellyfin';
 
 const INITIAL_LISTS = [];
 
