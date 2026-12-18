@@ -32,7 +32,7 @@ export function normTitle(s) {
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
     .toLowerCase()
-    .replace(/^\s*(?:harmontown\s*[-–:]?\s*)?(?:ep(?:isode)?\.?\s*)?#?\d{1,3}\s*[-–:.]\s*/i, '')
+    .replace(/^\s*(?:harmontown\s*[-–:]?\s*)?(?:podcast\s*)?(?:ep(?:isode)?\.?\s*)?#?\d{1,3}\s*[-–:.]\s*/i, '')
     .replace(/[^a-z0-9]+/g, '');
 }
 
@@ -44,8 +44,10 @@ export function matchWikiEpisode(ep, wiki, { absoluteNumbers = false } = {}) {
   const signals = []; // { kind, entry }
   const t = wiki.byTitle.get(normTitle(ep.baseTitle || ep.name)) || [];
   if (t.length === 1) signals.push({ kind: 'cím', entry: t[0] });
-  if (absoluteNumbers && ep.number != null) {
-    const n = wiki.byNumber.get(String(ep.number)) || [];
+  // A címből kiolvasott sorszám („Podcast Episode 150: …”) a podcast saját száma, ezért évadszámozástól függetlenül használható.
+  const num = ep.titleNumber != null ? ep.titleNumber : absoluteNumbers ? ep.number : null;
+  if (num != null) {
+    const n = wiki.byNumber.get(String(num)) || [];
     if (n.length === 1) signals.push({ kind: 'sorszám', entry: n[0] });
   }
   const day = String(ep.premiereDate || '').slice(0, 10);

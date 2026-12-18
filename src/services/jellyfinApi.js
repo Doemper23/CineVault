@@ -579,7 +579,8 @@ export async function fetchSeriesEpisodes({ baseUrl, accessToken, userId, series
       seasonId: e.SeasonId || '',
       seasonNumber: typeof e.ParentIndexNumber === 'number' ? e.ParentIndexNumber : 0,
       seasonName: e.SeasonName || '',
-      number: typeof e.IndexNumber === 'number' ? e.IndexNumber : null,
+      number: typeof e.IndexNumber === 'number' ? e.IndexNumber : titleNumberOf(e.Name),
+      titleNumber: titleNumberOf(e.Name),
       numberEnd: typeof e.IndexNumberEnd === 'number' ? e.IndexNumberEnd : null,
       overview: e.Overview || '',
       premiereDate: e.PremiereDate || '',
@@ -657,10 +658,23 @@ export async function fetchAllItems({ baseUrl, accessToken, userId, params, onPr
 // könyvtárnál maga végzi. Admin jog kell hozzá.
 // Az alapcím: az OriginalTitle csak akkor, ha a Name abból épül („Alapcím (Vendégek)” vagy azonos); különben a Name.
 // Így egy idegen eredetű OriginalTitle nem írja felül a megjelenített címet.
+// Az RSS-ből jövő címek előtagja („Harmontown Podcast Episode 150:   Cím”): kulcsszó (Podcast / Episode / Ep) + sorszám + elválasztó.
+const TITLE_PREFIX = /^\s*(?:harmontown\s*[-–:]?\s*)?(?:podcast\s*)?(?:episode|ep)\.?\s*#?(\d{1,3})\s*[-–:.]\s*|^\s*(?:harmontown\s*)?podcast\s*#?(\d{1,3})\s*[-–:.]\s*/i;
+export function titleNumberOf(name) {
+  const m = TITLE_PREFIX.exec(String(name || '').replace(/[\s\u00a0]+/g, ' '));
+  return m ? Number(m[1] || m[2]) : null;
+}
+export function cleanTitle(name) {
+  return String(name || '')
+    .replace(/[\s\u00a0]+/g, ' ')
+    .replace(TITLE_PREFIX, '')
+    .trim();
+}
 export function baseTitleOf(name, originalTitle) {
   const n = String(name || '').trim();
   const o = String(originalTitle || '').trim();
-  return o && (n === o || n.startsWith(`${o} (`) || n.endsWith(` - ${o}`)) ? o : n;
+  const base = o && (n === o || n.startsWith(`${o} (`) || n.endsWith(` - ${o}`)) ? o : n;
+  return cleanTitle(base) || base;
 }
 
 // Egységes cím: „043 - Cím” (podcast-sorszám), sorszám nélküli résznél „2013-05-01 - Cím” (dátum). A vendégek nem kerülnek a címbe.
