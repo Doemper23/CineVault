@@ -13,6 +13,7 @@ import {
   infusePlayUrl,
   isAppleDevice,
 } from '../services/jellyfinApi';
+import { loadHarmontownWiki, matchWikiEpisode } from '../services/harmontownWiki';
 import RenamePlanModal from './RenamePlanModal';
 import { readSeriesList, writeSeriesList, readEpisodes, writeEpisodes } from '../services/seriesCache';
 
@@ -83,7 +84,7 @@ function SeriesCard({ s, onOpen }) {
 // Harmontown: videós podcast, a sorozatok között marad; a vendégek a címben és a szereplők között látszanak.
 const isHarmontown = (name) => /^harmontown$/i.test(String(name || '').trim());
 
-function GuestEditor({ ep, onSave, onCancel }) {
+function GuestEditor({ ep, onSave, onCancel, suggestion }) {
   const [text, setText] = useState(ep.guests.join(', '));
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -109,6 +110,15 @@ function GuestEditor({ ep, onSave, onCancel }) {
           className="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100 focus:border-brand-500 focus:outline-none"
         />
       </label>
+      {suggestion && suggestion.guests.length > 0 && (
+        <button
+          type="button"
+          onClick={() => setText(suggestion.guests.join(', '))}
+          className="w-full text-left rounded-lg bg-emerald-950/40 border border-emerald-500/30 px-2.5 py-1.5 text-[11px] text-emerald-200"
+        >
+          Javaslat a wikiből (pontos cím{suggestion.numberAgrees ? ' és sorszám' : ''}): {suggestion.guests.join(', ')} – kattints az átvételhez
+        </button>
+      )}
       <p className="text-[11px] text-slate-500 break-words">
         Új cím: <span className="text-slate-300">{composeEpisodeTitle(ep.baseTitle, guests)}</span>
       </p>
@@ -125,7 +135,7 @@ function GuestEditor({ ep, onSave, onCancel }) {
   );
 }
 
-function EpisodeRow({ ep, onToggle, playUrl, onSubtitles, onSaveGuests }) {
+function EpisodeRow({ ep, onToggle, playUrl, onSubtitles, onSaveGuests, suggestion }) {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
@@ -219,6 +229,7 @@ function EpisodeRow({ ep, onToggle, playUrl, onSubtitles, onSaveGuests }) {
       {editing && onSaveGuests && (
         <GuestEditor
           ep={ep}
+          suggestion={suggestion}
           onCancel={() => setEditing(false)}
           onSave={async (e, g) => {
             await onSaveGuests(e, g);
@@ -346,14 +357,49 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
     }
   };
 
-  const saveGuests = async (ep, guests) => {
+  const saveGuests = async (ep, guests, quiet = false) => {
     const r = await setEpisodeGuests({ baseUrl: conn.baseUrl, accessToken: conn.accessToken, userId: conn.userId, itemId: ep.id, guests });
     setEpisodes((prev) => {
       const next = prev.map((e) => (e.id === ep.id ? { ...e, name: r.name, baseTitle: r.baseTitle, guests: r.guests } : e));
       writeEpisodes(series.id, next);
       return next;
     });
-    showToast('Vendégek mentve. A Jellyfin az NFO-fájlt a háttérben írja.');
+    if (!quiet) showToast('Vendégek mentve. A Jellyfin az NFO-fájlt a háttérben írja.');
+  };
+  // Harmontown: vendégjavaslatok a wikiből (csak pontos címegyezésnél), tömeges alkalmazással.
+  const harm = isHarmontown(series.name);
+  const [wiki, setWiki] = useState(null);
+  const [bulk, setBulk] = useState(null);
+  useEffect(() => {
+    if (harm) loadHarmontownWiki().then(setWiki).catch(() => {});
+  }, [harm]);
+  const wikiMatches = useMemo(() => {
+    const m = new Map();
+    if (!harm || !wiki || !episodes) return m;
+    for (const e of episodes) {
+      const hit = matchWikiEpisode(e, wiki);
+      if (hit) m.set(e.id, hit);
+    }
+    return m;
+  }, [harm, wiki, episodes]);
+  const pending = [...wikiMatches.entries()]
+    .map(([id, hit]) => ({ ep: (episodes || []).find((e) => e.id === id), hit }))
+    .filter(({ ep, hit }) => ep && hit.guests.length > 0 && hit.guests.join('|') !== ep.guests.join('|'));
+  const applyAll = async () => {
+    setBulk({ done: 0, total: pending.length, failed: 0 });
+    let done = 0;
+    let failed = 0;
+    for (const { ep, hit } of pending) {
+      try {
+        await saveGuests(ep, hit.guests, true);
+      } catch {
+        failed += 1;
+      }
+      done += 1;
+      setBulk({ done, total: pending.length, failed });
+    }
+    showToast(failed ? `${done - failed} epizód mentve, ${failed} nem sikerült.` : `${done} epizód vendégei mentve.`);
+    setBulk(null);
   };
   const apple = isAppleDevice();
   const playUrlOf = (ep) =>
@@ -412,6 +458,27 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
 
         {episodes && seasons.length > 0 && (
           <>
+            {harm && wiki && (
+              <div className="mt-5 rounded-xl bg-slate-900/70 border border-slate-800 p-3 text-xs text-slate-300 space-y-2">
+                <p>
+                  Vendégek a rajongói wikiből (<span className="text-slate-400">pontos címegyezés alapján</span>):{' '}
+                  <b className="text-white">{wikiMatches.size}</b> epizódhoz van egyezés, ebből <b className="text-white">{pending.length}</b> még nincs elmentve.
+                </p>
+                <p className="text-[11px] text-slate-500">
+                  A wiki vendégmezője csak részben kitöltött, a többi epizódnál a ceruza gombbal kézzel adhatók meg a vendégek.
+                </p>
+                {pending.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={applyAll}
+                    disabled={Boolean(bulk)}
+                    className="rounded-lg bg-gradient-to-r from-blue-500 to-violet-600 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-60"
+                  >
+                    {bulk ? `Mentés… ${bulk.done}/${bulk.total}` : `Mind alkalmazása (${pending.length})`}
+                  </button>
+                )}
+              </div>
+            )}
             <div className="mt-6 flex gap-1.5 overflow-x-auto pb-1 -mx-4 px-4">
               {seasons.map((s) => {
                 const done = s.eps.every((e) => e.played);
@@ -454,6 +521,7 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
                   ep={ep}
                   onToggle={toggleEpisode}
                   onSaveGuests={isHarmontown(series.name) ? saveGuests : null}
+                  suggestion={wikiMatches.get(ep.id) || null}
                   playUrl={playUrlOf(ep)}
                   onSubtitles={
                     onOpenSubtitles

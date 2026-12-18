@@ -575,7 +575,7 @@ export async function fetchSeriesEpisodes({ baseUrl, accessToken, userId, series
     return {
       id: e.Id,
       name: e.Name || 'Epizód',
-      baseTitle: e.OriginalTitle || e.Name || '',
+      baseTitle: baseTitleOf(e.Name, e.OriginalTitle),
       seasonId: e.SeasonId || '',
       seasonNumber: typeof e.ParentIndexNumber === 'number' ? e.ParentIndexNumber : 0,
       seasonName: e.SeasonName || '',
@@ -655,6 +655,14 @@ export async function fetchAllItems({ baseUrl, accessToken, userId, params, onPr
 // „Alapcím (Vendég1, Vendég2)” lesz. A vendégek GuestStar szereplőként kerülnek az epizódhoz, a Name és a Cast
 // mezők zárolva vannak, így a Jellyfin metaadat-frissítése nem írja felül. A Jellyfin az NFO-mentést bekapcsolt
 // könyvtárnál maga végzi. Admin jog kell hozzá.
+// Az alapcím: az OriginalTitle csak akkor, ha a Name abból épül („Alapcím (Vendégek)” vagy azonos); különben a Name.
+// Így egy idegen eredetű OriginalTitle nem írja felül a megjelenített címet.
+export function baseTitleOf(name, originalTitle) {
+  const n = String(name || '').trim();
+  const o = String(originalTitle || '').trim();
+  return o && (n === o || n.startsWith(`${o} (`)) ? o : n;
+}
+
 export function composeEpisodeTitle(base, guests) {
   const b = String(base || '').trim();
   return guests.length ? `${b} (${guests.join(', ')})` : b;
@@ -666,7 +674,7 @@ export async function setEpisodeGuests({ baseUrl, accessToken, userId, itemId, g
   if (!res.ok) throw new Error(`Az epizód adatai nem tölthetők be (${res.status})`);
   const item = await res.json();
   const clean = [...new Set(guests.map((g) => String(g).trim()).filter(Boolean))];
-  const base = (item.OriginalTitle || item.Name || '').trim();
+  const base = baseTitleOf(item.Name, item.OriginalTitle);
   const people = (item.People || []).filter((p) => p.Type !== 'GuestStar');
   clean.forEach((name) => people.push({ Name: name, Type: 'GuestStar', Role: 'Vendég' }));
   const locked = new Set([...(item.LockedFields || []), 'Name', 'Cast']);
