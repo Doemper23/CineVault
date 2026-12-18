@@ -6,7 +6,6 @@ import {
   fetchSeriesEpisodes,
   withSeriesImages,
   setEpisodeGuests,
-  composeEpisodeTitle,
   scanLibrary,
   refreshItemMetadata,
   setPlayedState,
@@ -124,9 +123,6 @@ function GuestEditor({ ep, onSave, onCancel, suggestion }) {
           Javaslat a wikiből (egyezik: {suggestion.basis.join(', ')}): {suggestion.guests.join(', ')} – kattints az átvételhez
         </button>
       )}
-      <p className="text-[11px] text-slate-500 break-words">
-        Új cím: <span className="text-slate-300">{composeEpisodeTitle(ep.baseTitle, guests)}</span>
-      </p>
       {err && <p className="text-[11px] text-rose-400">{err}</p>}
       <div className="flex gap-2">
         <button type="button" onClick={onCancel} disabled={busy} className="flex-1 rounded-lg bg-slate-800 border border-slate-700 py-1.5 text-xs font-semibold text-slate-200">
@@ -209,7 +205,7 @@ function EpisodeRow({ ep, onToggle, playUrl, onSubtitles, onSaveGuests, suggesti
           <div className="flex items-start justify-between gap-2">
             <p className="text-sm font-semibold text-white leading-snug">
               {numLabel && <span className="text-slate-500 font-normal mr-1.5">{numLabel}</span>}
-              {ep.name}
+              {ep.baseTitle || ep.name}
             </p>
             <div className="shrink-0 flex items-center gap-1.5">
             {onSaveGuests && (
@@ -438,7 +434,7 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
       if (!ep || hit.conflict) return false;
       const guestsDiffer = hit.guests.length > 0 && hit.guests.join('|') !== ep.guests.join('|');
       const missingOverview = !ep.overview && Boolean(hit.entry?.desc);
-      return guestsDiffer || missingOverview;
+      return guestsDiffer || missingOverview || ep.name !== ep.baseTitle;
     });
   const conflicts = [...wikiMatches.values()].filter((h) => h.conflict).length;
   // Személyre szűrés (vendég vagy szereplő): az összes évad epizódjai közül azok, amelyekben szerepel.
@@ -532,7 +528,7 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
                   {conflicts > 0 && <span className="text-amber-300"> {conflicts} epizódnál ellentmondanak a jelek (cím / sorszám / dátum), ezek kimaradnak.</span>}
                 </p>
                 <p className="text-[11px] text-slate-500">
-                  A vendégek a wikiből, az epizódleírásokból (vendég-comptrollerek is) és a „Featuring” felsorolásokból lettek összegyűjtve. Ahol a leírás nem nevez meg vendéget, ott a ceruza gombbal kézzel adhatók meg. A meglévő Jellyfin-leírást a mentés nem írja felül.
+                  A vendégek a wikiből, az epizódleírásokból (vendég-comptrollerek is) és a „Featuring” felsorolásokból lettek összegyűjtve. Ahol a leírás nem nevez meg vendéget, ott a ceruza gombbal kézzel adhatók meg. A vendégek nem kerülnek a címbe. A meglévő Jellyfin-leírást a mentés nem írja felül.
                 </p>
                 {pending.length > 0 && (
                   <button

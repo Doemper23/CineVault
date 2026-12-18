@@ -663,9 +663,9 @@ export function baseTitleOf(name, originalTitle) {
   return o && (n === o || n.startsWith(`${o} (`)) ? o : n;
 }
 
-export function composeEpisodeTitle(base, guests) {
-  const b = String(base || '').trim();
-  return guests.length ? `${b} (${guests.join(', ')})` : b;
+// A vendégek már nem kerülnek a címbe (külön mezőben, kattintható névként látszanak), ezért a cím mindig az alapcím.
+export function composeEpisodeTitle(base) {
+  return String(base || '').trim();
 }
 
 // overview: csak akkor kerül be, ha a Jellyfinben még nincs leírás (a meglévőt nem írjuk felül).
@@ -685,7 +685,7 @@ export async function setEpisodeGuests({ baseUrl, accessToken, userId, itemId, g
     ...item,
     ...(addOverview ? { Overview: overview } : {}),
     OriginalTitle: base,
-    Name: composeEpisodeTitle(base, clean),
+    Name: composeEpisodeTitle(base),
     People: people,
     LockedFields: [...locked],
   };
