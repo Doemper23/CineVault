@@ -110,13 +110,18 @@ function GuestEditor({ ep, onSave, onCancel, suggestion }) {
           className="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100 focus:border-brand-500 focus:outline-none"
         />
       </label>
-      {suggestion && suggestion.guests.length > 0 && (
+      {suggestion?.conflict && (
+        <p className="rounded-lg bg-amber-950/40 border border-amber-500/30 px-2.5 py-1.5 text-[11px] text-amber-200">
+          A jelek (cím, sorszám, dátum) különböző wiki-epizódokra mutatnak: {suggestion.options.map((o) => `#${o.n} ${o.t}`).join(' / ')}. Nem automatikus.
+        </p>
+      )}
+      {suggestion && !suggestion.conflict && suggestion.guests.length > 0 && (
         <button
           type="button"
           onClick={() => setText(suggestion.guests.join(', '))}
           className="w-full text-left rounded-lg bg-emerald-950/40 border border-emerald-500/30 px-2.5 py-1.5 text-[11px] text-emerald-200"
         >
-          Javaslat a wikiből (pontos cím{suggestion.numberAgrees ? ' és sorszám' : ''}): {suggestion.guests.join(', ')} – kattints az átvételhez
+          Javaslat a wikiből (egyezik: {suggestion.basis.join(', ')}): {suggestion.guests.join(', ')} – kattints az átvételhez
         </button>
       )}
       <p className="text-[11px] text-slate-500 break-words">
@@ -376,15 +381,19 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
   const wikiMatches = useMemo(() => {
     const m = new Map();
     if (!harm || !wiki || !episodes) return m;
+    // Abszolút a számozás, ha nincs ismétlődő epizódszám (különben az évadok újraindulnak, a sorszám nem használható).
+    const nums = episodes.filter((e) => e.number != null).map((e) => e.number);
+    const absoluteNumbers = nums.length > 0 && new Set(nums).size === nums.length;
     for (const e of episodes) {
-      const hit = matchWikiEpisode(e, wiki);
+      const hit = matchWikiEpisode(e, wiki, { absoluteNumbers });
       if (hit) m.set(e.id, hit);
     }
     return m;
   }, [harm, wiki, episodes]);
   const pending = [...wikiMatches.entries()]
     .map(([id, hit]) => ({ ep: (episodes || []).find((e) => e.id === id), hit }))
-    .filter(({ ep, hit }) => ep && hit.guests.length > 0 && hit.guests.join('|') !== ep.guests.join('|'));
+    .filter(({ ep, hit }) => ep && !hit.conflict && hit.guests.length > 0 && hit.guests.join('|') !== ep.guests.join('|'));
+  const conflicts = [...wikiMatches.values()].filter((h) => h.conflict).length;
   const applyAll = async () => {
     setBulk({ done: 0, total: pending.length, failed: 0 });
     let done = 0;
@@ -461,8 +470,9 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
             {harm && wiki && (
               <div className="mt-5 rounded-xl bg-slate-900/70 border border-slate-800 p-3 text-xs text-slate-300 space-y-2">
                 <p>
-                  Vendégek a rajongói wikiből (<span className="text-slate-400">pontos címegyezés alapján</span>):{' '}
-                  <b className="text-white">{wikiMatches.size}</b> epizódhoz van egyezés, ebből <b className="text-white">{pending.length}</b> még nincs elmentve.
+                  Vendégek a rajongói wikiből (<span className="text-slate-400">cím, sorszám és dátum alapján</span>):{' '}
+                  <b className="text-white">{wikiMatches.size - conflicts}</b> epizódhoz van egyezés, ebből <b className="text-white">{pending.length}</b> még nincs elmentve.
+                  {conflicts > 0 && <span className="text-amber-300"> {conflicts} epizódnál ellentmondanak a jelek (cím / sorszám / dátum), ezek kimaradnak.</span>}
                 </p>
                 <p className="text-[11px] text-slate-500">
                   A wiki vendégmezője csak részben kitöltött, a többi epizódnál a ceruza gombbal kézzel adhatók meg a vendégek.

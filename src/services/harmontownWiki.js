@@ -8,11 +8,21 @@ export async function loadHarmontownWiki() {
   if (!res.ok) throw new Error('A Harmontown-lista nem tölthető be.');
   const data = await res.json();
   const byTitle = new Map();
+  const byNumber = new Map();
+  const byDate = new Map();
+  const push = (map, k, e) => {
+    if (!k) return;
+    const arr = map.get(k) || [];
+    if (!arr.includes(e)) arr.push(e);
+    map.set(k, arr);
+  };
   for (const e of data.episodes) {
-    const k = normTitle(e.t);
-    byTitle.set(k, [...(byTitle.get(k) || []), e]);
+    push(byTitle, normTitle(e.t), e);
+    if (/^\d+$/.test(e.n)) push(byNumber, String(Number(e.n)), e);
+    // A Jellyfin dátuma lehet a felvétel (Show Date) vagy a megjelenés (Release Date) napja: mindkettőt elfogadjuk.
+    for (const d of [e.d, e.r]) if (/^\d{4}-\d{2}-\d{2}$/.test(d || '')) push(byDate, d, e);
   }
-  cache = { ...data, byTitle };
+  cache = { ...data, byTitle, byNumber, byDate };
   return cache;
 }
 
@@ -26,11 +36,27 @@ export function normTitle(s) {
     .replace(/[^a-z0-9]+/g, '');
 }
 
-// Egy epizód egyezése a wikivel. Automatikusnak csak az számít, ha a cím pontosan egyezik, és a wikiben egyetlen ilyen epizód van.
-export function matchWikiEpisode(ep, wiki) {
-  const hits = wiki.byTitle.get(normTitle(ep.baseTitle || ep.name)) || [];
-  if (hits.length !== 1) return null;
-  const e = hits[0];
-  const numberAgrees = ep.number != null && String(ep.number) === String(e.n);
-  return { entry: e, guests: e.g, numberAgrees };
+// Egy epizód egyezése a wikivel három jel alapján: pontos cím, epizódsorszám, dátum.
+// - A sorszám csak akkor számít, ha a sorozatban abszolút a számozás (nincs ismétlődő epizódszám az évadok közt).
+// - Automatikus egyezés: a rendelkezésre álló jelek mind UGYANARRA a wiki-epizódra mutatnak (legalább egy jel egyértelmű).
+// - Ha a jelek különböző epizódokra mutatnak, az ellentmondás: nem automatikus, a felületen jelezzük.
+export function matchWikiEpisode(ep, wiki, { absoluteNumbers = false } = {}) {
+  const signals = []; // { kind, entry }
+  const t = wiki.byTitle.get(normTitle(ep.baseTitle || ep.name)) || [];
+  if (t.length === 1) signals.push({ kind: 'cím', entry: t[0] });
+  if (absoluteNumbers && ep.number != null) {
+    const n = wiki.byNumber.get(String(ep.number)) || [];
+    if (n.length === 1) signals.push({ kind: 'sorszám', entry: n[0] });
+  }
+  const day = String(ep.premiereDate || '').slice(0, 10);
+  if (day) {
+    const d = wiki.byDate.get(day) || [];
+    if (d.length === 1) signals.push({ kind: 'dátum', entry: d[0] });
+  }
+  if (!signals.length) return null;
+  const entries = [...new Set(signals.map((x) => x.entry))];
+  if (entries.length > 1) {
+    return { conflict: true, options: entries, basis: signals.map((x) => x.kind), guests: [] };
+  }
+  return { entry: entries[0], guests: entries[0].g, basis: signals.map((x) => x.kind), conflict: false };
 }
