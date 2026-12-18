@@ -668,7 +668,8 @@ export function composeEpisodeTitle(base, guests) {
   return guests.length ? `${b} (${guests.join(', ')})` : b;
 }
 
-export async function setEpisodeGuests({ baseUrl, accessToken, userId, itemId, guests }) {
+// overview: csak akkor kerül be, ha a Jellyfinben még nincs leírás (a meglévőt nem írjuk felül).
+export async function setEpisodeGuests({ baseUrl, accessToken, userId, itemId, guests, overview }) {
   let res = await jfFetch(baseUrl, accessToken, `/Items/${itemId}?userId=${encodeURIComponent(userId)}`);
   if (!res.ok) res = await jfFetch(baseUrl, accessToken, `/Users/${userId}/Items/${itemId}`);
   if (!res.ok) throw new Error(`Az epizód adatai nem tölthetők be (${res.status})`);
@@ -678,8 +679,11 @@ export async function setEpisodeGuests({ baseUrl, accessToken, userId, itemId, g
   const people = (item.People || []).filter((p) => p.Type !== 'GuestStar');
   clean.forEach((name) => people.push({ Name: name, Type: 'GuestStar', Role: 'Vendég' }));
   const locked = new Set([...(item.LockedFields || []), 'Name', 'Cast']);
+  const addOverview = Boolean(overview && !String(item.Overview || '').trim());
+  if (addOverview) locked.add('Overview');
   const next = {
     ...item,
+    ...(addOverview ? { Overview: overview } : {}),
     OriginalTitle: base,
     Name: composeEpisodeTitle(base, clean),
     People: people,
@@ -687,5 +691,5 @@ export async function setEpisodeGuests({ baseUrl, accessToken, userId, itemId, g
   };
   const up = await jfFetch(baseUrl, accessToken, `/Items/${itemId}`, { method: 'POST', body: JSON.stringify(next) });
   if (!up.ok) throw new Error(`A mentés nem sikerült (${up.status})`);
-  return { name: next.Name, baseTitle: base, guests: clean };
+  return { name: next.Name, baseTitle: base, guests: clean, overview: next.Overview || '' };
 }

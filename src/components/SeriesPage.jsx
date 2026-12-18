@@ -9,7 +9,6 @@ import {
   composeEpisodeTitle,
   scanLibrary,
   refreshItemMetadata,
-  setPosterFromUrl,
   setPlayedState,
   infusePlayUrl,
   isAppleDevice,
@@ -83,8 +82,6 @@ function SeriesCard({ s, onOpen }) {
 }
 
 // Harmontown: videós podcast, a sorozatok között marad; a vendégek a címben és a szereplők között látszanak.
-const HARMONTOWN_COVER =
-  'https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/d7/a5/3a/d7a53a31-dc88-0b57-38a8-0d2acf2092b7/mza_17026357526086845224.jpg/600x600bb.jpg';
 const isHarmontown = (name) => /^harmontown$/i.test(String(name || '').trim());
 
 function GuestEditor({ ep, onSave, onCancel, suggestion }) {
@@ -143,13 +140,42 @@ function GuestEditor({ ep, onSave, onCancel, suggestion }) {
   );
 }
 
-function EpisodeRow({ ep, onToggle, playUrl, onSubtitles, onSaveGuests, suggestion, flat }) {
+// Kattintható névlista: a névre kattintva a sorozat epizódjai erre a személyre szűrhetők.
+function NameList({ label, names, onPick, active, hint }) {
+  return (
+    <p className="text-slate-400">
+      <span className="text-slate-500">{label}: </span>
+      {names.map((n, i) => (
+        <span key={n}>
+          {i > 0 && ', '}
+          <button
+            type="button"
+            onClick={() => onPick?.(n)}
+            className={`hover:text-violet-200 hover:underline ${active === n ? 'text-violet-300 font-semibold' : ''}`}
+            title={`Csak a(z) ${n} szereplésével készült epizódok`}
+          >
+            {n}
+          </button>
+        </span>
+      ))}
+      {hint && <span className="text-slate-600"> {hint}</span>}
+    </p>
+  );
+}
+
+function EpisodeRow({ ep, onToggle, playUrl, onSubtitles, onSaveGuests, suggestion, flat, onPerson, activePerson }) {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
   // Egyetlen folyamatos listánál (Harmontown) a „különleges” epizódok sorszáma félrevezető lenne.
   const numLabel = ep.number != null && !(flat && ep.seasonNumber === 0) ? `${ep.number}${ep.numberEnd && ep.numberEnd !== ep.number ? `–${ep.numberEnd}` : ''}.` : '';
-  const cast = [...ep.guests, ...ep.actors];
+  // Ha a Jellyfinben még nincs elmentve, a forrásból egyező vendégek és leírás javaslatként látszanak.
+  const hit = suggestion && !suggestion.conflict ? suggestion : null;
+  const shownGuests = ep.guests.length ? ep.guests : hit?.guests || [];
+  const guestsSuggested = !ep.guests.length && shownGuests.length > 0;
+  const overview = ep.overview || hit?.entry?.desc || '';
+  const overviewSuggested = !ep.overview && Boolean(overview);
+  const cast = [...shownGuests, ...ep.actors];
   const meta = [fmtDate(ep.premiereDate), ep.runtimeMinutes ? `${ep.runtimeMinutes} perc` : null].filter(Boolean).join(' · ');
   return (
     <li className="rounded-xl bg-slate-900/70 border border-slate-800 p-2.5">
@@ -225,12 +251,13 @@ function EpisodeRow({ ep, onToggle, playUrl, onSubtitles, onSaveGuests, suggesti
             </div>
           </div>
           {meta && <p className="text-[11px] text-slate-500 mt-0.5">{meta}</p>}
-          {ep.overview && (
+          {overview && (
             <p
               onClick={() => setOpen((v) => !v)}
               className={`mt-1.5 text-xs text-slate-300 leading-relaxed cursor-pointer ${open ? '' : 'line-clamp-3'}`}
             >
-              {ep.overview}
+              {overview}
+              {overviewSuggested && <span className="text-slate-600"> (harmonsearch, még nincs elmentve)</span>}
             </p>
           )}
         </div>
@@ -254,12 +281,10 @@ function EpisodeRow({ ep, onToggle, playUrl, onSubtitles, onSaveGuests, suggesti
           {ep.writers.length > 0 && (
             <p className="text-slate-400"><span className="text-slate-500">Író: </span>{ep.writers.join(', ')}</p>
           )}
-          {ep.guests.length > 0 && (
-            <p className="text-slate-400"><span className="text-slate-500">Vendégek: </span>{ep.guests.join(', ')}</p>
+          {shownGuests.length > 0 && (
+            <NameList label="Vendégek" names={shownGuests} onPick={onPerson} active={activePerson} hint={guestsSuggested ? '(javaslat, még nincs elmentve)' : ''} />
           )}
-          {ep.actors.length > 0 && (
-            <p className="text-slate-400"><span className="text-slate-500">Szereplők: </span>{ep.actors.slice(0, 12).join(', ')}</p>
-          )}
+          {ep.actors.length > 0 && <NameList label="Szereplők" names={ep.actors.slice(0, 12)} onPick={onPerson} active={activePerson} />}
         </div>
       )}
     </li>
@@ -379,10 +404,10 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
     }
   };
 
-  const saveGuests = async (ep, guests, quiet = false) => {
-    const r = await setEpisodeGuests({ baseUrl: conn.baseUrl, accessToken: conn.accessToken, userId: conn.userId, itemId: ep.id, guests });
+  const saveGuests = async (ep, guests, quiet = false, overview = '') => {
+    const r = await setEpisodeGuests({ baseUrl: conn.baseUrl, accessToken: conn.accessToken, userId: conn.userId, itemId: ep.id, guests, overview });
     setEpisodes((prev) => {
-      const next = prev.map((e) => (e.id === ep.id ? { ...e, name: r.name, baseTitle: r.baseTitle, guests: r.guests } : e));
+      const next = prev.map((e) => (e.id === ep.id ? { ...e, name: r.name, baseTitle: r.baseTitle, guests: r.guests, overview: r.overview || e.overview } : e));
       writeEpisodes(series.id, next);
       return next;
     });
@@ -409,27 +434,30 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
   }, [harm, wiki, episodes]);
   const pending = [...wikiMatches.entries()]
     .map(([id, hit]) => ({ ep: (episodes || []).find((e) => e.id === id), hit }))
-    .filter(({ ep, hit }) => ep && !hit.conflict && hit.guests.length > 0 && hit.guests.join('|') !== ep.guests.join('|'));
+    .filter(({ ep, hit }) => {
+      if (!ep || hit.conflict) return false;
+      const guestsDiffer = hit.guests.length > 0 && hit.guests.join('|') !== ep.guests.join('|');
+      const missingOverview = !ep.overview && Boolean(hit.entry?.desc);
+      return guestsDiffer || missingOverview;
+    });
   const conflicts = [...wikiMatches.values()].filter((h) => h.conflict).length;
-  const [posterBusy, setPosterBusy] = useState(false);
-  const setPoster = async () => {
-    setPosterBusy(true);
-    try {
-      await setPosterFromUrl({ baseUrl: conn.baseUrl, accessToken: conn.accessToken, itemId: series.id, imageUrl: HARMONTOWN_COVER });
-      showToast('Plakát beállítva. Ha nem frissül, töltsd újra az oldalt.');
-    } catch (err) {
-      showToast(`A plakát beállítása nem sikerült: ${err.message || err}`);
-    } finally {
-      setPosterBusy(false);
-    }
+  // Személyre szűrés (vendég vagy szereplő): az összes évad epizódjai közül azok, amelyekben szerepel.
+  const [person, setPerson] = useState(null);
+  const pickPerson = (name) => setPerson((p) => (p === name ? null : name));
+  const guestsOf = (e) => {
+    const hit = wikiMatches.get(e.id);
+    return e.guests.length ? e.guests : hit && !hit.conflict ? hit.guests : [];
   };
+  const shownEps = person
+    ? seasons.flatMap((s) => s.eps).filter((e) => guestsOf(e).includes(person) || e.actors.includes(person))
+    : current?.eps || [];
   const applyAll = async () => {
     setBulk({ done: 0, total: pending.length, failed: 0 });
     let done = 0;
     let failed = 0;
     for (const { ep, hit } of pending) {
       try {
-        await saveGuests(ep, hit.guests, true);
+        await saveGuests(ep, hit.guests.length ? hit.guests : ep.guests, true, ep.overview ? '' : hit.entry?.desc || '');
       } catch {
         failed += 1;
       }
@@ -499,21 +527,13 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
             {harm && wiki && (
               <div className="mt-5 rounded-xl bg-slate-900/70 border border-slate-800 p-3 text-xs text-slate-300 space-y-2">
                 <p>
-                  Vendégek a rajongói wikiből (<span className="text-slate-400">cím, sorszám és dátum alapján</span>):{' '}
-                  <b className="text-white">{wikiMatches.size - conflicts}</b> epizódhoz van egyezés, ebből <b className="text-white">{pending.length}</b> még nincs elmentve.
+                  Vendégek és leírások (<span className="text-slate-400">wiki + harmonsearch, cím, sorszám és dátum alapján</span>):{' '}
+                  <b className="text-white">{wikiMatches.size - conflicts}</b> epizódhoz van egyezés, ebből <b className="text-white">{pending.length}</b>-nál van még menteni való (vendég vagy hiányzó leírás).
                   {conflicts > 0 && <span className="text-amber-300"> {conflicts} epizódnál ellentmondanak a jelek (cím / sorszám / dátum), ezek kimaradnak.</span>}
                 </p>
                 <p className="text-[11px] text-slate-500">
-                  A wiki vendégmezője csak részben kitöltött, a többi epizódnál a ceruza gombbal kézzel adhatók meg a vendégek.
+                  A vendégek a wikiből, az epizódleírásokból (vendég-comptrollerek is) és a „Featuring” felsorolásokból lettek összegyűjtve. Ahol a leírás nem nevez meg vendéget, ott a ceruza gombbal kézzel adhatók meg. A meglévő Jellyfin-leírást a mentés nem írja felül.
                 </p>
-                <button
-                  type="button"
-                  onClick={setPoster}
-                  disabled={posterBusy}
-                  className="mr-2 rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-bold text-slate-200 disabled:opacity-60"
-                >
-                  {posterBusy ? 'Plakát letöltése…' : 'Plakát beállítása (Apple Podcasts)'}
-                </button>
                 {pending.length > 0 && (
                   <button
                     type="button"
@@ -533,7 +553,7 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
                   <button
                     key={s.number}
                     type="button"
-                    onClick={() => setSeason(s.number)}
+                    onClick={() => { setSeason(s.number); setPerson(null); }}
                     className={`shrink-0 inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold border transition ${
                       current?.number === s.number
                         ? 'bg-gradient-to-r from-blue-500 to-violet-600 border-transparent text-white'
@@ -546,7 +566,7 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
                 );
               })}
             </div>
-            {current && (
+            {current && !person && (
               <div className="mt-3 flex items-center justify-between gap-2">
                 <p className="text-xs text-slate-500">
                   {current.eps.length} epizód · {current.eps.filter((e) => !e.played).length} nem látott
@@ -561,8 +581,22 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
                 </button>
               </div>
             )}
+            {person && (
+              <div className="mt-3 flex items-center gap-2 text-xs text-slate-300">
+                <span>
+                  Szűrő: <b className="text-violet-200">{person}</b> · {shownEps.length} epizód
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setPerson(null)}
+                  className="inline-flex items-center gap-1 rounded-full border border-slate-700 px-2 py-0.5 text-[11px] text-slate-300 hover:border-violet-500/60"
+                >
+                  <X className="w-3 h-3" /> Szűrő törlése
+                </button>
+              </div>
+            )}
             <ul className="mt-3 space-y-2.5">
-              {current?.eps.map((ep) => (
+              {shownEps.map((ep) => (
                 <EpisodeRow
                   key={ep.id}
                   ep={ep}
@@ -570,6 +604,8 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
                   onSaveGuests={isHarmontown(series.name) ? saveGuests : null}
                   suggestion={wikiMatches.get(ep.id) || null}
                   flat={harm}
+                  onPerson={pickPerson}
+                  activePerson={person}
                   playUrl={playUrlOf(ep)}
                   onSubtitles={
                     onOpenSubtitles
