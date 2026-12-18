@@ -34,9 +34,13 @@ export function getCurrentDeviceId() {
 }
 
 // A Client="CineVault" szándékosan változatlan (Jellyfin-eszközazonosság).
-const clientHeaders = () => ({
+// Az újabb Jellyfin (12.x) az elavult X-Emby-* fejléceket 400-zal utasítja el; a szabványos
+// „Authorization: MediaBrowser …” fejléc minden verzión működik (a tokent is ez hordozza).
+const clientHeaders = (token) => ({
   'Content-Type': 'application/json',
-  'X-Emby-Authorization': `MediaBrowser Client="CineVault", Device="WebBrowser", DeviceId="${DEVICE_ID}", Version="1.0.0"`,
+  Authorization: `MediaBrowser Client="CineVault", Device="WebBrowser", DeviceId="${DEVICE_ID}", Version="1.0.0"${
+    token ? `, Token="${token}"` : ''
+  }`,
 });
 
 // Apple-eszköz (iPhone, iPad – az iPadOS Mac-nek hazudja magát, ezért az érintőpont is számít, –, Mac).
@@ -139,7 +143,7 @@ export async function fetchJellyfinMovies({ baseUrl, accessToken, userId, withDe
     });
     if (idChunk) params.set('Ids', idChunk.join(','));
     const res = await fetch(`${baseUrl}/Users/${userId}/Items?${params.toString()}`, {
-      headers: { ...clientHeaders(), 'X-Emby-Token': accessToken },
+      headers: clientHeaders(accessToken),
     });
     if (!res.ok) {
       throw Object.assign(new Error(`Könyvtár lekérési hiba (${res.status})`), { status: res.status });
@@ -290,10 +294,7 @@ export async function syncListToJellyfinCollection({ baseUrl, accessToken, listN
 
   const res = await fetch(`${baseUrl}/Collections?${params.toString()}`, {
     method: 'POST',
-    headers: {
-      ...clientHeaders(),
-      'X-Emby-Token': accessToken,
-    },
+    headers: clientHeaders(accessToken),
   });
 
   if (!res.ok) {
@@ -310,7 +311,7 @@ export async function remoteSearchMovie({ baseUrl, accessToken, itemId, name, ye
   if (imdbId) providerIds.Imdb = String(imdbId);
   const res = await fetch(`${baseUrl}/Items/RemoteSearch/Movie`, {
     method: 'POST',
-    headers: { ...clientHeaders(), 'X-Emby-Token': accessToken },
+    headers: clientHeaders(accessToken),
     body: JSON.stringify({
       SearchInfo: { Name: name || '', Year: year || null, ProviderIds: providerIds },
       ItemId: itemId,
@@ -327,7 +328,7 @@ export async function remoteSearchMovie({ baseUrl, accessToken, itemId, name, ye
 export async function applyRemoteSearch({ baseUrl, accessToken, itemId, result }) {
   const res = await fetch(`${baseUrl}/Items/RemoteSearch/Apply/${itemId}?replaceAllImages=true`, {
     method: 'POST',
-    headers: { ...clientHeaders(), 'X-Emby-Token': accessToken },
+    headers: clientHeaders(accessToken),
     body: JSON.stringify(result),
   });
   if (res.status === 401 || res.status === 403) {
@@ -340,7 +341,7 @@ export async function applyRemoteSearch({ baseUrl, accessToken, itemId, result }
 // A régebbi útvonal (/Users/{id}/PlayedItems/{id}) az újabb szervereken elavult; ha 404/405, az újat próbáljuk.
 export async function setPlayedState({ baseUrl, accessToken, userId, itemId, played }) {
   const method = played ? 'POST' : 'DELETE';
-  const headers = { ...clientHeaders(), 'X-Emby-Token': accessToken };
+  const headers = clientHeaders(accessToken);
   const attempt = (path) => fetch(`${baseUrl}${path}`, { method, headers });
   let res = await attempt(`/Users/${encodeURIComponent(userId)}/PlayedItems/${encodeURIComponent(itemId)}`);
   if (res.status === 404 || res.status === 405) {
@@ -361,7 +362,7 @@ export async function searchSubtitles({ baseUrl, accessToken, itemId, language, 
   const q = perfectOnly ? '?isPerfectMatch=true' : '';
   const res = await fetch(
     `${baseUrl}/Items/${encodeURIComponent(itemId)}/RemoteSearch/Subtitles/${encodeURIComponent(language)}${q}`,
-    { headers: { ...clientHeaders(), 'X-Emby-Token': accessToken } }
+    { headers: clientHeaders(accessToken) }
   );
   if (res.status === 401 || res.status === 403) throw new Error(SUB_DENIED);
   if (!res.ok) throw new Error(`A feliratkeresés nem sikerült (${res.status}).`);
@@ -373,7 +374,7 @@ export async function searchSubtitles({ baseUrl, accessToken, itemId, language, 
 // A Jellyfinre telepített felirat-szolgáltatók (bővítmények) nevei és a szerver verziója.
 // A kézi keresés az összes telepített szolgáltatót egyszerre kérdezi (SearchAllProviders), az eredményt összefésüli.
 export async function fetchSubtitleSetup({ baseUrl, accessToken }) {
-  const h = { headers: { ...clientHeaders(), 'X-Emby-Token': accessToken } };
+  const h = { headers: clientHeaders(accessToken) };
   const [opts, info] = await Promise.all([
     fetch(`${baseUrl}/Libraries/AvailableOptions?libraryContentType=movies`, h).then((r) => (r.ok ? r.json() : null)).catch(() => null),
     fetch(`${baseUrl}/System/Info/Public`, h).then((r) => (r.ok ? r.json() : null)).catch(() => null),
@@ -387,7 +388,7 @@ export async function fetchSubtitleSetup({ baseUrl, accessToken }) {
 export async function downloadSubtitle({ baseUrl, accessToken, itemId, subtitleId }) {
   const res = await fetch(
     `${baseUrl}/Items/${encodeURIComponent(itemId)}/RemoteSearch/Subtitles/${encodeURIComponent(subtitleId)}`,
-    { method: 'POST', headers: { ...clientHeaders(), 'X-Emby-Token': accessToken } }
+    { method: 'POST', headers: clientHeaders(accessToken) }
   );
   if (res.status === 401 || res.status === 403) throw new Error(SUB_DENIED);
   if (!res.ok) throw new Error(`A felirat letöltése nem sikerült (${res.status}).`);
@@ -400,7 +401,7 @@ export async function itemExists({ baseUrl, accessToken, itemId }) {
   const t = setTimeout(() => ctrl.abort(), 15000);
   try {
     const res = await fetch(`${baseUrl}/Items?Ids=${encodeURIComponent(itemId)}&Recursive=true`, {
-      headers: { ...clientHeaders(), 'X-Emby-Token': accessToken },
+      headers: clientHeaders(accessToken),
       signal: ctrl.signal,
     });
     if (!res.ok) return null;
@@ -420,7 +421,7 @@ export async function deleteItem({ baseUrl, accessToken, itemId }) {
   try {
     res = await fetch(`${baseUrl}/Items/${encodeURIComponent(itemId)}`, {
       method: 'DELETE',
-      headers: { ...clientHeaders(), 'X-Emby-Token': accessToken },
+      headers: clientHeaders(accessToken),
       signal: ctrl.signal,
     });
   } catch (err) {
@@ -449,7 +450,7 @@ export async function deleteItem({ baseUrl, accessToken, itemId }) {
 async function jfFetch(baseUrl, accessToken, path, init = {}) {
   const res = await fetch(`${baseUrl}${path}`, {
     ...init,
-    headers: { ...clientHeaders(), 'X-Emby-Token': accessToken, ...(init.headers || {}) },
+    headers: { ...clientHeaders(accessToken), ...(init.headers || {}) },
   });
   if (res.status === 401 || res.status === 403) {
     throw new Error('A Jellyfin megtagadta a műveletet: ehhez admin jogú Jellyfin-felhasználó kell.');
@@ -501,7 +502,7 @@ export async function uploadPoster({ baseUrl, accessToken, itemId, file }) {
 }
 
 // ---------- Sorozatok (egyszerű böngészés, epizódszintű látott-állapottal) ----------
-const authHeaders = (accessToken) => ({ ...clientHeaders(), 'X-Emby-Token': accessToken });
+const authHeaders = (accessToken) => (clientHeaders(accessToken));
 
 async function getJson(url, accessToken) {
   const res = await fetch(url, { headers: authHeaders(accessToken) });

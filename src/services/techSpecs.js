@@ -6,8 +6,7 @@ import { getCurrentDeviceId } from './jellyfinApi';
 const cache = new Map();
 
 const headers = (accessToken) => ({
-  'X-Emby-Authorization': `MediaBrowser Client="CineVault", Device="WebBrowser", DeviceId="${getCurrentDeviceId()}", Version="1.0.0"`,
-  'X-Emby-Token': accessToken,
+  Authorization: `MediaBrowser Client="CineVault", Device="WebBrowser", DeviceId="${getCurrentDeviceId()}", Version="1.0.0", Token="${accessToken}"`,
 });
 
 // Egy film gyorsítótárazott adatainak eldobása (pl. felirat letöltése után, hogy a friss állapot töltődjön be).
