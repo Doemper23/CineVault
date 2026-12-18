@@ -631,3 +631,20 @@ export async function refreshItemMetadata({ baseUrl, accessToken, itemId }) {
   });
   return res.ok;
 }
+
+// Egy lekérdezés összes találata, lapozva (a sorozatfájlok tervéhez ~1000 epizód).
+export async function fetchAllItems({ baseUrl, accessToken, userId, params, onProgress }) {
+  const PAGE = 300;
+  const items = [];
+  let total = Infinity;
+  while (items.length < total) {
+    const p = new URLSearchParams({ ...params, StartIndex: String(items.length), Limit: String(PAGE) });
+    const data = await getJson(`${baseUrl}/Users/${userId}/Items?${p}`, accessToken);
+    const got = data.Items || [];
+    total = typeof data.TotalRecordCount === 'number' ? data.TotalRecordCount : items.length + got.length;
+    items.push(...got);
+    onProgress?.(items.length, total);
+    if (!got.length) break;
+  }
+  return items;
+}

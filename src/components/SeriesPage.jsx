@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { RefreshCw as RefreshIcon, Subtitles, Search, ArrowDownAZ, ArrowUpAZ, RefreshCw, Tv, Eye, Play, X, ChevronDown, Check } from 'lucide-react';
+import { FileText, RefreshCw as RefreshIcon, Subtitles, Search, ArrowDownAZ, ArrowUpAZ, RefreshCw, Tv, Eye, Play, X, ChevronDown, Check } from 'lucide-react';
 import {
   fetchSeriesList,
   fetchSeriesPeople,
@@ -11,6 +11,7 @@ import {
   infusePlayUrl,
   isAppleDevice,
 } from '../services/jellyfinApi';
+import RenamePlanModal from './RenamePlanModal';
 import { readSeriesList, writeSeriesList, readEpisodes, writeEpisodes } from '../services/seriesCache';
 
 const SORTS = [
@@ -404,6 +405,7 @@ export default function SeriesPage({ conn, showToast, onOpenSubtitles, refreshNo
   const [query, setQuery] = useState('');
   const [prefs, setPrefs] = useState(readPrefs);
   const [openSeries, setOpenSeries] = useState(null);
+  const [planOpen, setPlanOpen] = useState(false);
 
   useEffect(() => {
     localStorage.setItem(PREF_KEY, JSON.stringify(prefs));
@@ -548,6 +550,15 @@ export default function SeriesPage({ conn, showToast, onOpenSubtitles, refreshNo
           >
             <RefreshIcon className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
           </button>
+          <button
+            type="button"
+            onClick={() => setPlanOpen(true)}
+            aria-label="Átnevezési terv"
+            title="Átnevezési terv a fájlokhoz (csak olvas)"
+            className="inline-flex items-center justify-center w-10 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:border-brand-500/50"
+          >
+            <FileText className="w-4 h-4" />
+          </button>
         </div>
       </div>
 
@@ -569,6 +580,7 @@ export default function SeriesPage({ conn, showToast, onOpenSubtitles, refreshNo
         </>
       )}
 
+      {planOpen && <RenamePlanModal conn={conn} onClose={() => setPlanOpen(false)} />}
       {openSeries && (
         <SeriesDetail
           series={openSeries}
