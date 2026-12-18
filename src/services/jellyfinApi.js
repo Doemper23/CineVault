@@ -659,7 +659,7 @@ export async function fetchAllItems({ baseUrl, accessToken, userId, params, onPr
 // Az alapcím: az OriginalTitle csak akkor, ha a Name abból épül („Alapcím (Vendégek)” vagy azonos); különben a Name.
 // Így egy idegen eredetű OriginalTitle nem írja felül a megjelenített címet.
 // Az RSS-ből jövő címek előtagja („Harmontown Podcast Episode 150:   Cím”): kulcsszó (Podcast / Episode / Ep) + sorszám + elválasztó.
-const TITLE_PREFIX = /^\s*(?:harmontown\s*[-–:]?\s*)?(?:podcast\s*)?(?:episode|ep)\.?\s*#?(\d{1,3})\s*[-–:.]\s*|^\s*(?:harmontown\s*)?podcast\s*#?(\d{1,3})\s*[-–:.]\s*/i;
+const TITLE_PREFIX = /^\s*(?:harmontown\s*[-–:]?\s*)?(?:podcast\s*)?(?:episode|ep)\.?\s*#?(\d{1,3})(?:\s*[-–:.]\s*|\s*$)|^\s*(?:harmontown\s*)?podcast\s*#?(\d{1,3})(?:\s*[-–:.]\s*|\s*$)/i;
 export function titleNumberOf(name) {
   const m = TITLE_PREFIX.exec(String(name || '').replace(/[\s\u00a0]+/g, ' '));
   return m ? Number(m[1] || m[2]) : null;
@@ -674,7 +674,7 @@ export function baseTitleOf(name, originalTitle) {
   const n = String(name || '').trim();
   const o = String(originalTitle || '').trim();
   const base = o && (n === o || n.startsWith(`${o} (`) || n.endsWith(` - ${o}`)) ? o : n;
-  return cleanTitle(base) || base;
+  return cleanTitle(base);
 }
 
 // Egységes cím: „043 - Cím” (podcast-sorszám), sorszám nélküli résznél „2013-05-01 - Cím” (dátum). A vendégek nem kerülnek a címbe.
@@ -688,13 +688,13 @@ export function composeEpisodeTitle(base, label) {
 }
 
 // overview: csak akkor kerül be, ha a Jellyfinben még nincs leírás (a meglévőt nem írjuk felül).
-export async function setEpisodeGuests({ baseUrl, accessToken, userId, itemId, guests, overview, label }) {
+export async function setEpisodeGuests({ baseUrl, accessToken, userId, itemId, guests, overview, label, title }) {
   let res = await jfFetch(baseUrl, accessToken, `/Items/${itemId}?userId=${encodeURIComponent(userId)}`);
   if (!res.ok) res = await jfFetch(baseUrl, accessToken, `/Users/${userId}/Items/${itemId}`);
   if (!res.ok) throw new Error(`Az epizód adatai nem tölthetők be (${res.status})`);
   const item = await res.json();
   const clean = [...new Set(guests.map((g) => String(g).trim()).filter(Boolean))];
-  const base = baseTitleOf(item.Name, item.OriginalTitle);
+  const base = String(title || '').trim() || baseTitleOf(item.Name, item.OriginalTitle) || item.Name;
   const people = (item.People || []).filter((p) => p.Type !== 'GuestStar');
   clean.forEach((name) => people.push({ Name: name, Type: 'GuestStar', Role: 'Vendég' }));
   const locked = new Set([...(item.LockedFields || []), 'Name', 'Cast']);

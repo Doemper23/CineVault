@@ -207,7 +207,7 @@ function EpisodeRow({ ep, onToggle, playUrl, onSubtitles, onSaveGuests, suggesti
           <div className="flex items-start justify-between gap-2">
             <p className="text-sm font-semibold text-white leading-snug">
               {numLabel && <span className="text-slate-500 font-normal mr-1.5">{numLabel}</span>}
-              {ep.baseTitle || ep.name}
+              {ep.baseTitle || hit?.entry?.t || ep.name}
             </p>
             <div className="shrink-0 flex items-center gap-1.5">
             {onSaveGuests && (
@@ -407,7 +407,7 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
     return episodeLabel(entry?.n, entry?.d || entry?.r || String(ep.premiereDate || '').slice(0, 10));
   };
   const saveGuests = async (ep, guests, quiet = false, overview = '') => {
-    const r = await setEpisodeGuests({ baseUrl: conn.baseUrl, accessToken: conn.accessToken, userId: conn.userId, itemId: ep.id, guests, overview, label: labelFor(ep) });
+    const r = await setEpisodeGuests({ baseUrl: conn.baseUrl, accessToken: conn.accessToken, userId: conn.userId, itemId: ep.id, guests, overview, label: labelFor(ep), title: ep.baseTitle ? '' : wikiMatches.get(ep.id)?.entry?.t || '' });
     setEpisodes((prev) => {
       const next = prev.map((e) => (e.id === ep.id ? { ...e, name: r.name, baseTitle: r.baseTitle, guests: r.guests, overview: r.overview || e.overview } : e));
       writeEpisodes(series.id, next);
@@ -440,7 +440,7 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
       if (!ep || hit.conflict) return false;
       const guestsDiffer = hit.guests.length > 0 && hit.guests.join('|') !== ep.guests.join('|');
       const missingOverview = !ep.overview && Boolean(hit.entry?.desc);
-      return guestsDiffer || missingOverview || ep.name !== composeEpisodeTitle(ep.baseTitle, episodeLabel(hit.entry?.n, hit.entry?.d || hit.entry?.r || String(ep.premiereDate || '').slice(0, 10)));
+      return guestsDiffer || missingOverview || ep.name !== composeEpisodeTitle(ep.baseTitle || hit.entry?.t, episodeLabel(hit.entry?.n, hit.entry?.d || hit.entry?.r || String(ep.premiereDate || '').slice(0, 10)));
     });
   const conflicts = [...wikiMatches.values()].filter((h) => h.conflict).length;
   // Személyre szűrés (vendég vagy szereplő): az összes évad epizódjai közül azok, amelyekben szerepel.
