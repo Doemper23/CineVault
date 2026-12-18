@@ -102,7 +102,11 @@ Deno.serve(async (req: Request) => {
       signal: AbortSignal.timeout(30000),
     });
     if (!r.ok) {
-      console.error('search llm', r.status, (await r.text()).slice(0, 200));
+      const detail = (await r.text()).slice(0, 300);
+      console.error('search llm', r.status, detail);
+      if (/credit balance/i.test(detail)) return json(503, { error: 'llm_credit', message: 'Elfogyott az Anthropic API-egyenleg (console.anthropic.com → Plans & Billing).' });
+      if (r.status === 401 || r.status === 403) return json(503, { error: 'llm_auth', message: 'Az Anthropic-kulccsal baj van.' });
+      if (r.status === 429 || r.status === 529) return json(503, { error: 'llm_busy', message: 'Az AI most túlterhelt, próbáld újra.' });
       return json(502, { error: 'llm', message: 'Az AI most nem elérhető.' });
     }
     const d = await r.json();
