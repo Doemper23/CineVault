@@ -9,6 +9,7 @@ import {
   composeEpisodeTitle,
   scanLibrary,
   refreshItemMetadata,
+  setPosterFromUrl,
   setPlayedState,
   infusePlayUrl,
   isAppleDevice,
@@ -82,6 +83,8 @@ function SeriesCard({ s, onOpen }) {
 }
 
 // Harmontown: videós podcast, a sorozatok között marad; a vendégek a címben és a szereplők között látszanak.
+const HARMONTOWN_COVER =
+  'https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/d7/a5/3a/d7a53a31-dc88-0b57-38a8-0d2acf2092b7/mza_17026357526086845224.jpg/600x600bb.jpg';
 const isHarmontown = (name) => /^harmontown$/i.test(String(name || '').trim());
 
 function GuestEditor({ ep, onSave, onCancel, suggestion }) {
@@ -408,6 +411,18 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
     .map(([id, hit]) => ({ ep: (episodes || []).find((e) => e.id === id), hit }))
     .filter(({ ep, hit }) => ep && !hit.conflict && hit.guests.length > 0 && hit.guests.join('|') !== ep.guests.join('|'));
   const conflicts = [...wikiMatches.values()].filter((h) => h.conflict).length;
+  const [posterBusy, setPosterBusy] = useState(false);
+  const setPoster = async () => {
+    setPosterBusy(true);
+    try {
+      await setPosterFromUrl({ baseUrl: conn.baseUrl, accessToken: conn.accessToken, itemId: series.id, imageUrl: HARMONTOWN_COVER });
+      showToast('Plakát beállítva. Ha nem frissül, töltsd újra az oldalt.');
+    } catch (err) {
+      showToast(`A plakát beállítása nem sikerült: ${err.message || err}`);
+    } finally {
+      setPosterBusy(false);
+    }
+  };
   const applyAll = async () => {
     setBulk({ done: 0, total: pending.length, failed: 0 });
     let done = 0;
@@ -491,6 +506,14 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
                 <p className="text-[11px] text-slate-500">
                   A wiki vendégmezője csak részben kitöltött, a többi epizódnál a ceruza gombbal kézzel adhatók meg a vendégek.
                 </p>
+                <button
+                  type="button"
+                  onClick={setPoster}
+                  disabled={posterBusy}
+                  className="mr-2 rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-bold text-slate-200 disabled:opacity-60"
+                >
+                  {posterBusy ? 'Plakát letöltése…' : 'Plakát beállítása (Apple Podcasts)'}
+                </button>
                 {pending.length > 0 && (
                   <button
                     type="button"

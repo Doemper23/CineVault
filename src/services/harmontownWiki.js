@@ -19,8 +19,8 @@ export async function loadHarmontownWiki() {
   for (const e of data.episodes) {
     push(byTitle, normTitle(e.t), e);
     if (/^\d+$/.test(e.n)) push(byNumber, String(Number(e.n)), e);
-    // A Jellyfin dátuma lehet a felvétel (Show Date) vagy a megjelenés (Release Date) napja: mindkettőt elfogadjuk.
-    for (const d of [e.d, e.r]) if (/^\d{4}-\d{2}-\d{2}$/.test(d || '')) push(byDate, d, e);
+    // A harmonsearch (RSS) dátuma a megjelenés US-napja, ezért egy nappal eltérhet. A Jellyfin dátuma lehet a felvétel (Show Date) vagy a megjelenés (Release Date) napja: mindkettőt elfogadjuk.
+    for (const d of [e.d, e.r, e.h]) if (/^\d{4}-\d{2}-\d{2}$/.test(d || '')) push(byDate, d, e);
   }
   cache = { ...data, byTitle, byNumber, byDate };
   return cache;
