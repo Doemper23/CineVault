@@ -6,6 +6,8 @@ import {
   fetchSeriesEpisodes,
   withSeriesImages,
   setEpisodeGuests,
+  episodeLabel,
+  composeEpisodeTitle,
   scanLibrary,
   refreshItemMetadata,
   setPlayedState,
@@ -400,8 +402,12 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
     }
   };
 
+  const labelFor = (ep) => {
+    const entry = wikiMatches.get(ep.id)?.entry;
+    return episodeLabel(entry?.n, entry?.d || entry?.r || String(ep.premiereDate || '').slice(0, 10));
+  };
   const saveGuests = async (ep, guests, quiet = false, overview = '') => {
-    const r = await setEpisodeGuests({ baseUrl: conn.baseUrl, accessToken: conn.accessToken, userId: conn.userId, itemId: ep.id, guests, overview });
+    const r = await setEpisodeGuests({ baseUrl: conn.baseUrl, accessToken: conn.accessToken, userId: conn.userId, itemId: ep.id, guests, overview, label: labelFor(ep) });
     setEpisodes((prev) => {
       const next = prev.map((e) => (e.id === ep.id ? { ...e, name: r.name, baseTitle: r.baseTitle, guests: r.guests, overview: r.overview || e.overview } : e));
       writeEpisodes(series.id, next);
@@ -434,7 +440,7 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
       if (!ep || hit.conflict) return false;
       const guestsDiffer = hit.guests.length > 0 && hit.guests.join('|') !== ep.guests.join('|');
       const missingOverview = !ep.overview && Boolean(hit.entry?.desc);
-      return guestsDiffer || missingOverview || ep.name !== ep.baseTitle;
+      return guestsDiffer || missingOverview || ep.name !== composeEpisodeTitle(ep.baseTitle, episodeLabel(hit.entry?.n, hit.entry?.d || hit.entry?.r || String(ep.premiereDate || '').slice(0, 10)));
     });
   const conflicts = [...wikiMatches.values()].filter((h) => h.conflict).length;
   // Személyre szűrés (vendég vagy szereplő): az összes évad epizódjai közül azok, amelyekben szerepel.

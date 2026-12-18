@@ -660,16 +660,21 @@ export async function fetchAllItems({ baseUrl, accessToken, userId, params, onPr
 export function baseTitleOf(name, originalTitle) {
   const n = String(name || '').trim();
   const o = String(originalTitle || '').trim();
-  return o && (n === o || n.startsWith(`${o} (`)) ? o : n;
+  return o && (n === o || n.startsWith(`${o} (`) || n.endsWith(` - ${o}`)) ? o : n;
 }
 
-// A vendégek már nem kerülnek a címbe (külön mezőben, kattintható névként látszanak), ezért a cím mindig az alapcím.
-export function composeEpisodeTitle(base) {
-  return String(base || '').trim();
+// Egységes cím: „043 - Cím” (podcast-sorszám), sorszám nélküli résznél „2013-05-01 - Cím” (dátum). A vendégek nem kerülnek a címbe.
+export function episodeLabel(number, date) {
+  if (number != null && /^\d+$/.test(String(number))) return String(number).padStart(3, '0');
+  return /^\d{4}-\d{2}-\d{2}/.test(date || '') ? String(date).slice(0, 10) : '';
+}
+export function composeEpisodeTitle(base, label) {
+  const b = String(base || '').trim();
+  return label ? `${label} - ${b}` : b;
 }
 
 // overview: csak akkor kerül be, ha a Jellyfinben még nincs leírás (a meglévőt nem írjuk felül).
-export async function setEpisodeGuests({ baseUrl, accessToken, userId, itemId, guests, overview }) {
+export async function setEpisodeGuests({ baseUrl, accessToken, userId, itemId, guests, overview, label }) {
   let res = await jfFetch(baseUrl, accessToken, `/Items/${itemId}?userId=${encodeURIComponent(userId)}`);
   if (!res.ok) res = await jfFetch(baseUrl, accessToken, `/Users/${userId}/Items/${itemId}`);
   if (!res.ok) throw new Error(`Az epizód adatai nem tölthetők be (${res.status})`);
@@ -685,7 +690,7 @@ export async function setEpisodeGuests({ baseUrl, accessToken, userId, itemId, g
     ...item,
     ...(addOverview ? { Overview: overview } : {}),
     OriginalTitle: base,
-    Name: composeEpisodeTitle(base),
+    Name: composeEpisodeTitle(base, label),
     People: people,
     LockedFields: [...locked],
   };
