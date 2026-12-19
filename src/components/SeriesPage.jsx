@@ -404,7 +404,7 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
 
   const labelFor = (ep) => {
     const entry = wikiMatches.get(ep.id)?.entry;
-    return episodeLabel(entry?.n, entry?.d || entry?.r || String(ep.premiereDate || '').slice(0, 10));
+    return episodeLabel(entry?.hn ?? entry?.n, entry?.d || entry?.r || String(ep.premiereDate || '').slice(0, 10));
   };
   const saveGuests = async (ep, guests, quiet = false, overview = '') => {
     const r = await setEpisodeGuests({ baseUrl: conn.baseUrl, accessToken: conn.accessToken, userId: conn.userId, itemId: ep.id, guests, overview, label: labelFor(ep), title: ep.baseTitle ? '' : wikiMatches.get(ep.id)?.entry?.t || '' });
@@ -440,7 +440,7 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
       if (!ep || hit.conflict) return false;
       const guestsDiffer = hit.guests.length > 0 && hit.guests.join('|') !== ep.guests.join('|');
       const missingOverview = !ep.overview && Boolean(hit.entry?.desc);
-      return guestsDiffer || missingOverview || ep.name !== composeEpisodeTitle(ep.baseTitle || hit.entry?.t, episodeLabel(hit.entry?.n, hit.entry?.d || hit.entry?.r || String(ep.premiereDate || '').slice(0, 10)));
+      return guestsDiffer || missingOverview || ep.name !== composeEpisodeTitle(ep.baseTitle || hit.entry?.t, episodeLabel(hit.entry?.hn ?? hit.entry?.n, hit.entry?.d || hit.entry?.r || String(ep.premiereDate || '').slice(0, 10)));
     });
   const conflicts = [...wikiMatches.values()].filter((h) => h.conflict).length;
   // Személyre szűrés (vendég vagy szereplő): az összes évad epizódjai közül azok, amelyekben szerepel.
@@ -534,7 +534,7 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
                   {conflicts > 0 && <span className="text-amber-300"> {conflicts} epizódnál ellentmondanak a jelek (cím / sorszám / dátum), ezek kimaradnak.</span>}
                 </p>
                 <p className="text-[11px] text-slate-500">
-                  A vendégek a wikiből, az epizódleírásokból (vendég-comptrollerek is) és a „Featuring” felsorolásokból lettek összegyűjtve. Ahol a leírás nem nevez meg vendéget, ott a ceruza gombbal kézzel adhatók meg. A vendégek nem kerülnek a címbe. A meglévő Jellyfin-leírást a mentés nem írja felül.
+                  A vendégek a wikiből, az epizódleírásokból (vendég-comptrollerek is) és a „Featuring” felsorolásokból lettek összegyűjtve. Ahol a leírás nem nevez meg vendéget, ott a ceruza gombbal kézzel adhatók meg. A vendégek nem kerülnek a címbe. App-verzió: {typeof __BUILD__ === 'string' ? __BUILD__ : 'fejlesztői'}. A meglévő Jellyfin-leírást a mentés nem írja felül.
                 </p>
                 {pending.length > 0 && (
                   <button

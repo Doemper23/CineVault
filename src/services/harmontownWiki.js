@@ -18,7 +18,9 @@ export async function loadHarmontownWiki() {
   };
   for (const e of data.episodes) {
     push(byTitle, normTitle(e.t), e);
-    if (/^\d+$/.test(e.n)) push(byNumber, String(Number(e.n)), e);
+    // A podcast RSS-száma (hn) az elsődleges, mert a Jellyfin-címek ezt tartalmazzák; a wiki saját száma tartalék.
+    if (e.hn != null) push(byNumber, String(e.hn), e);
+    else if (/^\d+$/.test(e.n)) push(byNumber, String(Number(e.n)), e);
     // A harmonsearch (RSS) dátuma a megjelenés US-napja, ezért egy nappal eltérhet. A Jellyfin dátuma lehet a felvétel (Show Date) vagy a megjelenés (Release Date) napja: mindkettőt elfogadjuk.
     for (const d of [e.d, e.r, e.h]) if (/^\d{4}-\d{2}-\d{2}$/.test(d || '')) push(byDate, d, e);
   }
@@ -29,10 +31,12 @@ export async function loadHarmontownWiki() {
 // Cím-normalizálás: kisbetű, ékezetek és írásjelek nélkül; az elején lévő sorszám („004 - ”, „Ep 4:”, „#4”) lemarad.
 export function normTitle(s) {
   return String(s || '')
+    .normalize('NFKC')
+    .replace(/[\u200b-\u200f\u2060\ufeff]/g, '')
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
     .toLowerCase()
-    .replace(/^\s*(?:harmontown\s*[-–:]?\s*)?(?:podcast\s*)?(?:ep(?:isode)?\.?\s*)?#?\d{1,3}\s*[-–:.]\s*/i, '')
+    .replace(/^\s*(?:harmontown\W*)?(?:podcast\W*)?(?:ep(?:isode)?\.?\s*)?#?\d{1,3}\s*[-–:.]\s*/i, '')
     .replace(/[^a-z0-9]+/g, '');
 }
 

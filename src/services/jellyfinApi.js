@@ -659,16 +659,20 @@ export async function fetchAllItems({ baseUrl, accessToken, userId, params, onPr
 // Az alapcím: az OriginalTitle csak akkor, ha a Name abból épül („Alapcím (Vendégek)” vagy azonos); különben a Name.
 // Így egy idegen eredetű OriginalTitle nem írja felül a megjelenített címet.
 // Az RSS-ből jövő címek előtagja („Harmontown Podcast Episode 150:   Cím”): kulcsszó (Podcast / Episode / Ep) + sorszám + elválasztó.
-const TITLE_PREFIX = /^\s*(?:harmontown\s*[-–:]?\s*)?(?:podcast\s*)?(?:episode|ep)\.?\s*#?(\d{1,3})(?:\s*[-–:.]\s*|\s*$)|^\s*(?:harmontown\s*)?podcast\s*#?(\d{1,3})(?:\s*[-–:.]\s*|\s*$)/i;
+// Egységesítés: NFKC (teljes szélességű kettőspont stb.), láthatatlan karakterek törlése, szóközök összevonása.
+const normSpaces = (s) =>
+  String(s || '')
+    .normalize('NFKC')
+    .replace(/[\u200b-\u200f\u2060\ufeff\u00ad]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+const TITLE_PREFIX = /^(?:harmontown\W*)?(?:(?:podcast\W*)?(?:episode|ep)|podcast)\W*?(\d{1,3})(?!\d)[^\p{L}\p{N}]*/iu;
 export function titleNumberOf(name) {
-  const m = TITLE_PREFIX.exec(String(name || '').replace(/[\s\u00a0]+/g, ' '));
-  return m ? Number(m[1] || m[2]) : null;
+  const m = TITLE_PREFIX.exec(normSpaces(name));
+  return m ? Number(m[1]) : null;
 }
 export function cleanTitle(name) {
-  return String(name || '')
-    .replace(/[\s\u00a0]+/g, ' ')
-    .replace(TITLE_PREFIX, '')
-    .trim();
+  return normSpaces(name).replace(TITLE_PREFIX, '').trim();
 }
 export function baseTitleOf(name, originalTitle) {
   const n = String(name || '').trim();
