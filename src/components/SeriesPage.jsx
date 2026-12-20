@@ -287,7 +287,7 @@ function EpisodeRow({ ep, onToggle, playUrl, onSubtitles, onSaveGuests, suggesti
           {shownGuests.length > 0 && (
             <NameList label="Vendégek" names={shownGuests} onPick={onPerson} active={activePerson} hint={guestsSuggested ? '(javaslat, még nincs elmentve)' : ''} />
           )}
-          {comptrollers.length > 0 && <NameList label="Comptroller" names={comptrollers} onPick={onPerson} active={activePerson} />}
+          {comptrollers.length > 0 && <NameList label="Comptroller" names={comptrollers} onPick={onPerson} active={activePerson} hint={hit?.entry?.cs === 'wj' ? '(csak a wiki szerint)' : ''} />}
           {ep.actors.length > 0 && <NameList label="Szereplők" names={ep.actors.slice(0, 12)} onPick={onPerson} active={activePerson} />}
         </div>
       )}
