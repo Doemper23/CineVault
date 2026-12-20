@@ -666,10 +666,10 @@ const normSpaces = (s) =>
     .replace(/[\u200b-\u200f\u2060\ufeff\u00ad]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
-const TITLE_PREFIX = /^(?:harmontown\W*)?(?:(?:podcast\W*)?(?:episode|ep)|podcast)\W*?(\d{1,3})(?!\d)[^\p{L}\p{N}]*/iu;
+const TITLE_PREFIX = /^(?:(?:harmontown\W*)?(?:(?:podcast\W*)?(?:episode|ep)|podcast)\W*?(\d{1,3})(?!\d)[^\p{L}\p{N}]*|(\d{3})(?= - ) - )/iu;
 export function titleNumberOf(name) {
   const m = TITLE_PREFIX.exec(normSpaces(name));
-  return m ? Number(m[1]) : null;
+  return m ? Number(m[1] || m[2]) : null;
 }
 export function cleanTitle(name) {
   return normSpaces(name).replace(TITLE_PREFIX, '').trim();

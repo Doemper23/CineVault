@@ -166,7 +166,11 @@ function EpisodeRow({ ep, onToggle, playUrl, onSubtitles, onSaveGuests, suggesti
   const [editing, setEditing] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
   // Egyetlen folyamatos listánál (Harmontown) a „különleges” epizódok sorszáma félrevezető lenne.
-  const numLabel = ep.number != null && !(flat && ep.seasonNumber === 0) ? `${ep.number}${ep.numberEnd && ep.numberEnd !== ep.number ? `–${ep.numberEnd}` : ''}.` : '';
+  const hit0 = suggestion && !suggestion.conflict ? suggestion : null;
+  const wikiNum = hit0?.entry && /^\d+$/.test(String(hit0.entry.hn ?? hit0.entry.n)) ? Number(hit0.entry.hn ?? hit0.entry.n) : null;
+  // Egyetlen folyamatos listánál (Harmontown) a podcast saját sorszáma számít (wiki/RSS), nem a Jellyfin évad-sorszáma.
+  const shownNumber = flat ? (wikiNum ?? (ep.seasonNumber === 0 ? null : ep.number)) : ep.number;
+  const numLabel = shownNumber != null ? `${shownNumber}${!flat && ep.numberEnd && ep.numberEnd !== ep.number ? `–${ep.numberEnd}` : ''}.` : '';
   // Ha a Jellyfinben még nincs elmentve, a forrásból egyező vendégek és leírás javaslatként látszanak.
   const hit = suggestion && !suggestion.conflict ? suggestion : null;
   const shownGuests = ep.guests.length ? ep.guests : hit?.guests || [];
