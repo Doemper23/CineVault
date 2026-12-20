@@ -173,11 +173,13 @@ function EpisodeRow({ ep, onToggle, playUrl, onSubtitles, onSaveGuests, suggesti
   const numLabel = shownNumber != null ? `${shownNumber}${!flat && ep.numberEnd && ep.numberEnd !== ep.number ? `–${ep.numberEnd}` : ''}.` : '';
   // Ha a Jellyfinben még nincs elmentve, a forrásból egyező vendégek és leírás javaslatként látszanak.
   const hit = suggestion && !suggestion.conflict ? suggestion : null;
-  const shownGuests = ep.guests.length ? ep.guests : hit?.guests || [];
-  const guestsSuggested = !ep.guests.length && shownGuests.length > 0;
+  const shownGuests0 = ep.guests.length ? ep.guests : hit?.guests || [];
+  const guestsSuggested = !ep.guests.length && shownGuests0.length > 0;
   const overview = ep.overview || hit?.entry?.desc || '';
   const overviewSuggested = !ep.overview && Boolean(overview);
-  const comptrollers = hit?.entry?.c || [];
+  const savedComps = ep.comptrollers || [];
+  const comptrollers = savedComps.length ? savedComps : hit?.entry?.c || [];
+  const shownGuests = shownGuests0.filter((g) => !comptrollers.includes(g));
   const cast = [...shownGuests, ...ep.actors];
   const meta = [fmtDate(ep.premiereDate), ep.runtimeMinutes ? `${ep.runtimeMinutes} perc` : null].filter(Boolean).join(' · ');
   return (
@@ -287,7 +289,7 @@ function EpisodeRow({ ep, onToggle, playUrl, onSubtitles, onSaveGuests, suggesti
           {shownGuests.length > 0 && (
             <NameList label="Vendégek" names={shownGuests} onPick={onPerson} active={activePerson} hint={guestsSuggested ? '(javaslat, még nincs elmentve)' : ''} />
           )}
-          {comptrollers.length > 0 && <NameList label="Comptroller" names={comptrollers} onPick={onPerson} active={activePerson} hint={hit?.entry?.cs === 'wj' ? '(csak a wiki szerint)' : ''} />}
+          {comptrollers.length > 0 && <NameList label="Comptroller" names={comptrollers} onPick={onPerson} active={activePerson} hint={savedComps.length ? '' : hit?.entry?.cs === 'wj' ? '(csak a wiki szerint, még nincs elmentve)' : '(még nincs elmentve)'} />}
           {ep.actors.length > 0 && <NameList label="Szereplők" names={ep.actors.slice(0, 12)} onPick={onPerson} active={activePerson} />}
         </div>
       )}
@@ -408,14 +410,22 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
     }
   };
 
+  // Párosított epizódnál a gyűjtött comptroller-lista, egyébként a Jellyfinben lévő marad (undefined).
+  const compsFor = (ep) => {
+    const c = wikiMatches.get(ep.id)?.entry?.c;
+    return c && c.length ? c : undefined;
+  };
   const labelFor = (ep) => {
     const entry = wikiMatches.get(ep.id)?.entry;
     return episodeLabel(entry?.hn ?? entry?.n, entry?.d || entry?.r || String(ep.premiereDate || '').slice(0, 10));
   };
   const saveGuests = async (ep, guests, quiet = false, overview = '') => {
-    const r = await setEpisodeGuests({ baseUrl: conn.baseUrl, accessToken: conn.accessToken, userId: conn.userId, itemId: ep.id, guests, overview, label: labelFor(ep), title: ep.baseTitle ? '' : wikiMatches.get(ep.id)?.entry?.t || '' });
+    // Aki comptrollerként szerepel, azt nem mentjük vendégként is (külön sorban látszik).
+    const comps = compsFor(ep);
+    const onlyGuests = comps ? guests.filter((g) => !comps.includes(g)) : guests;
+    const r = await setEpisodeGuests({ baseUrl: conn.baseUrl, accessToken: conn.accessToken, userId: conn.userId, itemId: ep.id, guests: onlyGuests, overview, comptrollers: comps, label: labelFor(ep), title: ep.baseTitle ? '' : wikiMatches.get(ep.id)?.entry?.t || '' });
     setEpisodes((prev) => {
-      const next = prev.map((e) => (e.id === ep.id ? { ...e, name: r.name, baseTitle: r.baseTitle, guests: r.guests, overview: r.overview || e.overview } : e));
+      const next = prev.map((e) => (e.id === ep.id ? { ...e, name: r.name, baseTitle: r.baseTitle, guests: r.guests, comptrollers: r.comptrollers || e.comptrollers, overview: r.overview || e.overview } : e));
       writeEpisodes(series.id, next);
       return next;
     });
@@ -444,9 +454,12 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
     .map(([id, hit]) => ({ ep: (episodes || []).find((e) => e.id === id), hit }))
     .filter(({ ep, hit }) => {
       if (!ep || hit.conflict) return false;
-      const guestsDiffer = hit.guests.length > 0 && hit.guests.join('|') !== ep.guests.join('|');
+      const wantGuests = hit.guests.filter((g) => !(hit.entry?.c || []).includes(g));
+      const guestsDiffer = wantGuests.length > 0 && wantGuests.join('|') !== ep.guests.join('|');
       const missingOverview = !ep.overview && Boolean(hit.entry?.desc);
-      return guestsDiffer || missingOverview || ep.name !== composeEpisodeTitle(ep.baseTitle || hit.entry?.t, episodeLabel(hit.entry?.hn ?? hit.entry?.n, hit.entry?.d || hit.entry?.r || String(ep.premiereDate || '').slice(0, 10)));
+      const c = hit.entry?.c || [];
+      const compsDiffer = c.length > 0 && c.join('|') !== (ep.comptrollers || []).join('|');
+      return guestsDiffer || missingOverview || compsDiffer || ep.name !== composeEpisodeTitle(ep.baseTitle || hit.entry?.t, episodeLabel(hit.entry?.hn ?? hit.entry?.n, hit.entry?.d || hit.entry?.r || String(ep.premiereDate || '').slice(0, 10)));
     });
   const conflicts = [...wikiMatches.values()].filter((h) => h.conflict).length;
   // Személyre szűrés (vendég vagy szereplő): az összes évad epizódjai közül azok, amelyekben szerepel.
@@ -485,7 +498,7 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
       : list;
   const shownEps = ordered(
     person
-      ? seasons.flatMap((s) => s.eps).filter((e) => guestsOf(e).includes(person) || e.actors.includes(person) || (wikiMatches.get(e.id)?.entry?.c || []).includes(person))
+      ? seasons.flatMap((s) => s.eps).filter((e) => guestsOf(e).includes(person) || e.actors.includes(person) || (e.comptrollers?.length ? e.comptrollers : wikiMatches.get(e.id)?.entry?.c || []).includes(person))
       : current?.eps || []
   );
   const applyAll = async () => {

@@ -591,8 +591,10 @@ export async function fetchSeriesEpisodes({ baseUrl, accessToken, userId, series
         : null,
       directors: names((x) => x.Type === 'Director'),
       writers: names((x) => x.Type === 'Writer'),
-      actors: names((x) => x.Type === 'Actor'),
+      // A comptrollerek „Actor” típusú szereplőként, „Comptroller” szereppel vannak mentve (az NFO-ban is szerepként).
+      actors: names((x) => x.Type === 'Actor' && x.Role !== COMPTROLLER_ROLE),
       guests: names((x) => x.Type === 'GuestStar'),
+      comptrollers: names((x) => x.Type === 'Actor' && x.Role === COMPTROLLER_ROLE),
     };
   });
 }
@@ -692,15 +694,21 @@ export function composeEpisodeTitle(base, label) {
 }
 
 // overview: csak akkor kerül be, ha a Jellyfinben még nincs leírás (a meglévőt nem írjuk felül).
-export async function setEpisodeGuests({ baseUrl, accessToken, userId, itemId, guests, overview, label, title }) {
+export const COMPTROLLER_ROLE = 'Comptroller';
+export async function setEpisodeGuests({ baseUrl, accessToken, userId, itemId, guests, overview, label, title, comptrollers }) {
   let res = await jfFetch(baseUrl, accessToken, `/Items/${itemId}?userId=${encodeURIComponent(userId)}`);
   if (!res.ok) res = await jfFetch(baseUrl, accessToken, `/Users/${userId}/Items/${itemId}`);
   if (!res.ok) throw new Error(`Az epizód adatai nem tölthetők be (${res.status})`);
   const item = await res.json();
   const clean = [...new Set(guests.map((g) => String(g).trim()).filter(Boolean))];
   const base = String(title || '').trim() || baseTitleOf(item.Name, item.OriginalTitle) || item.Name;
-  const people = (item.People || []).filter((p) => p.Type !== 'GuestStar');
+  // Comptrollert csak akkor írunk felül, ha kaptunk listát (undefined = a meglévők maradnak).
+  const comps = Array.isArray(comptrollers) ? [...new Set(comptrollers.map((g) => String(g).trim()).filter(Boolean))] : null;
+  const people = (item.People || []).filter(
+    (p) => p.Type !== 'GuestStar' && !(comps && p.Type === 'Actor' && p.Role === COMPTROLLER_ROLE)
+  );
   clean.forEach((name) => people.push({ Name: name, Type: 'GuestStar', Role: 'Vendég' }));
+  (comps || []).forEach((name) => people.push({ Name: name, Type: 'Actor', Role: COMPTROLLER_ROLE }));
   const locked = new Set([...(item.LockedFields || []), 'Name', 'Cast']);
   const addOverview = Boolean(overview && !String(item.Overview || '').trim());
   if (addOverview) locked.add('Overview');
@@ -714,5 +722,5 @@ export async function setEpisodeGuests({ baseUrl, accessToken, userId, itemId, g
   };
   const up = await jfFetch(baseUrl, accessToken, `/Items/${itemId}`, { method: 'POST', body: JSON.stringify(next) });
   if (!up.ok) throw new Error(`A mentés nem sikerült (${up.status})`);
-  return { name: next.Name, baseTitle: base, guests: clean, overview: next.Overview || '' };
+  return { name: next.Name, baseTitle: base, guests: clean, comptrollers: comps, overview: next.Overview || '' };
 }
