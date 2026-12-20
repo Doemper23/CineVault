@@ -454,9 +454,38 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
     const hit = wikiMatches.get(e.id);
     return e.guests.length ? e.guests : hit && !hit.conflict ? hit.guests : [];
   };
-  const shownEps = person
-    ? seasons.flatMap((s) => s.eps).filter((e) => guestsOf(e).includes(person) || e.actors.includes(person))
-    : current?.eps || [];
+  // Harmontown: epizódszám szerinti sorrend (a podcast saját száma: RSS/wiki, ennek hiányában a címből vagy a Jellyfinből).
+  // A számozatlan részek (pl. „lost”) a dátumuk szerint a megelőző számozott epizód után állnak.
+  const numberOrder = useMemo(() => {
+    const map = new Map();
+    if (!harm || !episodes) return map;
+    const t = (e) => (e.premiereDate ? Date.parse(e.premiereDate) : 0) || 0;
+    const num = (e) => {
+      const entry = wikiMatches.get(e.id)?.entry;
+      const w = entry ? entry.hn ?? entry.n : null;
+      if (w != null && /^\d+$/.test(String(w))) return Number(w);
+      if (e.titleNumber != null) return e.titleNumber;
+      return e.seasonNumber === 0 ? null : e.number;
+    };
+    let last = 0;
+    [...episodes].sort((a, b) => t(a) - t(b)).forEach((e) => {
+      const n = num(e);
+      if (n != null) {
+        last = n;
+        map.set(e.id, n);
+      } else map.set(e.id, last + 0.5);
+    });
+    return map;
+  }, [harm, episodes, wikiMatches]);
+  const ordered = (list) =>
+    harm && numberOrder.size
+      ? [...list].sort((a, b) => (numberOrder.get(a.id) ?? 1e6) - (numberOrder.get(b.id) ?? 1e6) || (Date.parse(a.premiereDate) || 0) - (Date.parse(b.premiereDate) || 0))
+      : list;
+  const shownEps = ordered(
+    person
+      ? seasons.flatMap((s) => s.eps).filter((e) => guestsOf(e).includes(person) || e.actors.includes(person))
+      : current?.eps || []
+  );
   const applyAll = async () => {
     setBulk({ done: 0, total: pending.length, failed: 0 });
     let done = 0;
