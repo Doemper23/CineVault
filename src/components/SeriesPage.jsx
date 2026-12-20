@@ -177,6 +177,7 @@ function EpisodeRow({ ep, onToggle, playUrl, onSubtitles, onSaveGuests, suggesti
   const guestsSuggested = !ep.guests.length && shownGuests.length > 0;
   const overview = ep.overview || hit?.entry?.desc || '';
   const overviewSuggested = !ep.overview && Boolean(overview);
+  const comptrollers = hit?.entry?.c || [];
   const cast = [...shownGuests, ...ep.actors];
   const meta = [fmtDate(ep.premiereDate), ep.runtimeMinutes ? `${ep.runtimeMinutes} perc` : null].filter(Boolean).join(' · ');
   return (
@@ -275,7 +276,7 @@ function EpisodeRow({ ep, onToggle, playUrl, onSubtitles, onSaveGuests, suggesti
           }}
         />
       )}
-      {(cast.length > 0 || ep.directors.length > 0 || ep.writers.length > 0) && (
+      {(cast.length > 0 || comptrollers.length > 0 || ep.directors.length > 0 || ep.writers.length > 0) && (
         <div className="mt-2 space-y-1 text-[11px] leading-relaxed">
           {ep.directors.length > 0 && (
             <p className="text-slate-400"><span className="text-slate-500">Rendező: </span>{ep.directors.join(', ')}</p>
@@ -286,6 +287,7 @@ function EpisodeRow({ ep, onToggle, playUrl, onSubtitles, onSaveGuests, suggesti
           {shownGuests.length > 0 && (
             <NameList label="Vendégek" names={shownGuests} onPick={onPerson} active={activePerson} hint={guestsSuggested ? '(javaslat, még nincs elmentve)' : ''} />
           )}
+          {comptrollers.length > 0 && <NameList label="Comptroller" names={comptrollers} onPick={onPerson} active={activePerson} />}
           {ep.actors.length > 0 && <NameList label="Szereplők" names={ep.actors.slice(0, 12)} onPick={onPerson} active={activePerson} />}
         </div>
       )}
@@ -483,7 +485,7 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
       : list;
   const shownEps = ordered(
     person
-      ? seasons.flatMap((s) => s.eps).filter((e) => guestsOf(e).includes(person) || e.actors.includes(person))
+      ? seasons.flatMap((s) => s.eps).filter((e) => guestsOf(e).includes(person) || e.actors.includes(person) || (wikiMatches.get(e.id)?.entry?.c || []).includes(person))
       : current?.eps || []
   );
   const applyAll = async () => {
