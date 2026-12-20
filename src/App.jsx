@@ -231,9 +231,11 @@ export default function App() {
     const run = ++jfRunRef.current;
     const isCancelled = () => run !== jfRunRef.current;
     setDeviceId(saved.deviceId);
+    // A fiókban tárolt szervercím még a régi (ocean) host lehet; a link-alapú lejátszás (Infuse, Jellyfin-megnyitás) ezt használja.
+    const serverUrl = String(saved.serverUrl || '').replace('doemper.ocean.usbx.me', 'doemper.indigo.usbx.me');
     const liveConnection = {
       mode: 'live',
-      serverUrl: saved.serverUrl,
+      serverUrl,
       username: saved.username,
       useProxy: saved.useProxy,
       accessToken: saved.accessToken,
