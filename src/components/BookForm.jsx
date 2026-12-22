@@ -75,7 +75,7 @@ export default function BookForm({ initial, library, onSave, onDelete, onClose }
       setBusy('');
     }
   };
-  const byEdition = Boolean(b.publisher.trim() || b.edition_year);
+  const byEdition = Boolean(b.publisher.trim() || b.edition_year || b.isbn.trim());
   const search = () =>
     run('search', async () => {
       setFound(null);
@@ -97,6 +97,7 @@ export default function BookForm({ initial, library, onSave, onDelete, onClose }
       language: h.language || b.language,
       publisher: h.publisher || b.publisher,
       edition_year: h.edition_year || b.edition_year,
+      isbn: h.isbn || b.isbn,
       cover_url: h.cover_url || b.cover_url,
       ...(b.author_last || b.author_first ? {} : splitName(h.authors[0])),
     });
@@ -151,6 +152,10 @@ export default function BookForm({ initial, library, onSave, onDelete, onClose }
           <label className="space-y-1 text-xs text-slate-400">
             Kiadás éve
             <input type="number" min="1400" max="2100" value={b.edition_year ?? ''} onChange={(e) => set({ edition_year: e.target.value })} className={FIELD} />
+          </label>
+          <label className="col-span-2 space-y-1 text-xs text-slate-400">
+            ISBN
+            <input maxLength={20} value={b.isbn} onChange={(e) => set({ isbn: e.target.value })} className={FIELD} />
           </label>
         </div>
         <button type="button" onClick={search} disabled={!b.title.trim() || Boolean(busy)} className={`w-full ${SECONDARY}`}>

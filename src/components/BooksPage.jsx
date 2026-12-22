@@ -1,11 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDownAZ, ArrowUpAZ, BookOpen, Camera, ChevronDown, Plus, RefreshCw, Search } from 'lucide-react';
+import { ArrowDownAZ, ArrowUpAZ, BookOpen, Camera, Check, ChevronDown, Download, Plus, RefreshCw, Search } from 'lucide-react';
 import { BOOK_GENRES, KINDS, STATUSES, emptyBook, formatAuthor, visibleBooks } from '../services/bookLogic';
-import { addBooks, deleteBook, loadBooks, setCover, updateBook } from '../services/booksData';
-import { matchAll } from '../services/openLibrary';
-import BookForm, { PRIMARY, SECONDARY, languageName } from './BookForm';
+import { addBooks, deleteBook, loadBooks, patchBook, updateBook } from '../services/booksData';
+import { syncBooks } from '../services/bookSync';
+import { downloadExcel, downloadGoodreads } from '../services/bookExport';
+import BookForm, { PRIMARY, SECONDARY, Sheet, languageName } from './BookForm';
 import BookScanModal from './BookScanModal';
 
+const STATUS_ICONS = [
+  ['started', BookOpen, 'bg-amber-400/20 text-amber-300'],
+  ['finished', Check, 'bg-emerald-400/20 text-emerald-300'],
+];
 const STATUS_TONE = { started: 'bg-amber-400/15 text-amber-300', finished: 'bg-emerald-400/15 text-emerald-300' };
 
 function Select({ label, value, onChange, children }) {
@@ -24,28 +29,90 @@ function Select({ label, value, onChange, children }) {
   );
 }
 
-function BookRow({ b, onOpen }) {
+function BookRow({ b, onOpen, onStatus }) {
   return (
-    <button type="button" onClick={() => onOpen(b)} className="w-full flex gap-3 text-left rounded-xl bg-slate-900/70 border border-slate-800 hover:border-brand-500/50 p-3 transition min-w-0">
-      {b.cover_url ? (
-        <img src={b.cover_url} alt="" loading="lazy" className="w-14 h-[5.25rem] object-cover rounded-md bg-slate-800 shrink-0" />
-      ) : (
-        <span className="w-14 h-[5.25rem] rounded-md bg-slate-800 shrink-0 flex items-center justify-center text-slate-600">
-          <BookOpen className="w-5 h-5" />
-        </span>
-      )}
-      <span className="flex-1 min-w-0">
-        <span className="block text-sm font-bold text-white leading-snug line-clamp-2">{b.title}</span>
-        <span className="block text-xs text-slate-300 mt-0.5 truncate">{formatAuthor(b) || 'Ismeretlen szerző'}</span>
-        <span className="block text-[11px] text-slate-500 mt-1 truncate">
-          {[KINDS[b.kind], b.language && languageName(b.language), ...b.genres].filter(Boolean).join(' · ')}
-        </span>
-        {b.status !== 'none' && (
-          <span className={`inline-block mt-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold ${STATUS_TONE[b.status]}`}>{STATUSES[b.status]}</span>
+    <div className="flex rounded-xl bg-slate-900/70 border border-slate-800 hover:border-brand-500/50 transition min-w-0">
+      <button type="button" onClick={() => onOpen(b)} className="flex-1 min-w-0 flex gap-3 text-left p-3">
+        {b.cover_url ? (
+          <img src={b.cover_url} alt="" loading="lazy" className="w-14 h-[5.25rem] object-cover rounded-md bg-slate-800 shrink-0" />
+        ) : (
+          <span className="w-14 h-[5.25rem] rounded-md bg-slate-800 shrink-0 flex items-center justify-center text-slate-600">
+            <BookOpen className="w-5 h-5" />
+          </span>
         )}
-        {b.status === 'finished' && b.note && <span className="block text-xs text-slate-400 mt-1.5 line-clamp-2">{b.note}</span>}
-      </span>
-    </button>
+        <span className="flex-1 min-w-0">
+          <span className="block text-sm font-bold text-white leading-snug line-clamp-2">{b.title}</span>
+          <span className="block text-xs text-slate-300 mt-0.5 truncate">{formatAuthor(b) || 'Ismeretlen szerző'}</span>
+          <span className="block text-[11px] text-slate-500 mt-1 truncate">
+            {[KINDS[b.kind], b.language && languageName(b.language), ...b.genres].filter(Boolean).join(' · ')}
+          </span>
+          {b.status !== 'none' && (
+            <span className={`inline-block mt-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold ${STATUS_TONE[b.status]}`}>{STATUSES[b.status]}</span>
+          )}
+          {b.status === 'finished' && b.note && <span className="block text-xs text-slate-400 mt-1.5 line-clamp-2">{b.note}</span>}
+        </span>
+      </button>
+      <div role="group" aria-label={`${b.title} állapota`} className="shrink-0 flex flex-col justify-center gap-1 pr-2">
+        {STATUS_ICONS.map(([id, Icon, tone]) => {
+          const on = b.status === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={on}
+              aria-label={STATUSES[id]}
+              title={STATUSES[id]}
+              onClick={() => onStatus(b, on ? 'none' : id)}
+              className={`w-10 h-10 rounded-lg flex items-center justify-center transition ${on ? tone : 'text-slate-600 hover:text-slate-300 hover:bg-slate-800'}`}
+            >
+              <Icon className="w-5 h-5" />
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// A meglévő adatot átíró javaslatok: mind be van jelölve, ami nem kell, az kivehető.
+function CorrectionsSheet({ items, onApply, onClose }) {
+  const [off, setOff] = useState(() => new Set());
+  const [busy, setBusy] = useState(false);
+  const chosen = items.filter((_, i) => !off.has(i));
+  const toggle = (i) => setOff((prev) => {
+    const next = new Set(prev);
+    if (!next.delete(i)) next.add(i);
+    return next;
+  });
+  const show = (label, v) => (label === 'Borító' ? <img src={v} alt="" className="inline-block w-10 h-[3.75rem] object-cover rounded bg-slate-800" /> : v || '–');
+  return (
+    <Sheet title="Javasolt javítások" onClose={onClose}>
+      <p className="text-xs text-slate-400">Ezek a már kitöltött adataidat írnák át. Vedd ki a pipát annál, amit nem kérsz.</p>
+      <div className="space-y-2">
+        {items.map(({ book, change }, i) => (
+          <label key={i} className="flex items-start gap-3 rounded-xl border border-slate-800 bg-slate-950 p-3">
+            <input type="checkbox" checked={!off.has(i)} onChange={() => toggle(i)} className="mt-0.5 w-4 h-4 accent-violet-600" />
+            <span className="min-w-0 text-xs text-slate-400">
+              <span className="block font-semibold text-slate-200">{book.title}</span>
+              <span className="block mt-1">
+                {change.label}: {show(change.label, change.from)} → <span className="text-white">{show(change.label, change.to)}</span>
+              </span>
+            </span>
+          </label>
+        ))}
+      </div>
+      <button
+        type="button"
+        disabled={busy || !chosen.length}
+        onClick={async () => {
+          setBusy(true);
+          await onApply(chosen);
+        }}
+        className={`w-full ${PRIMARY}`}
+      >
+        {busy ? 'Mentés…' : `Kijelöltek javítása (${chosen.length})`}
+      </button>
+    </Sheet>
   );
 }
 
@@ -62,7 +129,13 @@ export default function BooksPage({ showToast }) {
     loadBooks().then(setBooks, (e) => setError(e.message));
   };
   useEffect(load, []);
-  const [covers, setCovers] = useState(''); // a borítópótlás állása
+  const [sync, setSync] = useState(null); // az adatbázis-frissítés állása: { done, total }
+  const [corrections, setCorrections] = useState([]);
+  const [reviewing, setReviewing] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const stopped = useRef(false);
+  const latest = useRef([]);
+  latest.current = books || [];
   const closed = useRef(false);
   useEffect(() => {
     closed.current = false;
@@ -92,37 +165,73 @@ export default function BooksPage({ showToast }) {
     setEditing(null);
     showToast('Törölve.');
   };
-  const noCover = (books || []).filter((b) => !b.cover_url);
-  const fillCovers = async () => {
-    const list = noCover;
-    let done = 0;
-    let failed = 0;
-    setCovers(`0/${list.length}`);
-    // onResult nem várható be, ezért a mentések ígéreteit gyűjti
+  const patch = async (id, fields) => {
+    const row = await patchBook(id, fields);
+    setBooks((prev) => prev.map((x) => (x.id === id ? row : x)));
+  };
+  const setStatus = async (b, status) => {
+    const show = (value) => setBooks((prev) => prev.map((x) => (x.id === b.id ? { ...x, status: value } : x)));
+    show(status);
+    try {
+      await patchBook(b.id, { status });
+    } catch (e) {
+      show(b.status);
+      showToast(e.message);
+    }
+  };
+  // Amit a keresés közben kézzel átírtál, azt nem bántja.
+  const untouched = (book, change) => {
+    const now = latest.current.find((x) => x.id === book.id);
+    return now && Object.keys(change.patch).every((k) => JSON.stringify(now[k]) === JSON.stringify(book[k]));
+  };
+  // Az üres mezőket azonnal kitölti, a meglévő adat átírását jóváhagyásra gyűjti.
+  const runSync = async () => {
+    const list = [...books].sort((a, b) => Boolean(a.cover_url) - Boolean(b.cover_url)); // a hiányosak előre
+    const review = [];
     const saves = [];
-    await matchAll(
+    const n = { done: 0, matched: 0, filled: 0, failed: 0 };
+    stopped.current = false;
+    setCorrections([]);
+    setSync({ done: 0, total: list.length });
+    const { wikiFailed } = await syncBooks(
       list,
-      (i, { state, hit }) => {
-        setCovers(`${i + 1}/${list.length}`);
-        if (state === 'error') failed++;
-        if (!hit?.cover_url) return;
-        const { id } = list[i];
-        saves.push(
-          setCover(id, hit.cover_url).then(
-            () => {
-              done++;
-              setBooks((prev) => prev.map((x) => (x.id === id ? { ...x, cover_url: hit.cover_url } : x)));
-            },
-            () => failed++
-          )
-        );
+      (book, { matched, changes, failed }) => {
+        setSync({ done: ++n.done, total: list.length });
+        if (matched) n.matched++;
+        if (failed) n.failed++;
+        const fills = changes.filter((c) => (!c.from || c.label === 'Műfaj') && untouched(book, c));
+        review.push(...changes.filter((c) => c.from && c.label !== 'Műfaj').map((change) => ({ book, change })));
+        if (fills.length) {
+          saves.push(patch(book.id, Object.assign({}, ...fills.map((c) => c.patch))).then(() => n.filled++, () => n.failed++));
+        }
       },
-      () => closed.current
+      () => closed.current || stopped.current
     );
     await Promise.all(saves);
     if (closed.current) return;
-    setCovers('');
-    showToast(`${done} borító megvan a ${list.length} hiányzóból.${failed ? ` ${failed} kötetnél hiba volt, próbáld újra.` : ''}`);
+    setSync(null);
+    setCorrections(review);
+    setReviewing(review.length > 0);
+    showToast(
+      `${n.done} kötetből ${n.matched} egyezett, ${n.filled} kiegészült.${n.failed ? ` ${n.failed} kötetnél hiba volt, próbáld újra.` : ''}${wikiFailed ? ' A Wikidata most nem volt elérhető.' : ''}`
+    );
+  };
+  const applyCorrections = async (list) => {
+    let failed = 0;
+    for (const { book, change } of list) {
+      if (untouched(book, change)) await patch(book.id, change.patch).catch(() => failed++);
+    }
+    setReviewing(false);
+    setCorrections([]);
+    showToast(failed ? `${failed} javítás mentése nem sikerült.` : 'Javítások mentve.');
+  };
+  const runExport = async (fn) => {
+    setExporting(false);
+    try {
+      await fn(books);
+    } catch (e) {
+      showToast(`Az exportálás nem sikerült: ${e.message}`);
+    }
   };
   const saveScan = async (list) => {
     const rows = await addBooks(list);
@@ -156,6 +265,16 @@ export default function BooksPage({ showToast }) {
         <button type="button" onClick={() => setEditing(emptyBook())} className={SECONDARY}>
           <Plus className="w-4 h-4" /> Kézi felvétel
         </button>
+        {books.length > 0 && (
+          <>
+            <button type="button" onClick={runSync} disabled={Boolean(sync)} className={`${SECONDARY} !px-2 whitespace-nowrap`}>
+              <RefreshCw className={`w-4 h-4 ${sync ? 'animate-spin' : ''}`} /> Adatbázis frissítés
+            </button>
+            <button type="button" onClick={() => setExporting(true)} className={SECONDARY}>
+              <Download className="w-4 h-4" /> Exportálás
+            </button>
+          </>
+        )}
       </div>
 
       {books.length === 0 ? (
@@ -209,20 +328,35 @@ export default function BooksPage({ showToast }) {
           </div>
           <div className="flex items-center justify-between gap-3 text-xs text-slate-500">
             <span>{visible.length} kötet</span>
-            {(covers || noCover.length > 0) && (
-              <button type="button" onClick={fillCovers} disabled={Boolean(covers)} className="py-1 font-semibold text-brand-400 hover:text-brand-300 disabled:text-slate-400">
-                {covers ? `Borítók keresése… ${covers}` : `Hiányzó borítók keresése (${noCover.length})`}
-              </button>
+            {sync ? (
+              <span role="status" className="flex items-center gap-3">
+                Összevetés… {sync.done}/{sync.total}
+                <button type="button" onClick={() => (stopped.current = true)} className="py-1 font-semibold text-brand-400 hover:text-brand-300">Leállítás</button>
+              </span>
+            ) : (
+              corrections.length > 0 && (
+                <button type="button" onClick={() => setReviewing(true)} className="py-1 font-semibold text-brand-400 hover:text-brand-300">
+                  Javasolt javítások ({corrections.length})
+                </button>
+              )
             )}
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-            {visible.map((b) => <BookRow key={b.id} b={b} onOpen={setEditing} />)}
+            {visible.map((b) => <BookRow key={b.id} b={b} onOpen={setEditing} onStatus={setStatus} />)}
           </div>
           {visible.length === 0 && <p className="text-sm text-slate-500">Nincs a szűrésnek megfelelő kötet.</p>}
         </>
       )}
 
       {editing && <BookForm key={editing.id || 'new'} initial={editing} library={books} onSave={save} onDelete={remove} onClose={() => setEditing(null)} />}
+      {reviewing && <CorrectionsSheet items={corrections} onApply={applyCorrections} onClose={() => setReviewing(false)} />}
+      {exporting && (
+        <Sheet title="Könyvtár exportálása" onClose={() => setExporting(false)}>
+          <button type="button" onClick={() => runExport(downloadExcel)} className={`w-full ${SECONDARY}`}>Excel (.xlsx)</button>
+          <button type="button" onClick={() => runExport(downloadGoodreads)} className={`w-full ${SECONDARY}`}>Goodreads és Moly (.csv)</button>
+          <p className="text-xs text-slate-400">A teljes könyvtár kerül a fájlba, a szűréstől függetlenül. A CSV-ben az állapot nélküli kötetek az „Olvasni szeretném” (to-read) polcra kerülnek.</p>
+        </Sheet>
+      )}
       {scanning && <BookScanModal library={books} onSave={saveScan} onClose={() => setScanning(false)} />}
     </div>
   );

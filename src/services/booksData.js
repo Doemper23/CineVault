@@ -5,7 +5,7 @@ import { invoke } from './tagSearch';
 const TABLE = 'dm_books';
 const PAGE = 1000; // a Supabase egy kérésre legfeljebb ennyi sort ad
 
-const FIELDS = ['kind', 'title', 'author_last', 'author_first', 'contributors', 'language', 'genres', 'status', 'note', 'year', 'edition_year', 'publisher', 'cover_url'];
+const FIELDS = ['kind', 'title', 'author_last', 'author_first', 'contributors', 'language', 'genres', 'status', 'note', 'year', 'edition_year', 'publisher', 'isbn', 'cover_url'];
 const toRow = (b) => {
   const row = Object.fromEntries(FIELDS.map((k) => [k, typeof b[k] === 'string' ? b[k].trim() : b[k]]));
   return { ...row, year: Number(b.year) || null, edition_year: Number(b.edition_year) || null, updated_at: new Date().toISOString() };
@@ -25,7 +25,8 @@ export async function loadBooks() {
 }
 export const addBooks = async (books) => check(await supabase.from(TABLE).insert(books.map(toRow)).select(), 'A mentés');
 export const updateBook = async (b) => check(await supabase.from(TABLE).update(toRow(b)).eq('id', b.id).select().single(), 'A mentés');
-export const setCover = async (id, cover_url) => check(await supabase.from(TABLE).update({ cover_url }).eq('id', id), 'A borító mentése');
+// Csak a megadott mezőket írja, így a közben kézzel átírt többi adat megmarad.
+export const patchBook = async (id, patch) => check(await supabase.from(TABLE).update({ ...patch, updated_at: new Date().toISOString() }).eq('id', id).select().single(), 'A mentés');
 export const deleteBook = async (id) => check(await supabase.from(TABLE).delete().eq('id', id), 'A törlés');
 
 // JPEG-re alakítja és lekicsinyíti a fotót (az AI ennél nagyobb képet úgyis kicsinyítene).
