@@ -1,7 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDownAZ, ArrowUpAZ, BookOpen, Camera, ChevronDown, Plus, RefreshCw, Search } from 'lucide-react';
 import { BOOK_GENRES, KINDS, STATUSES, emptyBook, formatAuthor, visibleBooks } from '../services/bookLogic';
-import { addBooks, deleteBook, loadBooks, updateBook } from '../services/booksData';
+import { addBooks, deleteBook, loadBooks, setCover, updateBook } from '../services/booksData';
+import { matchAll } from '../services/openLibrary';
 import BookForm, { PRIMARY, SECONDARY, languageName } from './BookForm';
 import BookScanModal from './BookScanModal';
 
@@ -61,6 +62,14 @@ export default function BooksPage({ showToast }) {
     loadBooks().then(setBooks, (e) => setError(e.message));
   };
   useEffect(load, []);
+  const [covers, setCovers] = useState(''); // a borítópótlás állása
+  const closed = useRef(false);
+  useEffect(() => {
+    closed.current = false;
+    return () => {
+      closed.current = true;
+    };
+  }, []);
 
   const visible = useMemo(() => visibleBooks(books || [], view), [books, view]);
   const languages = [...new Set((books || []).map((b) => b.language).filter(Boolean))].sort((a, b) => languageName(a).localeCompare(languageName(b), 'hu'));
@@ -82,6 +91,38 @@ export default function BooksPage({ showToast }) {
     setBooks((prev) => prev.filter((x) => x.id !== b.id));
     setEditing(null);
     showToast('Törölve.');
+  };
+  const noCover = (books || []).filter((b) => !b.cover_url);
+  const fillCovers = async () => {
+    const list = noCover;
+    let done = 0;
+    let failed = 0;
+    setCovers(`0/${list.length}`);
+    // onResult nem várható be, ezért a mentések ígéreteit gyűjti
+    const saves = [];
+    await matchAll(
+      list,
+      (i, { state, hit }) => {
+        setCovers(`${i + 1}/${list.length}`);
+        if (state === 'error') failed++;
+        if (!hit?.cover_url) return;
+        const { id } = list[i];
+        saves.push(
+          setCover(id, hit.cover_url).then(
+            () => {
+              done++;
+              setBooks((prev) => prev.map((x) => (x.id === id ? { ...x, cover_url: hit.cover_url } : x)));
+            },
+            () => failed++
+          )
+        );
+      },
+      () => closed.current
+    );
+    await Promise.all(saves);
+    if (closed.current) return;
+    setCovers('');
+    showToast(`${done} borító megvan a ${list.length} hiányzóból.${failed ? ` ${failed} kötetnél hiba volt, próbáld újra.` : ''}`);
   };
   const saveScan = async (list) => {
     const rows = await addBooks(list);
@@ -166,7 +207,14 @@ export default function BooksPage({ showToast }) {
               </button>
             </div>
           </div>
-          <p className="text-xs text-slate-500">{visible.length} kötet</p>
+          <div className="flex items-center justify-between gap-3 text-xs text-slate-500">
+            <span>{visible.length} kötet</span>
+            {(covers || noCover.length > 0) && (
+              <button type="button" onClick={fillCovers} disabled={Boolean(covers)} className="py-1 font-semibold text-brand-400 hover:text-brand-300 disabled:text-slate-400">
+                {covers ? `Borítók keresése… ${covers}` : `Hiányzó borítók keresése (${noCover.length})`}
+              </button>
+            )}
+          </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
             {visible.map((b) => <BookRow key={b.id} b={b} onOpen={setEditing} />)}
           </div>

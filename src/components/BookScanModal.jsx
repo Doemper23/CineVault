@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Camera, ImagePlus, RefreshCw } from 'lucide-react';
 import { KINDS, emptyBook, findDuplicate } from '../services/bookLogic';
-import { matchAll, readPhoto } from '../services/booksData';
+import { readPhoto } from '../services/booksData';
+import { matchAll } from '../services/openLibrary';
 import { FIELD, PRIMARY, SECONDARY, Sheet } from './BookForm';
 
 const BADGE = {
@@ -15,7 +16,10 @@ const BADGE = {
 // Fotó egy borítóról vagy egy polcról: felismerés, ellenőrző lista, mentés.
 export default function BookScanModal({ library, onSave, onClose }) {
   const [rows, setRows] = useState(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(''); // a képolvasás állása
+  const photos = useRef(0);
+  const latest = useRef(null); // olvasás közben is átírható a lista
+  latest.current = rows;
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const closed = useRef(false);
@@ -28,33 +32,46 @@ export default function BookScanModal({ library, onSave, onClose }) {
   const patch = (key, p) => setRows((prev) => prev.map((r) => (r.key === key ? { ...r, ...p } : r)));
 
   const scan = async (e) => {
-    const file = e.target.files?.[0];
+    const files = [...(e.target.files || [])];
     e.target.value = ''; // ugyanaz a kép újra kiválasztható legyen
-    if (!file) return;
-    setBusy(true);
+    if (!files.length) return;
     setError('');
-    setRows(null);
-    try {
-      const books = await readPhoto(file);
-      if (closed.current) return;
-      const next = books.map(({ readable, seen_text, ...b }, i) => {
+    let done = 0;
+    setBusy(`0/${files.length}`);
+    // Egyszerre legfeljebb három képet olvas; egy hibás kép nem viszi el a többit.
+    const results = [];
+    const todo = files.entries();
+    const worker = async () => {
+      for (const [i, file] of todo) {
+        if (closed.current) return;
+        results[i] = await readPhoto(file).then((books) => ({ books }), (err) => ({ error: err.message }));
+        setBusy(`${++done}/${files.length}`);
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+    if (closed.current) return;
+
+    const all = [...(latest.current || [])];
+    results.forEach(({ books = [] }) => {
+      const photo = ++photos.current;
+      const earlier = all.filter((r) => r.title.trim());
+      books.forEach(({ readable, seen_text, ...b }, i) => {
         const ok = readable && b.title.trim();
         const book = { ...emptyBook(), ...b };
-        const have = Boolean(ok && findDuplicate(book, library));
-        return { ...book, key: i, seen: seen_text, state: ok ? 'pending' : 'unreadable', have, on: Boolean(ok && !have) };
+        const have = !ok ? '' : findDuplicate(book, library) ? 'már megvan' : findDuplicate(book, earlier) ? 'másik fotón is szerepel' : '';
+        all.push({ ...book, key: `${photo}-${i}`, place: `${photo}. fotó, ${i + 1}. a sorban`, seen: seen_text, state: ok ? 'pending' : 'unreadable', have, on: Boolean(ok && !have) });
       });
-      setRows(next);
-      setBusy(false);
-      const readableRows = next.filter((r) => r.state === 'pending');
-      await matchAll(
-        readableRows,
-        (i, { state, hit }) => patch(readableRows[i].key, { state, ...(hit ? { cover_url: hit.cover_url, year: hit.year } : {}) }),
-        () => closed.current
-      );
-    } catch (err) {
-      setError(err.message);
-      setBusy(false);
-    }
+    });
+    const failed = results.flatMap((r, i) => (r.error ? [`${files.length > 1 ? `${i + 1}. kép: ` : ''}${r.error}`] : []));
+    if (failed.length) setError(failed.join(' '));
+    if (failed.length < files.length || latest.current) setRows(all);
+    setBusy('');
+    const pending = all.filter((r) => r.state === 'pending');
+    await matchAll(
+      pending,
+      (i, { state, hit }) => patch(pending[i].key, { state, ...(hit ? { cover_url: hit.cover_url, year: hit.year } : {}) }),
+      () => closed.current
+    );
   };
 
   const count = (...states) => rows.filter((r) => states.includes(r.state)).length;
@@ -73,20 +90,20 @@ export default function BookScanModal({ library, onSave, onClose }) {
 
   return (
     <Sheet title="Beolvasás fotóról" onClose={onClose}>
-      {!busy && (
+      {!busy && !matching && (
         <>
           {!rows && (
             <p className="text-sm text-slate-300">
-              Fotózz le egy borítót, vagy egy polcot úgy, hogy a gerincek olvashatók legyenek. Hosszú polcot több képen érdemes.
+              Fotózz le egy borítót, vagy egy polcot úgy, hogy a gerincek olvashatók legyenek. Hosszú polcot több képen érdemes, egyszerre több képet is kijelölhetsz.
               A képet az Anthropic AI olvassa ki, a Dömetéka nem tárolja.
             </p>
           )}
           <div className="grid grid-cols-2 gap-2">
-            {[['Fotózás', Camera, true], ['Kép választása', ImagePlus, false]].map(([label, Icon, camera]) => (
+            {[['Fotózás', Camera, true], ['Képek választása', ImagePlus, false]].map(([label, Icon, camera]) => (
               <label key={label} className={`${rows ? SECONDARY : PRIMARY} cursor-pointer focus-within:ring-2 focus-within:ring-brand-400`}>
                 <Icon className="w-4 h-4" />
                 {label}
-                <input type="file" accept="image/*" capture={camera ? 'environment' : undefined} onChange={scan} className="sr-only" />
+                <input type="file" accept="image/*" multiple={!camera} capture={camera ? 'environment' : undefined} onChange={scan} className="sr-only" />
               </label>
             ))}
           </div>
@@ -94,15 +111,15 @@ export default function BookScanModal({ library, onSave, onClose }) {
       )}
       {busy && (
         <p role="status" className="flex items-center gap-2 text-sm text-slate-300">
-          <RefreshCw className="w-4 h-4 animate-spin" /> A kép olvasása… teli polcnál egy-két percig is tarthat.
+          <RefreshCw className="w-4 h-4 animate-spin" /> Képek olvasása: {busy} kész. Teli polcnál képenként egy-két perc is lehet.
         </p>
       )}
       {error && <p className="text-sm text-rose-400">{error}</p>}
-      {rows?.length === 0 && <p className="text-sm text-slate-300">Nem láttam könyvet a képen.</p>}
+      {rows?.length === 0 && <p className="text-sm text-slate-300">Nem láttam könyvet a képeken.</p>}
       {rows?.length > 0 && (
         <>
           <p role="status" className="text-sm text-slate-200">
-            A fotón <strong>{rows.length}</strong> kötet látszik.{' '}
+            {photos.current > 1 ? `A ${photos.current} fotón` : 'A fotón'} <strong>{rows.length}</strong> kötet látszik.{' '}
             {matching
               ? `Keresés a katalógusban, még ${count('pending')} van hátra…`
               : `Megtalálva: ${count('found')}. Csak kiolvasva: ${count('missing', 'error')}. Nem kivehető: ${count('unreadable')}.`}
@@ -133,15 +150,15 @@ export default function BookScanModal({ library, onSave, onClose }) {
                   </div>
                   <p className="text-[11px] text-slate-400">
                     <span className={BADGE[r.state][1]}>{BADGE[r.state][0]}</span>
-                    {r.state === 'unreadable' ? ` · ${r.key + 1}. a sorban: ${r.seen}` : ` · ${KINDS[r.kind]}`}
-                    {r.have && <span className="text-amber-300"> · már megvan</span>}
+                    {r.state === 'unreadable' ? ` · ${r.place}: ${r.seen}` : ` · ${KINDS[r.kind]}`}
+                    {r.have && <span className="text-amber-300"> · {r.have}</span>}
                   </p>
                 </div>
                 {r.cover_url && <img src={r.cover_url} alt="" className="w-12 h-[4.5rem] object-cover rounded shrink-0" />}
               </li>
             ))}
           </ul>
-          <button type="button" onClick={save} disabled={saving || matching || selected.length === 0} className={`w-full ${PRIMARY}`}>
+          <button type="button" onClick={save} disabled={saving || matching || Boolean(busy) || selected.length === 0} className={`w-full ${PRIMARY}`}>
             {saving ? 'Mentés…' : `${selected.length} kötet felvétele`}
           </button>
         </>

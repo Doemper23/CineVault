@@ -1,15 +1,14 @@
-// Könyvek a Supabase-ben (public.dm_books, RLS: csak a saját sorok), képbeolvasás és Open Library-keresés.
+// Könyvek a Supabase-ben (public.dm_books, RLS: csak a saját sorok), képbeolvasás.
 import { supabase } from './supabaseClient';
 import { invoke } from './tagSearch';
-import { fromCatalog, pickMatch } from './bookLogic';
 
 const TABLE = 'dm_books';
 const PAGE = 1000; // a Supabase egy kérésre legfeljebb ennyi sort ad
 
-const FIELDS = ['kind', 'title', 'author_last', 'author_first', 'contributors', 'language', 'genres', 'status', 'note', 'year', 'cover_url'];
+const FIELDS = ['kind', 'title', 'author_last', 'author_first', 'contributors', 'language', 'genres', 'status', 'note', 'year', 'edition_year', 'publisher', 'cover_url'];
 const toRow = (b) => {
   const row = Object.fromEntries(FIELDS.map((k) => [k, typeof b[k] === 'string' ? b[k].trim() : b[k]]));
-  return { ...row, year: Number(b.year) || null, updated_at: new Date().toISOString() };
+  return { ...row, year: Number(b.year) || null, edition_year: Number(b.edition_year) || null, updated_at: new Date().toISOString() };
 };
 const check = ({ data, error }, what) => {
   if (error) throw new Error(`${what} nem sikerült: ${error.message}`);
@@ -26,6 +25,7 @@ export async function loadBooks() {
 }
 export const addBooks = async (books) => check(await supabase.from(TABLE).insert(books.map(toRow)).select(), 'A mentés');
 export const updateBook = async (b) => check(await supabase.from(TABLE).update(toRow(b)).eq('id', b.id).select().single(), 'A mentés');
+export const setCover = async (id, cover_url) => check(await supabase.from(TABLE).update({ cover_url }).eq('id', id), 'A borító mentése');
 export const deleteBook = async (id) => check(await supabase.from(TABLE).delete().eq('id', id), 'A törlés');
 
 // JPEG-re alakítja és lekicsinyíti a fotót (az AI ennél nagyobb képet úgyis kicsinyítene).
@@ -48,36 +48,3 @@ async function toJpegBase64(file) {
   }
 }
 export const readPhoto = async (file) => (await invoke('dometeka-books', { image: await toJpegBase64(file) })).books || [];
-
-export async function searchCatalog({ title, author_last }) {
-  const p = new URLSearchParams({
-    title,
-    limit: '6',
-    fields: 'key,title,author_name,cover_i,first_publish_year,language,editions,editions.title,editions.cover_i,editions.language',
-  });
-  if (author_last) p.set('author', author_last);
-  const res = await fetch(`https://openlibrary.org/search.json?${p}`, { signal: AbortSignal.timeout(15000) });
-  if (!res.ok) throw new Error(`Az Open Library most nem elérhető (${res.status}).`);
-  return ((await res.json()).docs || []).map(fromCatalog);
-}
-
-// Sorban keresi meg a köteteket: az Open Library azonosítatlan kliensnek másodpercenként egy kérést enged.
-// A magyar fordítások nagy része ott nincs meg, ezért másodjára az eredeti címmel is próbálja (a borító ekkor más kiadásé lehet).
-export async function matchAll(books, onResult, isCancelled) {
-  for (const [i, b] of books.entries()) {
-    let hit = null;
-    let failed = false;
-    for (const title of new Set([b.title, b.original_title].filter(Boolean))) {
-      if (isCancelled()) return;
-      const wait = new Promise((r) => setTimeout(r, 1000));
-      try {
-        hit = pickMatch({ ...b, title }, await searchCatalog({ ...b, title }));
-      } catch {
-        failed = true;
-      }
-      await wait;
-      if (hit) break;
-    }
-    onResult(i, { state: hit ? 'found' : failed ? 'error' : 'missing', hit });
-  }
-}
