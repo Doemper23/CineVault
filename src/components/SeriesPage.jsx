@@ -16,7 +16,8 @@ import {
 } from '../services/jellyfinApi';
 import { loadHarmontownWiki, matchWikiEpisode } from '../services/harmontownWiki';
 import RenamePlanModal from './RenamePlanModal';
-import { readSeriesList, writeSeriesList, readEpisodes, writeEpisodes } from '../services/seriesCache';
+import { readSeriesList, writeSeriesList, readEpisodes, writeEpisodes, readEnglish, writeEnglish, applyEnglish } from '../services/seriesCache';
+import { supabase } from '../services/supabaseClient';
 
 const SORTS = [
   { id: 'name', label: 'Név' },
@@ -683,7 +684,7 @@ export default function SeriesPage({ conn, showToast, onOpenSubtitles, refreshNo
   const imgArgs = { baseUrl: conn.baseUrl, accessToken: conn.accessToken };
   const [list, setList] = useState(() => {
     const c = readSeriesList(conn.userId);
-    return c ? withSeriesImages(c, imgArgs) : null;
+    return c ? applyEnglish(withSeriesImages(c, imgArgs)) : null;
   });
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
@@ -702,7 +703,7 @@ export default function SeriesPage({ conn, showToast, onOpenSubtitles, refreshNo
       .then((l) => {
         if (!alive) return;
         writeSeriesList(conn.userId, l);
-        setList(withSeriesImages(l, imgArgs));
+        setList(applyEnglish(withSeriesImages(l, imgArgs)));
       })
       .catch((e) => alive && setError(e.message));
     return () => {
@@ -710,6 +711,30 @@ export default function SeriesPage({ conn, showToast, onOpenSubtitles, refreshNo
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conn.baseUrl, conn.accessToken, conn.userId]);
+
+  // Angol címek: a még nem ismert TMDb-azonosítókhoz a dometeka-tv-titles függvény adja a címet (egyszer, utána gyorsítótárból).
+  useEffect(() => {
+    const en = readEnglish();
+    const ids = [...new Set((list || []).filter((s) => s.tmdbId && !(s.tmdbId in en)).map((s) => s.tmdbId))];
+    if (!ids.length) return undefined;
+    let alive = true;
+    (async () => {
+      for (let i = 0; i < ids.length; i += 40) {
+        const part = ids.slice(i, i + 40);
+        const { data, error } = await supabase.functions.invoke('dometeka-tv-titles', { body: { tmdb_ids: part } });
+        if (error || !data?.titles) return; // shortcut: hiba esetén a következő betöltésnél újrapróbálja, addig az eredeti cím látszik
+        const cur = readEnglish();
+        part.forEach((id) => {
+          if (!data.failed?.includes(id)) cur[id] = data.titles[id] || '';
+        });
+        writeEnglish(cur);
+        if (alive) setList((prev) => (prev ? applyEnglish(prev) : prev));
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [list]);
 
   // Frissítés: új fájlok keresése a szerveren, lista újratöltése, és a hiányos (leírás/borító nélküli)
   // sorozatok metaadatának pótlása a Jellyfinen át (TMDb). A szerver ezt a háttérben végzi, ezért
@@ -727,7 +752,7 @@ export default function SeriesPage({ conn, showToast, onOpenSubtitles, refreshNo
     const load = async () => {
       const l = await fetchSeriesList(args);
       writeSeriesList(conn.userId, l);
-      setList(withSeriesImages(l, args));
+      setList(applyEnglish(withSeriesImages(l, args)));
       return l;
     };
     try {

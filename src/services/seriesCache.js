@@ -43,3 +43,24 @@ export function writeSeriesList(userId, list) {
 const eps = new Map();
 export const readEpisodes = (seriesId) => eps.get(seriesId) || null;
 export const writeEpisodes = (seriesId, list) => eps.set(seriesId, list);
+
+// Angol sorozatcímek (TMDb-azonosító -> cím, '' = nincs találat), hogy a lista a TMDb-hívás nélkül is angolul jelenjen meg.
+const EN_KEY = 'dometeka.seriesEn';
+export function readEnglish() {
+  try {
+    return JSON.parse(localStorage.getItem(EN_KEY)) || {};
+  } catch {
+    return {};
+  }
+}
+export function writeEnglish(map) {
+  try {
+    localStorage.setItem(EN_KEY, JSON.stringify(map));
+  } catch {
+    /* ignore (tele a tár) */
+  }
+}
+export function applyEnglish(list) {
+  const en = readEnglish();
+  return list.map((s) => (s.tmdbId && en[s.tmdbId] ? { ...s, name: en[s.tmdbId], sortName: en[s.tmdbId] } : s));
+}
