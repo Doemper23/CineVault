@@ -6,7 +6,7 @@ const FIELD =
   'w-full min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-slate-100 focus:border-brand-500 focus:outline-none';
 
 const RELEASE_TOKENS =
-  /\b(2160p|1080p|720p|480p|4k|uhd|hdr|dv|bluray|blu-ray|bdrip|brrip|web-?dl|webrip|hdtv|dvdrip|remux|x26[45]|h\.?26[45]|hevc|avc|aac|ac3|dts|truehd|atmos|ddp?\d?\.?\d?|\d\.\d|extended|unrated|remastered|proper|repack)\b/i;
+  /\b(s\d{1,2}(?:e\d{1,3})?|2160p|1080p|720p|480p|4k|uhd|hdr|dv|bluray|blu-ray|bdrip|brrip|web-?dl|webrip|hdtv|dvdrip|remux|x26[45]|h\.?26[45]|hevc|avc|aac|ac3|dts|truehd|atmos|ddp?\d?\.?\d?|\d\.\d|extended|unrated|remastered|proper|repack)\b/i;
 
 // Fájlnévszerű címből keresési javaslat: pontok/aláhúzások ki, a kiadási jelölések és az év utáni rész le.
 export function guessFromName(name, fallbackYear) {

@@ -624,13 +624,13 @@ export async function scanLibrary({ baseUrl, accessToken }) {
 }
 
 // Csak a hiányzó adatokat pótolja (ReplaceAll*=false), az epizódokkal együtt.
-export async function refreshItemMetadata({ baseUrl, accessToken, itemId }) {
+export async function refreshItemMetadata({ baseUrl, accessToken, itemId, replace = false }) {
   const p = new URLSearchParams({
     Recursive: 'true',
     MetadataRefreshMode: 'FullRefresh',
     ImageRefreshMode: 'FullRefresh',
-    ReplaceAllMetadata: 'false',
-    ReplaceAllImages: 'false',
+    ReplaceAllMetadata: String(replace),
+    ReplaceAllImages: String(replace),
   });
   const res = await fetch(`${baseUrl}/Items/${encodeURIComponent(itemId)}/Refresh?${p}`, {
     method: 'POST',

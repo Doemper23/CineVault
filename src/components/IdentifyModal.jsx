@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { X, Search, Check } from 'lucide-react';
-import { remoteSearchMovie, applyRemoteSearch } from '../services/jellyfinApi';
+import { remoteSearchMovie, applyRemoteSearch, refreshItemMetadata } from '../services/jellyfinApi';
 import { guessFromName } from './IdentifyPanel';
 
 const INPUT =
@@ -47,6 +47,8 @@ export default function IdentifyModal({ item, kind, connection, onClose, onDone 
     setError('');
     try {
       await applyRemoteSearch({ ...conn, itemId: item.id, result: r });
+      // A találat csak magát az elemet frissíti: sorozatnál az évadok és epizódok is az új azonosító alapján töltődjenek újra.
+      if (kind === 'Series') await refreshItemMetadata({ ...conn, itemId: item.id, replace: true });
       setDone(`${r.Name}${r.ProductionYear ? ` (${r.ProductionYear})` : ''}`);
       setResults(null);
       onDone?.();
@@ -73,7 +75,7 @@ export default function IdentifyModal({ item, kind, connection, onClose, onDone 
         {done ? (
           <p className="text-sm text-emerald-300">
             <Check className="inline w-4 h-4 mr-1" />
-            Azonosítva: {done}. A Jellyfin a háttérben tölti le a plakátot és az adatokat, pár másodperc múlva frissül a lista.
+            Azonosítva: {done}. A Jellyfin a háttérben tölti le az adatokat{kind === 'Series' ? ' (az epizódokét is)' : ''}, pár perc múlva frissül a lista.
           </p>
         ) : (
           <>
@@ -105,6 +107,9 @@ export default function IdentifyModal({ item, kind, connection, onClose, onDone 
               </button>
             </div>
             <p className="text-[11px] text-slate-500">Írhatsz TMDB-azonosítót (pl. 12345) vagy IMDb-azonosítót (pl. tt0123456) is.</p>
+            {busy && results && (
+              <p className="text-xs text-brand-300">Azonosítás folyamatban… sorozatnál ez akár percekig is eltarthat, ne zárd be.</p>
+            )}
             {error && <p className="text-xs text-rose-400">{error}</p>}
             {results && results.length === 0 && (
               <p className="text-xs text-slate-400">Nincs találat. Próbáld az eredeti (angol) címmel, év nélkül, vagy azonosítóval.</p>
