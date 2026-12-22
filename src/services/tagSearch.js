@@ -32,7 +32,7 @@ export async function loadTags() {
   return new Map(rows.map((t) => [t.jellyfin_id, t]));
 }
 
-async function invoke(name, body) {
+export async function invoke(name, body) {
   const { data, error } = await supabase.functions.invoke(name, { body });
   if (error) {
     let msg = error.message;

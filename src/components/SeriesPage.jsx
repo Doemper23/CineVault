@@ -526,7 +526,7 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
   const seasonAllPlayed = current ? current.eps.every((e) => e.played) : false;
 
   return (
-    <div className="!mt-0 fixed inset-x-0 top-[calc(4rem+env(safe-area-inset-top))] bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-[39] bg-slate-950 overflow-y-auto" role="dialog" aria-label={series.name}>
+    <div className="!mt-0 fixed inset-x-0 top-[calc(4rem+env(safe-area-inset-top))] bottom-0 z-[39] bg-slate-950 overflow-y-auto" role="dialog" aria-label={series.name}>
       <div className="relative h-44 sm:h-56 bg-slate-900 overflow-hidden">
         {(series.backdropUrl || series.posterUrl) && (
           <img

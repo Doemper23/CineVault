@@ -27,6 +27,7 @@ import {
   LayoutGrid,
   List as ListIcon,
   HardDrive,
+  BookOpen,
 } from 'lucide-react';
 import { BASIC_GENRES, DEMO_MOVIES, JELLYFIN_SORT_OPTIONS } from './data/demoLibrary';
 import {
@@ -72,6 +73,7 @@ import IdentifyModal from './components/IdentifyModal';
 import ListAddSearch from './components/ListAddSearch';
 import DeleteMovieModal from './components/DeleteMovieModal';
 import SeriesPage from './components/SeriesPage';
+import BooksPage from './components/BooksPage';
 import { readLibrary, writeLibrary, readCached, writeCached } from './services/libraryCache';
 import SpecsPage from './components/SpecsPage';
 import { loadCrew, fetchMissingCrew } from './services/crewData';
@@ -161,11 +163,12 @@ export default function App() {
     baseUrl: '',
   });
   const [isServerModalOpen, setIsServerModalOpen] = useState(false);
-  // Filmek / Sorozatok kapcsoló: csak akkor jelenik meg, ha a szerveren van sorozat.
+  // Filmek / Sorozatok / Könyvek kapcsoló: a sorozat csak akkor választható, ha a szerveren van, a könyv belépés után.
   const [seriesCount, setSeriesCount] = useState(readSeriesCount);
   const [mediaMode, setMediaMode] = useState(() => {
     try {
-      return localStorage.getItem('dometeka.mediaMode') === 'series' ? 'series' : 'movies';
+      const m = localStorage.getItem('dometeka.mediaMode');
+      return m === 'series' || m === 'books' ? m : 'movies';
     } catch {
       return 'movies';
     }
@@ -271,6 +274,13 @@ export default function App() {
   const [authChecked, setAuthChecked] = useState(false);
 
   const [sbUser, setSbUser] = useState(null);
+  const booksMode = mediaMode === 'books' && Boolean(sbUser);
+  const movieMode = !seriesMode && !booksMode;
+  const mediaModes = [
+    ['movies', 'Filmek', Film, movieMode],
+    ...(connection.mode === 'live' && seriesCount > 0 ? [['series', 'Sorozatok', Tv, seriesMode]] : []),
+    ...(sbUser ? [['books', 'Könyvek', BookOpen, booksMode]] : []),
+  ];
   const [tagMap, setTagMap] = useState(new Map());
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
@@ -1403,7 +1413,7 @@ export default function App() {
             className="flex items-center gap-2.5 cursor-pointer"
           >
             <img src="/icon.svg" alt="" className="w-9 h-9 rounded-xl shadow-lg shadow-violet-500/30" />
-            <div>
+            <div className="max-[399px]:hidden">
               <h1 className="text-base sm:text-lg font-extrabold tracking-tight text-white leading-none">
                 <span className="bg-gradient-to-r from-blue-400 to-violet-400 bg-clip-text text-transparent">Dömetéka</span>
               </h1>
@@ -1413,23 +1423,18 @@ export default function App() {
             </div>
           </div>
 
-          {connection.mode === 'live' && seriesCount > 0 && (
+          {mediaModes.length > 1 && (
             <div
               role="group"
-              aria-label="Filmek vagy sorozatok"
-              className="relative grid grid-cols-2 rounded-full bg-slate-900 border border-slate-700 p-0.5 text-[11px] font-semibold shrink-0"
+              aria-label="Filmek, sorozatok vagy könyvek"
+              className="relative flex rounded-full bg-slate-900 border border-slate-700 p-0.5 text-[11px] font-semibold shrink-0"
             >
               <span
                 aria-hidden="true"
-                className={`absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-full bg-gradient-to-r from-blue-500 to-violet-600 shadow transition-transform duration-200 ${
-                  seriesMode ? 'translate-x-full' : ''
-                }`}
+                className="absolute top-0.5 bottom-0.5 left-0.5 w-8 rounded-full bg-gradient-to-r from-blue-500 to-violet-600 shadow transition-transform duration-200"
+                style={{ transform: `translateX(${mediaModes.findIndex((m) => m[3]) * 100}%)` }}
               />
-              {[
-                ['movies', 'Filmek', Film],
-                ['series', 'Sorozatok', Tv],
-              ].map(([id, label, Icon]) => {
-                const on = (id === 'series') === seriesMode;
+              {mediaModes.map(([id, label, Icon, on]) => {
                 return (
                   <button
                     key={id}
@@ -1456,7 +1461,7 @@ export default function App() {
                 {libraryStatus}
               </span>
             )}
-            {movies.length > 0 && !seriesMode && (
+            {movies.length > 0 && movieMode && (
               <>
                 <button
                   type="button"
@@ -1568,8 +1573,9 @@ export default function App() {
       )}
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 pt-[calc(5rem+env(safe-area-inset-top))] pb-[calc(6rem+env(safe-area-inset-bottom))]">
+        {booksMode && <BooksPage key={sbUser.id} showToast={showToast} />}
         {seriesMode && <SeriesPage conn={connection} showToast={showToast} onOpenSubtitles={setSubtitleMovie} refreshNonce={seriesRefreshNonce} />}
-        {!seriesMode && activeTab === 'library' && (
+        {movieMode && activeTab === 'library' && (
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row gap-2.5">
               <div className="relative flex-1">
@@ -1742,7 +1748,7 @@ export default function App() {
           </div>
         )}
 
-        {!seriesMode && activeTab === 'advanced' && (
+        {movieMode && activeTab === 'advanced' && (
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row gap-2.5">
               <div className="relative flex-1">
@@ -1907,7 +1913,7 @@ export default function App() {
           </div>
         )}
 
-        {!seriesMode && activeTab === 'lists' && (
+        {movieMode && activeTab === 'lists' && (
           <div className="space-y-5">
             {storageBanner}
             <div className="flex items-center justify-between gap-2">
@@ -1939,7 +1945,7 @@ export default function App() {
           </div>
         )}
 
-        {!seriesMode && activeTab === 'specs' && (
+        {movieMode && activeTab === 'specs' && (
           <SpecsPage
             movies={movies}
             specsMap={specsMap}
@@ -1953,7 +1959,7 @@ export default function App() {
           />
         )}
 
-        {!seriesMode && activeTab === 'watchlist' && (
+        {movieMode && activeTab === 'watchlist' && (
           <div className="space-y-4">
             {storageBanner}
             <div className="flex items-center justify-between">
@@ -2062,7 +2068,7 @@ export default function App() {
         )}
       </main>
 
-      {!seriesMode && (
+      {movieMode && (
       <nav className="fixed bottom-0 inset-x-0 z-40 h-[4.5rem] box-content pb-[env(safe-area-inset-bottom)] bg-slate-950/95 backdrop-blur-xl border-t border-slate-800/90">
         <div className="max-w-2xl mx-auto h-full px-2 py-1.5 grid grid-cols-5 gap-1">
           {[
@@ -2107,7 +2113,7 @@ export default function App() {
       </nav>
       )}
 
-      {!seriesMode && activeTab === 'lists' && activeCustomList && (
+      {movieMode && activeTab === 'lists' && activeCustomList && (
         <div className="fixed inset-0 z-[45] bg-slate-950 overflow-y-auto" role="dialog" aria-label={activeCustomList.name}>
           <div className="max-w-7xl mx-auto px-4 py-4 pb-10">
             <div className="flex justify-end mb-2">

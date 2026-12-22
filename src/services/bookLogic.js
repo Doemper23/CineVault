@@ -1,0 +1,91 @@
+// A könyvkönyvtár tiszta logikája (nincs hálózat, node --test futtatja).
+// A műfajlista a dometeka-books Edge Function listájával egyezzen.
+export const BOOK_GENRES = [
+  'Szépirodalom', 'Klasszikus', 'Sci-fi', 'Fantasy', 'Krimi', 'Thriller', 'Horror', 'Romantikus', 'Történelmi', 'Kaland',
+  'Humor', 'Vers', 'Dráma', 'Gyerek', 'Ifjúsági', 'Szuperhős', 'Manga', 'Életrajz', 'Történelem', 'Társadalom', 'Tudomány',
+  'Filozófia', 'Pszichológia', 'Önfejlesztés', 'Üzlet', 'Művészet', 'Film és zene', 'Gasztro', 'Utazás', 'Sport', 'Egyéb',
+];
+export const STATUSES = { none: 'Nincs elkezdve', started: 'Megkezdve', finished: 'Befejezve' };
+export const KINDS = { book: 'Könyv', comic: 'Képregény' };
+
+export const emptyBook = () => ({
+  kind: 'book', title: '', author_last: '', author_first: '', contributors: '', language: '', genres: [],
+  status: 'none', note: '', year: null, cover_url: '',
+});
+
+// "SZERB, Antal" / "DICK, Philip K"
+export const formatAuthor = (b) => [b.author_last?.toLocaleUpperCase('hu'), b.author_first].filter(Boolean).join(', ');
+
+const ARTICLES = { hu: /^(az?|egy)\s+/i, en: /^(the|an?)\s+/i, de: /^(der|die|das|ein|eine)\s+/i, fr: /^(les?|la|une?)\s+|^l['’]/i };
+// Könyvtári szokás szerint a cím eleji névelő nem számít a sorrendben.
+const titleKey = (b) => b.title.replace(ARTICLES[b.language] || /$^/, '');
+const cmp = (a, b) => a.localeCompare(b, 'hu', { sensitivity: 'base', numeric: true });
+const byTitle = (a, b) => cmp(titleKey(a), titleKey(b));
+const authorKey = (b) => b.author_last || b.author_first;
+const byAuthor = (a, b) => cmp(authorKey(a), authorKey(b)) || cmp(a.author_first, b.author_first) || byTitle(a, b);
+
+export function visibleBooks(books, { q = '', kind = '', language = '', genre = '', status = '', sort = 'author', desc = false } = {}) {
+  const words = fold(q).split(' ').filter(Boolean);
+  const dir = desc ? -1 : 1;
+  return books
+    .filter((b) => {
+      if ((kind && b.kind !== kind) || (language && b.language !== language) || (status && b.status !== status)) return false;
+      if (genre && !b.genres.includes(genre)) return false;
+      const hay = fold(`${b.title} ${b.author_last} ${b.author_first} ${b.contributors}`);
+      return words.every((w) => hay.includes(w));
+    })
+    .sort((a, b) => {
+      // A szerző nélküli kötetek mindkét irányban a lista végére kerülnek.
+      if (sort === 'author' && !authorKey(a) !== !authorKey(b)) return authorKey(a) ? -1 : 1;
+      return dir * (sort === 'title' ? byTitle(a, b) || byAuthor(a, b) : byAuthor(a, b));
+    });
+}
+
+export const fold = (s) =>
+  String(s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+export const findDuplicate = (book, library) =>
+  library.find((b) => fold(b.title) === fold(book.title) && fold(b.author_last) === fold(book.author_last)) || null;
+
+// "Philip K. Dick" => Dick | Philip K; "Szerb, Antal" => Szerb | Antal. Vessző nélkül a nyugati sorrendet feltételezi.
+export function splitName(name) {
+  const s = String(name || '').trim();
+  if (s.includes(',')) {
+    const [last, ...rest] = s.split(',');
+    return { author_last: last.trim(), author_first: rest.join(',').trim() };
+  }
+  const parts = s.replace(/\.(?=\s|$)/g, '').split(/\s+/);
+  return { author_last: parts.pop() || '', author_first: parts.join(' ') };
+}
+
+const MARC = { hun: 'hu', eng: 'en', ger: 'de', fre: 'fr', spa: 'es', ita: 'it', jpn: 'ja', rus: 'ru', lat: 'la', pol: 'pl', cze: 'cs', slo: 'sk', rum: 'ro' };
+
+// Egy Open Library-találat a saját mezőinkre fordítva (a kiadás adatai elsőbbséget élveznek a műével szemben).
+export function fromCatalog(doc) {
+  const ed = doc.editions?.docs?.[0] || {};
+  const cover = ed.cover_i || doc.cover_i;
+  const langs = ed.language || (doc.language?.length === 1 ? doc.language : []);
+  return {
+    title: ed.title || doc.title || '',
+    workTitle: doc.title || '',
+    authors: doc.author_name || [],
+    year: doc.first_publish_year || null,
+    language: MARC[langs[0]] || '',
+    cover_url: cover > 0 ? `https://covers.openlibrary.org/b/id/${cover}-M.jpg` : '',
+  };
+}
+
+// Csak akkor "megtalált", ha a cím és (ha ismert) a szerző vezetékneve is egyezik.
+export function pickMatch(book, hits) {
+  const want = fold(book.title);
+  const last = fold(book.author_last);
+  return (
+    hits.find((h) => {
+      const exact = [h.title, h.workTitle].some((t) => fold(t) === want);
+      if (!last) return exact;
+      const authorOk = h.authors.some((a) => ` ${fold(a)} `.includes(` ${last} `));
+      const near = [h.title, h.workTitle].map(fold).some((t) => t.length >= 4 && want.length >= 4 && (t.startsWith(`${want} `) || want.startsWith(`${t} `)));
+      return authorOk && (exact || near);
+    }) || null
+  );
+}
