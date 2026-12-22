@@ -3,10 +3,13 @@ import { ArrowDownAZ, ArrowUpAZ, BookOpen, Camera, Check, ChevronDown, Download,
 import { BOOK_GENRES, KINDS, STATUSES, emptyBook, formatAuthor, visibleBooks } from '../services/bookLogic';
 import { addBooks, deleteBook, loadBooks, patchBook, updateBook } from '../services/booksData';
 import { syncBooks } from '../services/bookSync';
+import { searchMore } from '../services/catalog';
 import { downloadExcel, downloadGoodreads } from '../services/bookExport';
 import BookForm, { PRIMARY, SECONDARY, Sheet, languageName } from './BookForm';
 import BookScanModal from './BookScanModal';
 
+const SOURCES = { google: 'Google Books', moly: 'Moly', gcd: 'Grand Comics Database', wikidata: 'Wikidata' };
+const sourceNames = (ids) => ids.map((id) => SOURCES[id] || id).join(', ');
 const STATUS_ICONS = [
   ['started', BookOpen, 'bg-amber-400/20 text-amber-300'],
   ['finished', Check, 'bg-emerald-400/20 text-emerald-300'],
@@ -193,7 +196,7 @@ export default function BooksPage({ showToast }) {
     stopped.current = false;
     setCorrections([]);
     setSync({ done: 0, total: list.length });
-    const { wikiFailed } = await syncBooks(
+    const { missing, down } = await syncBooks(
       list,
       (book, { matched, changes, failed }) => {
         setSync({ done: ++n.done, total: list.length });
@@ -205,7 +208,8 @@ export default function BooksPage({ showToast }) {
           saves.push(patch(book.id, Object.assign({}, ...fills.map((c) => c.patch))).then(() => n.filled++, () => n.failed++));
         }
       },
-      () => closed.current || stopped.current
+      () => closed.current || stopped.current,
+      searchMore
     );
     await Promise.all(saves);
     if (closed.current) return;
@@ -213,7 +217,7 @@ export default function BooksPage({ showToast }) {
     setCorrections(review);
     setReviewing(review.length > 0);
     showToast(
-      `${n.done} kötetből ${n.matched} egyezett, ${n.filled} kiegészült.${n.failed ? ` ${n.failed} kötetnél hiba volt, próbáld újra.` : ''}${wikiFailed ? ' A Wikidata most nem volt elérhető.' : ''}`
+      `${n.done} kötetből ${n.matched} egyezett, ${n.filled} kiegészült.${n.failed ? ` ${n.failed} kötetnél hiba volt, próbáld újra.` : ''}${down.length ? ` Hibát adott: ${sourceNames(down)}.` : ''}${missing.length ? ` Kulcs nélkül kimaradt: ${sourceNames(missing)}.` : ''}`
     );
   };
   const applyCorrections = async (list) => {

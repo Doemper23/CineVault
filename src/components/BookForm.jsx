@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowLeftRight, Search, Trash2, X } from 'lucide-react';
 import { BOOK_GENRES, KINDS, STATUSES, findDuplicate, splitName } from '../services/bookLogic';
+import { searchMore } from '../services/catalog';
 import { searchCatalog, searchEditions } from '../services/openLibrary';
 
 export const FIELD =
@@ -79,14 +80,19 @@ export default function BookForm({ initial, library, onSave, onDelete, onClose }
   const search = () =>
     run('search', async () => {
       setFound(null);
+      const { editions: more } = await searchMore(b);
       if (!byEdition) {
-        const hits = await searchCatalog(b);
-        return setFound({ hits, note: hits.length ? '' : 'Az Open Library nem ismeri. A kötet így is menthető.' });
+        const found = await searchCatalog(b).catch((e) => {
+          if (!more.length) throw e;
+          return [];
+        });
+        const hits = [...more.slice(0, 6), ...found];
+        return setFound({ hits, note: hits.length ? '' : 'Egyik katalógus sem ismeri. A kötet így is menthető.' });
       }
-      const { exact, editions } = await searchEditions(b);
+      const { exact, editions } = await searchEditions(b, more);
       setFound({
         hits: editions,
-        note: exact ? 'Ezek a kiadások egyeznek a megadott adatokkal.' : editions.length ? 'Pontos egyezés nincs. A legközelebbi kiadások:' : 'Ezt a kiadást az Open Library nem ismeri. Az adatok így is menthetők.',
+        note: exact ? 'Ezek a kiadások egyeznek a megadott adatokkal.' : editions.length ? 'Pontos egyezés nincs. A legközelebbi kiadások:' : 'Ezt a kiadást egyik katalógus sem ismeri. Az adatok így is menthetők.',
       });
     });
   // A beírt szerzőt nem írja felül: a katalógus névsorrendje magyar szerzőknél bizonytalan.
@@ -169,7 +175,7 @@ export default function BookForm({ initial, library, onSave, onDelete, onClose }
               <button key={i} type="button" onClick={() => applyHit(h)} className="text-left rounded-lg border border-slate-700 hover:border-brand-500 bg-slate-950 p-2 min-w-0">
                 {h.cover_url ? <img src={h.cover_url} alt="" className="w-full aspect-[2/3] object-cover rounded mb-1.5" /> : <span className="block w-full aspect-[2/3] rounded mb-1.5 bg-slate-800" />}
                 <span className="block text-[11px] font-semibold text-white leading-tight">{h.title}</span>
-                <span className="block text-[10px] text-slate-400">{(byEdition ? [h.publisher, h.edition_year, h.language && languageName(h.language)] : [h.authors[0], h.year]).filter(Boolean).join(' · ')}</span>
+                <span className="block text-[10px] text-slate-400">{(byEdition ? [h.publisher, h.edition_year, h.language && languageName(h.language)] : [h.authors[0], h.year || h.edition_year]).filter(Boolean).join(' · ')}</span>
               </button>
             ))}
           </div>

@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { emptyBook } from './bookLogic.js';
-import { isTypo, matchWikidata, proposals, splitWikiName, toGenres } from './bookSync.js';
+import { isTypo, matchWikidata, pickEditions, proposals, splitWikiName, toGenres } from './bookSync.js';
 import { goodreadsCsv } from './bookExport.js';
+import { fromGcd, fromGoogle, fromMoly } from '../../supabase/functions/dometeka-catalog/sources.js';
 
 const book = (p) => ({ ...emptyBook(), id: 1, ...p });
 const none = { works: [], editions: [] };
@@ -66,4 +67,35 @@ test('Goodreads CSV: idézőjel, sortörés, polc, ISBN', () => {
   assert.ok(head.startsWith('Book Id,Title,Author,Author l-f,Additional Authors,ISBN,ISBN13'));
   assert.ok(row.startsWith(',"A ""nagy"", könyv",Antal Szerb,"Szerb, Antal",,,9789630700000,'));
   assert.ok(row.includes(',read,"Jó\nvolt",') && row.includes('2026/12/22'));
+});
+
+test('külső katalógus: más szerzőt kizár, elírt szerzőt javít mindkét névsorrendnél', () => {
+  const g = (p) => ({ ...fromGoogle({ volumeInfo: { title: 'Ismeretlen Budapestek', authors: ['Hatos Pál'], language: 'hu', imageLinks: { thumbnail: 'http://books.google.com/x?id=1&edge=curl' }, industryIdentifiers: [{ type: 'ISBN_10', identifier: '9631234567' }, { type: 'ISBN_13', identifier: '9789631234567' }] } }), ...p });
+  assert.equal(g().isbn, '9789631234567');
+  assert.equal(g().cover_url, 'https://books.google.com/x?id=1');
+  const b = book({ title: 'Ismeretlen Budapestek', author_last: 'Hatoa', author_first: 'Pál', language: 'hu' });
+  for (const authors of [['Hatos Pál'], ['Pál Hatos']]) {
+    const { editions, near } = pickEditions(b, [g({ authors })]);
+    const changes = proposals(b, null, { works: [], editions, author: near.authors.map((en) => ({ en })) });
+    assert.deepEqual(get(changes, 'Szerző').patch, { author_last: 'Hatos', author_first: 'Pál' });
+    assert.equal(get(changes, 'Borító').to, 'https://books.google.com/x?id=1');
+  }
+  assert.equal(pickEditions({ ...b, author_last: 'Kovács' }, [g()]).editions.length, 0);
+  assert.equal(pickEditions({ ...b, author_last: '' }, [g()]).editions.length, 0);
+  assert.equal(pickEditions({ ...b, author_last: '', isbn: '978-963-123-456-7' }, [g()]).editions.length, 1);
+});
+
+test('GCD: író, ISBN és kötetszám', () => {
+  const e = fromGcd(
+    { number: '2', key_date: '2010-10-00', isbn: '978-1-4012-2799-9', indicia_publisher: 'DC Comics', cover: 'https://files1.comics.org/a.jpg', story_set: [{ type: 'cover', script: 'None' }, { type: 'comic story', script: 'Neil Gaiman (credited); Neil Gaiman', genre: 'fantasy' }] },
+    { name: 'The Sandman', language: 'en', active_issues: ['1', '2'] }
+  );
+  assert.equal(e.title, 'The Sandman 2.');
+  assert.deepEqual([e.authors, e.isbn, e.edition_year], [['Neil Gaiman'], '9781401227999', 2010]);
+});
+
+test('Moly: relatív borítócím és kiadások', () => {
+  const [work, ed] = fromMoly({ title: 'Anansi fiúk', authors: [{ name: 'Neil Gaiman' }], cover: '/system/a.jpg', tags: [{ name: 'fantasy' }] }, [{ isbn: '9789630790000', year: 2006, publisher: 'Szukits', cover: '/system/b.jpg' }]);
+  assert.equal(work.cover_url, 'https://moly.hu/system/a.jpg');
+  assert.deepEqual([ed.publisher, ed.edition_year, ed.isbn], ['Szukits', 2006, '9789630790000']);
 });

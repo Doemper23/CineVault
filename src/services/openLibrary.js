@@ -53,15 +53,15 @@ export const findByTitleOnly = async (book) => (await searchTitle(book.title, ''
 // shortcut: művenként az első 1000 kiadás, lapozni akkor kell, ha egy könyvnek ennél több van
 export const editionsOf = async (work) => ((await get(`${work.key}/editions.json?limit=1000`)).entries || []).map(fromEdition);
 
-// A megadott kiadó és kiadási év szerinti példány: { exact, editions }.
-export async function searchEditions(book) {
+// A megadott kiadó és kiadási év szerinti példány: { exact, editions }. Az extra a többi katalógus kiadásai.
+export async function searchEditions(book, extra = []) {
   const { matches } = await findWorks(book);
   const editions = [];
   // Ugyanaz a mű többször is szerepelhet a katalógusban, ezért az első három egyező művet nézi meg.
   for (const w of matches.slice(0, 3)) {
     editions.push(...(await editionsOf(w)).map((e) => ({ ...e, authors: w.authors, year: w.year })));
   }
-  return rankEditions(book, editions);
+  return rankEditions(book, [...editions, ...extra]);
 }
 
 export async function matchAll(books, onResult, isCancelled) {

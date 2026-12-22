@@ -1,6 +1,6 @@
 // Adatbázis-frissítés: a könyvtár összevetése a Wikidatával (magyar címek is) és az Open Libraryvel.
 // Az egyezést és a javaslatokat kód adja, nem AI. Semmit nem ment: a javaslatokat a felület mutatja meg és alkalmazza.
-import { BOOK_GENRES, KINDS, fold, formatAuthor, rankEditions, splitName, titleVariants } from './bookLogic.js';
+import { BOOK_GENRES, KINDS, fold, formatAuthor, cleanIsbn, pickMatches, rankEditions, splitName, titleVariants, volumeOf } from './bookLogic.js';
 import { editionsOf, findByTitleOnly, findWorks } from './openLibrary.js';
 
 /* ---------- egyezés ---------- */
@@ -72,6 +72,27 @@ export function toGenres(subjects) {
 }
 const isComic = (list) => list.some((s) => /^(comics?|graphic novels?|manga|comic book|comic strip|comics & graphic novels)\b/i.test(s));
 
+/* ---------- külső katalógusok találatai ---------- */
+// editions: cím és szerző (vagy ISBN) szerint egyező kiadások; near: elírt szerzőnévnél a pontos című találat.
+export function pickEditions(book, list) {
+  const isbn = cleanIsbn(book.isbn);
+  const byIsbn = isbn ? list.filter((e) => cleanIsbn(e.isbn) === isbn) : [];
+  if (byIsbn.length) return { editions: byIsbn, near: null };
+  // Szerző nélkül a cím önmagában kevés, ott csak az ISBN számít.
+  if (!book.author_last) return { editions: [], near: null };
+  const volume = volumeOf(book.title);
+  for (const title of titleVariants(book)) {
+    const editions = pickMatches({ ...book, title, volume }, list);
+    if (editions.length) return { editions, near: null };
+  }
+  const exact = list.filter((e) => fold(e.title) === fold(book.title));
+  // A GCD-ben a magyar füzeteknél gyakran nincs kitöltve az író.
+  const comics = exact.filter((e) => e.source === 'gcd' && !e.authors.length && e.language === book.language);
+  if (comics.length) return { editions: comics, near: null };
+  const near = exact.find((e) => nearAuthor(book, e.authors.map((en) => ({ en }))));
+  return { editions: near ? [near] : [], near: near || null };
+}
+
 /* ---------- javaslatok ---------- */
 // wiki: a Wikidata-egyezés vagy null; ol: { works, editions } az Open Libraryből.
 export function proposals(book, wiki, ol) {
@@ -85,11 +106,14 @@ export function proposals(book, wiki, ol) {
   const wrong = book.author_last && authors.length && !sameAuthor(book, authors) ? nearAuthor(book, authors) : null;
   const author = !book.author_last && !book.author_first ? authors[0] : wrong;
   if (author) {
-    const name = splitWikiName(author);
+    // Javításnál a hibás vezetéknévre hasonlító szó a vezetéknév: a katalógusok névsorrendje magyar szerzőnél eltérő.
+    const words = (author.hu || author.en).split(/[\s,]+/).filter(Boolean);
+    const last = wrong && words.find((w) => isTypo(w, book.author_last));
+    const name = last ? { author_last: last, author_first: words.filter((w) => w !== last).join(' ') } : splitWikiName(author);
     add('Szerző', name, formatAuthor(book), formatAuthor(name));
   }
 
-  const subjects = ol.works.flatMap((w) => w.subjects || []);
+  const subjects = [...ol.works, ...ol.editions].flatMap((x) => x.subjects || []);
   if (book.kind === 'book' && (isComic(wiki?.classes || []) || isComic(subjects))) add('Típus', { kind: 'comic' }, KINDS.book, KINDS.comic);
 
   // A Wikidata műfajai kézzel gondozottak, ezért kiegészíthetnek; az Open Library vegyes témaszavai csak üres mezőt töltenek.
@@ -218,8 +242,9 @@ export async function matchWikidata(books) {
 }
 
 /* ---------- a teljes frissítés ---------- */
-// onResult(book, { matched, changes, failed }) könyvenként; a Wikidata hibája után az Open Libraryvel még folytatja.
-export async function syncBooks(books, onResult, isCancelled) {
+// onResult(book, { matched, changes, failed }) könyvenként; a Wikidata hibája után a többi forrással még folytatja.
+// searchMore: a szerveroldali katalógusok keresője (catalog.js).
+export async function syncBooks(books, onResult, isCancelled, searchMore) {
   let wiki = new Map();
   let wikiFailed = false;
   try {
@@ -227,8 +252,11 @@ export async function syncBooks(books, onResult, isCancelled) {
   } catch {
     wikiFailed = true;
   }
+  const missing = new Set();
+  const down = new Set();
   for (const b of books) {
-    if (isCancelled()) return { wikiFailed };
+    if (isCancelled()) break;
+    const more = searchMore(b);
     const w = wiki.get(b.id) || null;
     const ol = { works: [], editions: [] };
     let failed = false;
@@ -248,8 +276,14 @@ export async function syncBooks(books, onResult, isCancelled) {
     } catch {
       failed = true;
     }
-    if (isCancelled()) return { wikiFailed };
-    onResult(b, { matched: Boolean(w || ol.works.length), changes: proposals(b, w, ol), failed });
+    const extra = await more;
+    extra.missing.forEach((s) => missing.add(s));
+    extra.failed.forEach((s) => down.add(s));
+    ol.editions.push(...extra.editions);
+    if (extra.near) ol.author ||= extra.near.authors.map((en) => ({ en }));
+    if (isCancelled()) break;
+    onResult(b, { matched: Boolean(w || ol.works.length || extra.editions.length), changes: proposals(b, w, ol), failed });
   }
-  return { wikiFailed };
+  if (wikiFailed) down.add('wikidata');
+  return { missing: [...missing], down: [...down] };
 }
