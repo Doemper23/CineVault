@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { X, Star, Globe, Tag, Plus, Check, Eye, ExternalLink, Play, MonitorPlay, Volume2, Subtitles, Trash2 } from 'lucide-react';
+import { X, Star, Globe, Tag, Plus, Check, Eye, ExternalLink, Play, MonitorPlay, Volume2, Subtitles, Trash2, Search } from 'lucide-react';
 import { directorsOf } from '../services/jellyfinApi';
 import SimilarMovies from './SimilarMovies';
 import FitBadge from './FitBadge';
@@ -209,6 +209,7 @@ export default function MovieDetailModal({
   loadTechSpecs,
   onDelete,
   onOpenSubtitles,
+  onIdentify,
   specsNonce = 0,
   allMovies,
   onSelectMovie,
@@ -280,7 +281,7 @@ export default function MovieDetailModal({
               Lejátszás
             </a>
           )}
-          <div className="grid grid-cols-4 gap-2">
+          <div className={`grid ${onIdentify ? 'grid-cols-5' : 'grid-cols-4'} gap-2`}>
             <ActionButton
               label={movie.played ? 'Látva' : 'Nem látott'}
               active={movie.played}
@@ -298,6 +299,11 @@ export default function MovieDetailModal({
             ) : (
               <span />
             )}
+            {onIdentify && !String(movie.id).startsWith('demo-') ? (
+              <ActionButton label="Azonosítás" onClick={() => onIdentify(movie)} icon={<Search className="w-5 h-5" />} />
+            ) : onIdentify ? (
+              <span />
+            ) : null}
             {jellyfinUrl ? (
               <ActionButton label="Jellyfin" href={jellyfinUrl} icon={<ExternalLink className="w-5 h-5" />} />
             ) : (

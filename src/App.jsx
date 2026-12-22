@@ -68,6 +68,7 @@ import SlotMachineModal from './components/SlotMachineModal';
 import StatsModal from './components/StatsModal';
 import BulkDeleteModal from './components/BulkDeleteModal';
 import SubtitleSearchModal from './components/SubtitleSearchModal';
+import IdentifyModal from './components/IdentifyModal';
 import ListAddSearch from './components/ListAddSearch';
 import DeleteMovieModal from './components/DeleteMovieModal';
 import SeriesPage from './components/SeriesPage';
@@ -793,6 +794,7 @@ export default function App() {
 
   const [addListMovie, setAddListMovie] = useState(null);
   const [detailMovie, setDetailMovie] = useState(null);
+  const [identifyMovie, setIdentifyMovie] = useState(null);
 
   const [aiPrompt, setAiPrompt] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
@@ -2305,11 +2307,21 @@ export default function App() {
         loadTechSpecs={techSpecsLoader}
         onDelete={setDeleteTarget}
         onOpenSubtitles={connection.mode === 'live' ? setSubtitleMovie : null}
+        onIdentify={connection.mode === 'live' ? setIdentifyMovie : null}
         specsNonce={specsNonce}
         allMovies={movies}
         onSelectMovie={setDetailMovie}
       />
 
+      {identifyMovie && (
+        <IdentifyModal
+          item={identifyMovie}
+          kind="Movie"
+          connection={connection}
+          onClose={() => setIdentifyMovie(null)}
+          onDone={() => setTimeout(reloadLibrary, 4000)}
+        />
+      )}
       {subtitleMovie && (
         <SubtitleSearchModal
           movie={subtitleMovie}

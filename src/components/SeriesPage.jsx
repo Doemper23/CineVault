@@ -16,6 +16,7 @@ import {
 } from '../services/jellyfinApi';
 import { loadHarmontownWiki, matchWikiEpisode } from '../services/harmontownWiki';
 import RenamePlanModal from './RenamePlanModal';
+import IdentifyModal from './IdentifyModal';
 import { readSeriesList, writeSeriesList, readEpisodes, writeEpisodes, readEnglish, writeEnglish, applyEnglish } from '../services/seriesCache';
 import { supabase } from '../services/supabaseClient';
 
@@ -298,7 +299,8 @@ function EpisodeRow({ ep, onToggle, playUrl, onSubtitles, onSaveGuests, suggesti
   );
 }
 
-function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOpenSubtitles }) {
+function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOpenSubtitles, onIdentified }) {
+  const [identifyOpen, setIdentifyOpen] = useState(false);
   const [episodes, setEpisodes] = useState(() => readEpisodes(series.id));
   const [people, setPeople] = useState(null);
   const [error, setError] = useState('');
@@ -554,6 +556,22 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
             .filter(Boolean)
             .join(' · ')}
         </p>
+        <button
+          type="button"
+          onClick={() => setIdentifyOpen(true)}
+          className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-slate-700 hover:border-brand-500/60 px-2.5 py-1 text-xs text-slate-300"
+        >
+          <Search className="w-3.5 h-3.5" /> Azonosítás
+        </button>
+        {identifyOpen && (
+          <IdentifyModal
+            item={series}
+            kind="Series"
+            connection={conn}
+            onClose={() => setIdentifyOpen(false)}
+            onDone={onIdentified}
+          />
+        )}
         {series.overview && <p className="mt-3 text-sm text-slate-300 leading-relaxed">{series.overview}</p>}
         {people && (people.creators.length > 0 || people.actors.length > 0) && (
           <div className="mt-3 space-y-1 text-xs leading-relaxed">
@@ -680,6 +698,19 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
   );
 }
 
+// Műfaj-kategóriák: a Jellyfin műfajai, plusz mindig jelen lévő "Anime" és "Food" (gasztro). A TMDb nem ad Food műfajt,
+// ezért a címkékből, a műfajokból és a leírásból következtetjük (shortcut: kulcsszavas találgatás, a Jellyfinben javítható a műfaj).
+const FOOD_RE = /\b(food|cooking|cook|culinary|cuisine|gastro\w*|chef|baking|bake|restaurant|kitchen)\b|főz|konyha|étterem|gasztro/i;
+const ANIME_RE = /\banime\b/i;
+function categoriesOf(s) {
+  const cats = new Set((s.genres || []).map((g) => (ANIME_RE.test(g) ? 'Anime' : FOOD_RE.test(g) ? 'Food' : g)));
+  const tags = (s.tags || []).join(' ');
+  const japanese = (s.countries || []).some((c) => /^(JP|Japan)$/i.test(c));
+  if (ANIME_RE.test(tags) || (japanese && cats.has('Animation'))) cats.add('Anime');
+  if (FOOD_RE.test(tags) || (['Reality', 'Documentary', 'Talk'].some((g) => cats.has(g)) && FOOD_RE.test(s.overview || ''))) cats.add('Food');
+  return cats;
+}
+
 export default function SeriesPage({ conn, showToast, onOpenSubtitles, refreshNonce = 0 }) {
   const imgArgs = { baseUrl: conn.baseUrl, accessToken: conn.accessToken };
   const [list, setList] = useState(() => {
@@ -688,6 +719,7 @@ export default function SeriesPage({ conn, showToast, onOpenSubtitles, refreshNo
   });
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
+  const [genre, setGenre] = useState('');
   const [prefs, setPrefs] = useState(readPrefs);
   const [openSeries, setOpenSeries] = useState(null);
   const [planOpen, setPlanOpen] = useState(false);
@@ -796,7 +828,8 @@ export default function SeriesPage({ conn, showToast, onOpenSubtitles, refreshNo
   const visible = useMemo(() => {
     if (!list) return [];
     const q = query.trim().toLowerCase();
-    const arr = q ? list.filter((s) => (s.name + ' ' + (s.localName || '')).toLowerCase().includes(q)) : [...list];
+    let arr = q ? list.filter((s) => (s.name + ' ' + (s.localName || '')).toLowerCase().includes(q)) : [...list];
+    if (genre) arr = arr.filter((s) => categoriesOf(s).has(genre));
     const dir = prefs.desc ? -1 : 1;
     const cmp = {
       name: (a, b) => a.sortName.localeCompare(b.sortName, 'hu', { sensitivity: 'base', numeric: true }),
@@ -805,7 +838,13 @@ export default function SeriesPage({ conn, showToast, onOpenSubtitles, refreshNo
       episodes: (a, b) => a.episodeCount - b.episodeCount,
     }[prefs.sort];
     return arr.sort((a, b) => dir * cmp(a, b) || a.sortName.localeCompare(b.sortName, 'hu'));
-  }, [list, query, prefs]);
+  }, [list, query, prefs, genre]);
+
+  const genreCounts = useMemo(() => {
+    const m = new Map([['Anime', 0], ['Food', 0]]);
+    for (const s of list || []) for (const g of categoriesOf(s)) m.set(g, (m.get(g) || 0) + 1);
+    return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+  }, [list]);
 
   const onUnplayedChange = React.useCallback((id, n) => {
     setList((prev) => (prev ? prev.map((s) => (s.id === id && s.unplayed !== n ? { ...s, unplayed: n } : s)) : prev));
@@ -827,6 +866,20 @@ export default function SeriesPage({ conn, showToast, onOpenSubtitles, refreshNo
           />
         </div>
         <div className="flex gap-2">
+          <div className="relative flex-1 sm:flex-none">
+            <select
+              value={genre}
+              onChange={(e) => setGenre(e.target.value)}
+              aria-label="Műfaj"
+              className="appearance-none w-full rounded-xl bg-slate-900 border border-slate-800 pl-3 pr-8 py-2 text-sm text-slate-100 focus:border-brand-500 focus:outline-none"
+            >
+              <option value="">Minden műfaj</option>
+              {genreCounts.map(([g, n]) => (
+                <option key={g} value={g}>{g === 'Food' ? 'Food / Gasztro' : g} ({n})</option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+          </div>
           <div className="relative flex-1 sm:flex-none">
             <select
               value={prefs.sort}
@@ -898,6 +951,7 @@ export default function SeriesPage({ conn, showToast, onOpenSubtitles, refreshNo
           onUnplayedChange={onUnplayedChange}
           showToast={showToast}
           onOpenSubtitles={onOpenSubtitles}
+          onIdentified={runRefresh}
         />
       )}
     </div>

@@ -305,11 +305,11 @@ export async function syncListToJellyfinCollection({ baseUrl, accessToken, listN
 }
 
 // ---------- Azonosítás (Jellyfin saját metaadat-keresője; admin jog kell) ----------
-export async function remoteSearchMovie({ baseUrl, accessToken, itemId, name, year, tmdbId, imdbId }) {
+export async function remoteSearchMovie({ baseUrl, accessToken, itemId, name, year, tmdbId, imdbId, kind = 'Movie' }) {
   const providerIds = {};
   if (tmdbId) providerIds.Tmdb = String(tmdbId);
   if (imdbId) providerIds.Imdb = String(imdbId);
-  const res = await fetch(`${baseUrl}/Items/RemoteSearch/Movie`, {
+  const res = await fetch(`${baseUrl}/Items/RemoteSearch/${kind}`, {
     method: 'POST',
     headers: clientHeaders(accessToken),
     body: JSON.stringify({
@@ -521,7 +521,7 @@ export async function fetchSeriesList({ baseUrl, accessToken, userId }) {
   const p = new URLSearchParams({
     IncludeItemTypes: 'Series',
     Recursive: 'true',
-    Fields: 'Overview,Genres,PremiereDate,DateCreated,ChildCount,RecursiveItemCount,Status,EndDate,OriginalTitle,ProviderIds',
+    Fields: 'Overview,Genres,PremiereDate,DateCreated,ChildCount,RecursiveItemCount,Status,EndDate,OriginalTitle,ProviderIds,Tags,ProductionLocations',
     SortBy: 'SortName',
     SortOrder: 'Ascending',
     EnableImageTypes: 'Primary,Backdrop',
@@ -541,6 +541,8 @@ export async function fetchSeriesList({ baseUrl, accessToken, userId }) {
     dateCreated: it.DateCreated || '',
     overview: it.Overview || '',
     genres: it.Genres || [],
+    tags: it.Tags || [],
+    countries: it.ProductionLocations || [],
     seasonCount: it.ChildCount || 0,
     episodeCount: it.RecursiveItemCount || 0,
     unplayed: it.UserData?.UnplayedItemCount ?? null,
