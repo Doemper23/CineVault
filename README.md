@@ -9,6 +9,7 @@ Egyetlen felhasználó (Döme) használja.
   (`claude/ecstatic-hypatia-4vbscx`), build: `npm run build` → `dist`, Node 22. A munka külön `claude/…` ágon folyjon,
   és csak jóváhagyás után kerüljön az alapértelmezett ágra.
 - Tartalék: a régi Netlify-oldal (https://cinevault-jellyfin.netlify.app) 2026-12-15-ig marad, utána törölhető. Már nem frissül.
+- **Verziószám** (a név mögött, a `package.json`-ból): minden élesítés előtt `npm version minor --no-git-tag-version` (új funkció), `patch` (javítás) vagy `major` (nagy átalakulás).
 
 ## Jellyfin-továbbító
 - `functions/jellyfin-proxy/[[path]].js` (Pages Function): a `/jellyfin-proxy/*` kéréseket változatlanul továbbítja a
