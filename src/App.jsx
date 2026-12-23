@@ -945,7 +945,7 @@ export default function App() {
   const hasMoreToRender = renderLimit < filteredLibraryMovies.length;
   useEffect(() => {
     const el = sentinelRef.current;
-    if (!el || !hasMoreToRender || activeTab !== 'library') return undefined;
+    if (!el || !hasMoreToRender) return undefined;
     const io = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) setRenderLimit((n) => n + RENDER_CHUNK);
@@ -954,7 +954,7 @@ export default function App() {
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [hasMoreToRender, renderLimit, activeTab]);
+  }, [hasMoreToRender, renderLimit, activeTab, movieMode]);
   const visibleLibraryMovies = useMemo(
     () => filteredLibraryMovies.slice(0, renderLimit),
     [filteredLibraryMovies, renderLimit]
