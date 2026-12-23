@@ -477,6 +477,29 @@ export async function updateItemMetadata({ baseUrl, accessToken, userId, itemId,
   if (!up.ok) throw new Error(`A mentés nem sikerült (${up.status})`);
 }
 
+// Egy epizód áthelyezése a helyes évadba és sorszámra, a TMDb adataival. A zárolás kell: enélkül egy későbbi
+// teljes frissítés a fájlnévből újra a rossz számot olvasná ki.
+export async function placeEpisode({ baseUrl, accessToken, userId, itemId, target }) {
+  let res = await jfFetch(baseUrl, accessToken, `/Items/${itemId}?userId=${encodeURIComponent(userId)}`);
+  if (!res.ok) res = await jfFetch(baseUrl, accessToken, `/Users/${userId}/Items/${itemId}`);
+  if (!res.ok) throw new Error(`Az epizód nem tölthető be (${res.status})`);
+  const item = await res.json();
+  const next = {
+    ...item,
+    ParentIndexNumber: target.season,
+    IndexNumber: target.episode,
+    Name: target.name || item.Name,
+    OriginalTitle: '',
+    Overview: target.overview || '',
+    PremiereDate: target.date ? `${target.date}T00:00:00.0000000Z` : null,
+    ProductionYear: target.date ? Number(target.date.slice(0, 4)) : null,
+    ProviderIds: target.tmdbId ? { Tmdb: String(target.tmdbId) } : {},
+    LockData: true,
+  };
+  const up = await jfFetch(baseUrl, accessToken, `/Items/${itemId}`, { method: 'POST', body: JSON.stringify(next) });
+  if (!up.ok) throw new Error(`A mentés nem sikerült (${up.status})`);
+}
+
 export async function setPosterFromUrl({ baseUrl, accessToken, itemId, imageUrl }) {
   const q = new URLSearchParams({ type: 'Primary', imageUrl });
   const res = await jfFetch(baseUrl, accessToken, `/Items/${itemId}/RemoteImages/Download?${q.toString()}`, { method: 'POST' });
@@ -581,6 +604,7 @@ export async function fetchSeriesEpisodes({ baseUrl, accessToken, userId, series
       baseTitle: baseTitleOf(e.Name, e.OriginalTitle),
       seasonId: e.SeasonId || '',
       seasonNumber: typeof e.ParentIndexNumber === 'number' ? e.ParentIndexNumber : 0,
+      noSeason: typeof e.ParentIndexNumber !== 'number',
       seasonName: e.SeasonName || '',
       number: typeof e.IndexNumber === 'number' ? e.IndexNumber : titleNumberOf(e.Name),
       titleNumber: titleNumberOf(e.Name),

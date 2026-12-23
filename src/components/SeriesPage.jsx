@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pencil, FileText, RefreshCw as RefreshIcon, Subtitles, Search, ArrowDownAZ, ArrowUpAZ, RefreshCw, Tv, Eye, Play, X, ChevronDown, Check } from 'lucide-react';
+import { Pencil, FileText, ListChecks, RefreshCw as RefreshIcon, Subtitles, Search, ArrowDownAZ, ArrowUpAZ, RefreshCw, Tv, Eye, Play, X, ChevronDown, Check } from 'lucide-react';
 import {
   fetchSeriesList,
   fetchSeriesPeople,
@@ -16,6 +16,7 @@ import {
 } from '../services/jellyfinApi';
 import { loadHarmontownWiki, matchWikiEpisode } from '../services/harmontownWiki';
 import RenamePlanModal from './RenamePlanModal';
+import EpisodeAuditModal from './EpisodeAuditModal';
 import IdentifyModal from './IdentifyModal';
 import { readSeriesList, writeSeriesList, readEpisodes, writeEpisodes, readEnglish, writeEnglish, applyEnglish } from '../services/seriesCache';
 import { supabase } from '../services/supabaseClient';
@@ -36,6 +37,10 @@ function readPrefs() {
     return { sort: 'name', desc: false };
   }
 }
+
+// Az évadszám nélküli epizód nem „Különleges” (0. évad), hanem besorolatlan.
+const UNSORTED = 999;
+const seasonOf = (e) => (e.noSeason ? UNSORTED : e.seasonNumber);
 
 const fmtDate = (iso) => {
   if (!iso) return '';
@@ -308,7 +313,7 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
     const cached = readEpisodes(series.id);
     if (!cached) return null;
     const first = cached.find((e) => !e.played) || cached[0];
-    return first ? first.seasonNumber : 0;
+    return first ? seasonOf(first) : 0;
   });
   const args = { baseUrl: conn.baseUrl, accessToken: conn.accessToken, userId: conn.userId, seriesId: series.id };
 
@@ -320,9 +325,9 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
         writeEpisodes(series.id, eps);
         setEpisodes(eps);
         setSeason((cur) => {
-          if (cur !== null && eps.some((e) => e.seasonNumber === cur)) return cur;
+          if (cur !== null && eps.some((e) => seasonOf(e) === cur)) return cur;
           const first = eps.find((e) => !e.played) || eps[0];
-          return first ? first.seasonNumber : 0;
+          return first ? seasonOf(first) : 0;
         });
       })
       .catch((e) => alive && setError(e.message));
@@ -360,15 +365,15 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
     }
     const map = new Map();
     (episodes || []).forEach((e) => {
-      const g = map.get(e.seasonNumber) || { number: e.seasonNumber, name: e.seasonName, eps: [] };
+      const g = map.get(seasonOf(e)) || { number: seasonOf(e), name: e.seasonName, eps: [] };
       g.eps.push(e);
-      map.set(e.seasonNumber, g);
+      map.set(seasonOf(e), g);
     });
     return [...map.values()].sort((a, b) => a.number - b.number);
   }, [episodes, series.name]);
 
   const current = seasons.find((s) => s.number === season) || seasons[0];
-  const seasonLabel = (s) => (s.number === 0 ? 'Különleges' : `${s.number}. évad`);
+  const seasonLabel = (s) => (s.number === UNSORTED ? 'Besorolatlan' : s.number === 0 ? 'Különleges' : `${s.number}. évad`);
 
   const unplayedTotal = (episodes || []).filter((e) => !e.played).length;
   useEffect(() => {
@@ -681,7 +686,7 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
                       ? (e) =>
                           onOpenSubtitles({
                             id: e.id,
-                            name: `${series.name} · ${e.seasonNumber === 0 ? 'Különleges' : `S${String(e.seasonNumber).padStart(2, '0')}`}${
+                            name: `${series.name} · ${e.noSeason ? 'Besorolatlan' : e.seasonNumber === 0 ? 'Különleges' : `S${String(e.seasonNumber).padStart(2, '0')}`}${
                               e.number != null ? `E${String(e.number).padStart(2, '0')}` : ''
                             } – ${e.name}`,
                           })
@@ -723,6 +728,7 @@ export default function SeriesPage({ conn, showToast, onOpenSubtitles, refreshNo
   const [prefs, setPrefs] = useState(readPrefs);
   const [openSeries, setOpenSeries] = useState(null);
   const [planOpen, setPlanOpen] = useState(false);
+  const [auditOpen, setAuditOpen] = useState(false);
 
   useEffect(() => {
     localStorage.setItem(PREF_KEY, JSON.stringify(prefs));
@@ -921,6 +927,15 @@ export default function SeriesPage({ conn, showToast, onOpenSubtitles, refreshNo
           >
             <FileText className="w-4 h-4" />
           </button>
+          <button
+            type="button"
+            onClick={() => setAuditOpen(true)}
+            aria-label="Epizódok ellenőrzése"
+            title="Epizódok azonosításának ellenőrzése az összes sorozatnál"
+            className="inline-flex items-center justify-center w-10 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:border-brand-500/50"
+          >
+            <ListChecks className="w-4 h-4" />
+          </button>
         </div>
       </div>
 
@@ -942,6 +957,7 @@ export default function SeriesPage({ conn, showToast, onOpenSubtitles, refreshNo
         </>
       )}
 
+      {auditOpen && <EpisodeAuditModal conn={conn} onClose={() => setAuditOpen(false)} />}
       {planOpen && <RenamePlanModal conn={conn} onClose={() => setPlanOpen(false)} />}
       {openSeries && (
         <SeriesDetail
