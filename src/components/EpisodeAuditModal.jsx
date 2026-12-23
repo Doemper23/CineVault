@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Download, RefreshCw } from 'lucide-react';
 import { fetchAllItems, placeEpisode } from '../services/jellyfinApi';
 import { auditSeries, epCode, fileOf } from '../services/episodeAudit';
-import { invoke } from '../services/tagSearch';
+import { loadStructure } from '../services/seriesCache';
 import { PRIMARY, SECONDARY, Sheet } from './BookForm';
 
 const toEpisode = (e) => ({
@@ -11,6 +11,7 @@ const toEpisode = (e) => ({
   season: e.ParentIndexNumber ?? null,
   episode: e.IndexNumber ?? null,
   episodeEnd: e.IndexNumberEnd ?? null,
+  minutes: e.RunTimeTicks ? Math.round(e.RunTimeTicks / 600000000) : 0,
   path: e.Path || e.MediaSources?.[0]?.Path || '',
   identified: Object.values(e.ProviderIds || {}).some(Boolean),
 });
@@ -31,18 +32,17 @@ async function runAudit(conn, onProgress, isCancelled) {
       for (let s = queue.shift(); s && !isCancelled(); s = queue.shift()) {
         const tmdbId = s.ProviderIds?.Tmdb || '';
         let seasons = null;
-        let error = tmdbId ? '' : 'A sorozat nincs azonosítva: nyisd meg az adatlapját, és használd az „Azonosítás” gombot.';
-        if (tmdbId) {
-          try {
-            seasons = (await invoke('dometeka-tv-titles', { structure: tmdbId })).seasons;
-            if (!seasons) error = 'A TMDb nem ismeri a sorozat azonosítóját.';
-          } catch {
-            error = 'A TMDb-adatokat nem sikerült letölteni, ezért csak részben ellenőriztem.';
-          }
+        let error = '';
+        const name = s.OriginalTitle || s.Name;
+        try {
+          seasons = await loadStructure({ tmdbId, name, year: s.ProductionYear || 0 });
+          if (!seasons) error = tmdbId ? 'A TMDb nem ismeri a sorozat azonosítóját.' : 'A sorozat nincs azonosítva: nyisd meg az adatlapját, és használd az „Azonosítás” gombot.';
+        } catch {
+          error = 'A TMDb-adatokat nem sikerült letölteni, ezért csak részben ellenőriztem.';
         }
         const episodes = items.filter((e) => e.SeriesId === s.Id).map(toEpisode);
-        const rows = auditSeries(episodes, seasons);
-        if (rows.length || error) out.push({ id: s.Id, name: s.OriginalTitle || s.Name, tmdbId, error, tmdbSeasons: (seasons || []).map((x) => [x.number, x.episodes.length]), episodes: episodes.length, rows });
+        const rows = auditSeries(episodes, seasons, name);
+        if (rows.length || error) out.push({ id: s.Id, name, tmdbId, error, tmdbSeasons: (seasons || []).map((x) => [x.number, x.episodes.length]), episodes: episodes.length, rows });
         onProgress(`Összevetés: ${++done}/${total} sorozat`);
       }
     })
@@ -129,7 +129,7 @@ export default function EpisodeAuditModal({ conn, onClose }) {
           </p>
           {fixes.length > 0 && (
             <>
-              <p className="text-xs text-slate-400">A javítás a Jellyfinben írja át az évadot, a sorszámot, a címet és a leírást, majd zárolja az epizódot, hogy egy frissítés ne rontsa vissza. A fájlokhoz nem nyúl. Előtte töltsd le a listát: abban benne vannak a mostani számok.</p>
+              <p className="text-xs text-slate-400">A Dömetékában a sorrend és a címek e nélkül is a helyükön vannak. Ez a javítás a Jellyfinben (így az Infusében is) írja át az évadot, a sorszámot, a címet és a leírást, majd zárolja az epizódot, hogy egy frissítés ne rontsa vissza. A fájlokhoz nem nyúl. Előtte töltsd le a listát: abban benne vannak a mostani számok.</p>
               <button type="button" onClick={apply} disabled={Boolean(saving) || !chosen.length} className={`w-full ${PRIMARY}`}>
                 {saving ? `Javítás… ${saving}` : `Kijelöltek javítása (${chosen.length})`}
               </button>
@@ -159,7 +159,7 @@ export default function EpisodeAuditModal({ conn, onClose }) {
                       <label className="flex items-start gap-2">
                         {r.target && <input type="checkbox" checked={!off.has(r.ep.id)} onChange={(e) => toggle([r.ep.id], e.target.checked)} className="mt-0.5 w-4 h-4 shrink-0 accent-violet-600" />}
                         <span className="min-w-0">
-                          <span className="block text-slate-300 break-all">{fileOf(r.ep) || r.ep.name}</span>
+                          <span className="block text-slate-300 break-all">{fileOf(r.ep) || r.ep.name}{r.ep.minutes ? ` · ${r.ep.minutes} perc` : ''}</span>
                           <span className="block">{epCode(r.ep.season, r.ep.episode)}{r.target && <span className="text-emerald-300"> → {epCode(r.target.season, r.target.episode)} {r.target.name}</span>}</span>
                           <span className="block text-amber-300/90">{r.problems.join(' · ')}</span>
                         </span>

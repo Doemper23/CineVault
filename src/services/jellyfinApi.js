@@ -589,7 +589,7 @@ export async function fetchSeriesPeople({ baseUrl, accessToken, userId, seriesId
 export async function fetchSeriesEpisodes({ baseUrl, accessToken, userId, seriesId }) {
   const p = new URLSearchParams({
     userId,
-    Fields: 'Overview,People,PremiereDate,RunTimeTicks,DateCreated,OriginalTitle',
+    Fields: 'Overview,People,PremiereDate,RunTimeTicks,DateCreated,OriginalTitle,Path,ProviderIds',
     EnableImageTypes: 'Primary',
     ImageTypeLimit: '1',
     IsMissing: 'false',
@@ -605,6 +605,9 @@ export async function fetchSeriesEpisodes({ baseUrl, accessToken, userId, series
       seasonId: e.SeasonId || '',
       seasonNumber: typeof e.ParentIndexNumber === 'number' ? e.ParentIndexNumber : 0,
       noSeason: typeof e.ParentIndexNumber !== 'number',
+      episodeIndex: e.IndexNumber ?? null,
+      path: e.Path || '',
+      identified: Object.values(e.ProviderIds || {}).some(Boolean),
       seasonName: e.SeasonName || '',
       number: typeof e.IndexNumber === 'number' ? e.IndexNumber : titleNumberOf(e.Name),
       titleNumber: titleNumberOf(e.Name),

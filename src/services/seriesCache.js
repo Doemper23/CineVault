@@ -1,3 +1,5 @@
+import { invoke } from './tagSearch';
+
 // A sorozatlista és a sorozatszám megjegyzése, hogy a Filmek/Sorozatok kapcsoló és a lista azonnal
 // megjelenjen, a friss adat pedig a háttérben érkezzen (a Jellyfin-kérések ~1 mp-esek a proxyn át).
 const COUNT_KEY = 'dometeka.seriesCount';
@@ -63,4 +65,16 @@ export function writeEnglish(map) {
 export function applyEnglish(list) {
   const en = readEnglish();
   return list.map((s) => (s.tmdbId && en[s.tmdbId] ? { ...s, name: en[s.tmdbId], sortName: en[s.tmdbId] } : s));
+}
+
+// Egy sorozat TMDb-évadszerkezete (null, ha a TMDb nem ismeri). A munkamenet idejére megjegyzi; a hibás kérés újrapróbálható.
+const structures = new Map();
+export function loadStructure({ tmdbId, name, year }) {
+  const key = tmdbId || `${name}|${year}`;
+  if (!structures.has(key)) {
+    const p = invoke('dometeka-tv-titles', tmdbId ? { structure: tmdbId } : { name, year }).then((d) => d.seasons || null);
+    p.catch(() => structures.delete(key));
+    structures.set(key, p);
+  }
+  return structures.get(key);
 }

@@ -1,6 +1,7 @@
 // Dömetéka sorozatcímek – Supabase Edge Function. Bármely belépett felhasználó hívhatja.
 // A kapott TMDb sorozat-azonosítókhoz visszaadja az angol (en-US) címet. Ha nincs angol fordítás, a TMDb az eredeti címet adja.
-// A { structure: azonosító } kérésre egy sorozat évadait és epizódjait adja (epizód-ellenőrzés).
+// A { structure: azonosító } kérésre egy sorozat évadait és epizódjait adja (epizódok azonosítása).
+// Azonosító nélkül { name, year }: csak pontos címegyezést fogad el.
 // Titkos változó: TMDB_API_KEY (ugyanaz, mint a dometeka-crew és a cinevault-tag függvényé).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -14,19 +15,28 @@ const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
 
 // null = a TMDb nem ismeri az azonosítót (404); hiba esetén kivétel, hogy a kliens később újrapróbálja.
-async function tv(key: string, id: string, extra = '') {
+async function tmdb(key: string, path: string) {
   const isToken = key.startsWith('eyJ');
-  const url = `https://api.themoviedb.org/3/tv/${id}?language=en-US${extra}` + (isToken ? '' : `&api_key=${encodeURIComponent(key)}`);
+  const url = `https://api.themoviedb.org/3/${path}` + (isToken ? '' : `&api_key=${encodeURIComponent(key)}`);
   const r = await fetch(url, { headers: isToken ? { Authorization: `Bearer ${key}` } : {}, signal: AbortSignal.timeout(15000) });
   if (r.status === 404) return null;
   if (!r.ok) throw new Error(String(r.status));
   return r.json();
 }
+const tv = (key: string, id: string, extra = '') => tmdb(key, `tv/${id}?language=en-US${extra}`);
+const norm = (s: unknown) => String(s ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+async function idOf(key: string, name: string, year: number): Promise<string | null> {
+  const d = await tmdb(key, `search/tv?language=en-US&query=${encodeURIComponent(name)}`);
+  const hits = (d?.results ?? []).filter((x: { name?: string; original_name?: string }) => [x.name, x.original_name].some((n) => norm(n) === norm(name)));
+  const near = hits.filter((x: { first_air_date?: string }) => year && Math.abs(Number(x.first_air_date?.slice(0, 4)) - year) <= 1);
+  const best = near.length ? near : hits;
+  return best.length === 1 ? String(best[0].id) : null;
+}
 async function titleOf(key: string, id: string): Promise<string | null> {
   const d = await tv(key, id);
   return typeof d?.name === 'string' && d.name.trim() ? d.name.trim().slice(0, 200) : null;
 }
-type Episode = { id: number; episode_number: number; name?: string; overview?: string; air_date?: string };
+type Episode = { id: number; episode_number: number; name?: string; overview?: string; air_date?: string; runtime?: number };
 // Évadonként az epizódok; egy TMDb-kéréshez legfeljebb 20 évad fűzhető.
 async function structureOf(key: string, id: string) {
   const seasons: unknown[] = [];
@@ -38,7 +48,7 @@ async function structureOf(key: string, id: string) {
     numbers ??= (d.seasons ?? []).map((s: { season_number: number }) => s.season_number).filter((n: number) => n < 200) as number[];
     for (const n of range) {
       const episodes: Episode[] | undefined = d[`season/${n}`]?.episodes;
-      if (episodes?.length) seasons.push({ number: n, episodes: episodes.map((e) => ({ number: e.episode_number, tmdbId: e.id, name: e.name ?? '', overview: e.overview ?? '', date: e.air_date ?? '' })) });
+      if (episodes?.length) seasons.push({ number: n, episodes: episodes.map((e) => ({ number: e.episode_number, tmdbId: e.id, name: e.name ?? '', overview: e.overview ?? '', date: e.air_date ?? '', minutes: e.runtime ?? null })) });
     }
   }
   return seasons;
@@ -59,13 +69,15 @@ Deno.serve(async (req: Request) => {
   const key = Deno.env.get('TMDB_API_KEY') ?? '';
   if (!key) return json(412, { error: 'config', message: 'Hiányzik a TMDB_API_KEY titkos változó.' });
 
-  let body: { tmdb_ids?: unknown; structure?: unknown } = {};
+  let body: { tmdb_ids?: unknown; structure?: unknown; name?: unknown; year?: unknown } = {};
   try { body = await req.json(); } catch { /* üres */ }
-  if (body.structure !== undefined) {
-    const id = String(body.structure);
-    if (!/^\d{1,12}$/.test(id)) return json(400, { error: 'bad_request', message: 'Érvénytelen TMDb-azonosító.' });
+  const name = String(body.name ?? '').trim().slice(0, 200);
+  if (body.structure || name) {
+    let id: string | null = String(body.structure || '');
+    if (id && !/^\d{1,12}$/.test(id)) return json(400, { error: 'bad_request', message: 'Érvénytelen TMDb-azonosító.' });
     try {
-      return json(200, { seasons: await structureOf(key, id) });
+      id ||= await idOf(key, name, Number(body.year) || 0);
+      return json(200, { seasons: id ? await structureOf(key, id) : null });
     } catch (e) {
       console.error('structure', id, (e as Error).message);
       return json(502, { error: 'tmdb', message: 'A TMDb most nem elérhető.' });

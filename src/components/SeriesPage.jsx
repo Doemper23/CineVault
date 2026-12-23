@@ -14,11 +14,13 @@ import {
   infusePlayUrl,
   isAppleDevice,
 } from '../services/jellyfinApi';
+import { fetchSeriesAudio } from '../services/techSpecs';
 import { loadHarmontownWiki, matchWikiEpisode } from '../services/harmontownWiki';
 import RenamePlanModal from './RenamePlanModal';
 import EpisodeAuditModal from './EpisodeAuditModal';
 import IdentifyModal from './IdentifyModal';
-import { readSeriesList, writeSeriesList, readEpisodes, writeEpisodes, readEnglish, writeEnglish, applyEnglish } from '../services/seriesCache';
+import { arrange, EXTRA, UNSORTED } from '../services/episodeAudit';
+import { loadStructure, readSeriesList, writeSeriesList, readEpisodes, writeEpisodes, readEnglish, writeEnglish, applyEnglish } from '../services/seriesCache';
 import { supabase } from '../services/supabaseClient';
 
 const SORTS = [
@@ -39,7 +41,6 @@ function readPrefs() {
 }
 
 // Az évadszám nélküli epizód nem „Különleges” (0. évad), hanem besorolatlan.
-const UNSORTED = 999;
 const seasonOf = (e) => (e.noSeason ? UNSORTED : e.seasonNumber);
 
 const fmtDate = (iso) => {
@@ -168,7 +169,7 @@ function NameList({ label, names, onPick, active, hint }) {
   );
 }
 
-function EpisodeRow({ ep, onToggle, playUrl, onSubtitles, onSaveGuests, suggestion, flat, onPerson, activePerson }) {
+function EpisodeRow({ ep, audio, onToggle, playUrl, onSubtitles, onSaveGuests, suggestion, flat, onPerson, activePerson }) {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
@@ -263,6 +264,12 @@ function EpisodeRow({ ep, onToggle, playUrl, onSubtitles, onSaveGuests, suggesti
             </div>
           </div>
           {meta && <p className="text-[11px] text-slate-500 mt-0.5">{meta}</p>}
+          {audio?.length > 0 && (
+            <p className="text-[11px] text-slate-400 mt-0.5">
+              <span className="text-slate-500">Hang: </span>
+              {audio.map((a) => `${[a.language || 'ismeretlen nyelv', a.format, a.channels].filter(Boolean).join(' ')}${a.commentary ? ' (kommentár)' : ''}`).join(' · ')}
+            </p>
+          )}
           {overview && (
             <p
               onClick={() => setOpen((v) => !v)}
@@ -306,15 +313,13 @@ function EpisodeRow({ ep, onToggle, playUrl, onSubtitles, onSaveGuests, suggesti
 
 function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOpenSubtitles, onIdentified }) {
   const [identifyOpen, setIdentifyOpen] = useState(false);
-  const [episodes, setEpisodes] = useState(() => readEpisodes(series.id));
+  const [rawEpisodes, setEpisodes] = useState(() => readEpisodes(series.id));
+  const [structure, setStructure] = useState(null);
+  const [audio, setAudio] = useState(null);
+  const [about, setAbout] = useState(false);
   const [people, setPeople] = useState(null);
   const [error, setError] = useState('');
-  const [season, setSeason] = useState(() => {
-    const cached = readEpisodes(series.id);
-    if (!cached) return null;
-    const first = cached.find((e) => !e.played) || cached[0];
-    return first ? seasonOf(first) : 0;
-  });
+  const [season, setSeason] = useState(null); // amíg nem választ: az első nem látott rész évada
   const args = { baseUrl: conn.baseUrl, accessToken: conn.accessToken, userId: conn.userId, seriesId: series.id };
 
   useEffect(() => {
@@ -324,14 +329,12 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
         if (!alive) return;
         writeEpisodes(series.id, eps);
         setEpisodes(eps);
-        setSeason((cur) => {
-          if (cur !== null && eps.some((e) => seasonOf(e) === cur)) return cur;
-          const first = eps.find((e) => !e.played) || eps[0];
-          return first ? seasonOf(first) : 0;
-        });
       })
       .catch((e) => alive && setError(e.message));
     fetchSeriesPeople(args).then((p) => alive && setPeople(p)).catch(() => {});
+    fetchSeriesAudio(args).then((m) => alive && setAudio(m)).catch(() => {});
+    // TMDb nélkül a fájlnevek szerint rendez, ezért a hiba nem akadály.
+    if (!isHarmontown(series.name)) loadStructure({ tmdbId: series.tmdbId, name: series.name, year: series.year }).then((s) => alive && setStructure(s)).catch(() => {});
     return () => {
       alive = false;
     };
@@ -348,6 +351,33 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
       document.body.style.overflow = prev;
     };
   }, [onClose]);
+
+  // A Jellyfin adatai fölé kerül a fájlnévből, hosszból és a TMDb-ből megállapított hely és cím; csak a megjelenítést érinti.
+  const episodes = useMemo(() => {
+    if (!rawEpisodes || isHarmontown(series.name)) return rawEpisodes;
+    const placed = arrange(
+      rawEpisodes.map((e) => ({ id: e.id, name: e.name, season: e.noSeason ? null : e.seasonNumber, episode: e.episodeIndex, path: e.path, minutes: e.runtimeMinutes, identified: e.identified })),
+      structure,
+      series.name
+    );
+    return rawEpisodes.map((e) => {
+      const a = placed.get(e.id);
+      const moved = Boolean(a.reason);
+      return {
+        ...e,
+        noSeason: a.season === UNSORTED,
+        seasonNumber: a.season,
+        number: a.episode,
+        numberEnd: a.end ?? (moved ? null : e.numberEnd),
+        name: a.name,
+        baseTitle: a.name === e.name ? e.baseTitle : '',
+        // Rossz helyre sorolt fájlnál a Jellyfin leírása és dátuma egy másik részé.
+        overview: moved ? a.info?.overview || '' : e.overview || a.info?.overview || '',
+        premiereDate: a.info?.date && (moved || !e.identified) ? a.info.date : moved ? '' : e.premiereDate,
+        ...(moved ? { directors: [], writers: [], guests: [], actors: [] } : {}),
+      };
+    });
+  }, [rawEpisodes, structure, series.name]);
 
   const seasons = useMemo(() => {
     // Harmontown egyetlen folyamatos lista: nincsenek évadok vagy különlegesek, minden epizód együtt, időrendben.
@@ -369,23 +399,35 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
       g.eps.push(e);
       map.set(seasonOf(e), g);
     });
-    return [...map.values()].sort((a, b) => a.number - b.number);
+    map.forEach((g) => g.eps.sort((a, b) => (a.number ?? 1e6) - (b.number ?? 1e6) || a.name.localeCompare(b.name, 'hu', { numeric: true })));
+    // Előbb a rendes évadok, utána a különkiadások és az extrák.
+    return [...map.values()].sort((a, b) => (a.number || 997) - (b.number || 997));
   }, [episodes, series.name]);
 
-  const current = seasons.find((s) => s.number === season) || seasons[0];
-  const seasonLabel = (s) => (s.number === UNSORTED ? 'Besorolatlan' : s.number === 0 ? 'Különleges' : `${s.number}. évad`);
+  const current = seasons.find((s) => s.number === season) || seasons.find((s) => s.number < EXTRA && s.eps.some((e) => !e.played)) || seasons[0];
+  const seasonLabel = (s) => (s.number === UNSORTED ? 'Besorolatlan' : s.number === EXTRA ? 'Extrák' : s.number === 0 ? 'Különleges' : `${s.number}. évad`);
+
+  // Hány részben van meg az egyes nyelvű hang (a ráadások és a kommentárok nélkül).
+  const audioLanguages = useMemo(() => {
+    const eps = (episodes || []).filter((e) => e.seasonNumber !== EXTRA && audio?.get(e.id)?.length);
+    const count = new Map();
+    eps.forEach((e) => new Set(audio.get(e.id).filter((a) => !a.commentary).map((a) => a.language || 'ismeretlen nyelv')).forEach((l) => count.set(l, (count.get(l) || 0) + 1)));
+    return [...count].sort((a, b) => b[1] - a[1]).map(([l, n]) => (n === eps.length ? l : `${l} (${n}/${eps.length} rész)`)).join(', ');
+  }, [episodes, audio]);
 
   const unplayedTotal = (episodes || []).filter((e) => !e.played).length;
   useEffect(() => {
     if (episodes) onUnplayedChange(series.id, unplayedTotal);
   }, [unplayedTotal, episodes, series.id, onUnplayedChange]);
 
-  const applyPlayed = (ids, played) =>
+  const applyPlayed = (ids, played) => {
+    setSeason((cur) => cur ?? current?.number ?? null); // a megjelölés ne ugorjon másik évadra
     setEpisodes((prev) => {
       const next = prev.map((e) => (ids.has(e.id) ? { ...e, played } : e));
       writeEpisodes(series.id, next);
       return next;
     });
+  };
 
   const toggleEpisode = async (ep) => {
     const next = !ep.played;
@@ -531,27 +573,24 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
   const seasonAllPlayed = current ? current.eps.every((e) => e.played) : false;
 
   return (
-    <div className="!mt-0 fixed inset-x-0 top-[calc(4rem+env(safe-area-inset-top))] bottom-0 z-[39] bg-slate-950 overflow-y-auto" role="dialog" aria-label={series.name}>
-      <div className="relative h-44 sm:h-56 bg-slate-900 overflow-hidden">
-        {(series.backdropUrl || series.posterUrl) && (
-          <img
-            src={series.backdropUrl || series.posterUrl}
-            alt=""
-            className={`h-full w-full object-cover ${series.backdropUrl ? '' : 'blur-md scale-110'} opacity-60`}
-          />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/50 to-transparent" />
+    <div
+      className="!mt-0 fixed inset-x-0 top-[calc(4rem+env(safe-area-inset-top))] bottom-0 z-[39] bg-slate-950 sm:bg-black/70 sm:p-5 sm:flex sm:items-start sm:justify-center"
+      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <div className="relative h-full sm:h-auto sm:max-h-full w-full sm:max-w-3xl flex flex-col overflow-hidden bg-slate-950 sm:rounded-2xl sm:border sm:border-slate-800" role="dialog" aria-modal="true" aria-label={series.name}>
         <button
           type="button"
           onClick={onClose}
           aria-label="Bezárás"
-          className="fixed top-[calc(4rem+env(safe-area-inset-top)+0.75rem)] right-3 z-10 inline-flex items-center justify-center w-9 h-9 rounded-full bg-slate-900/90 border border-slate-700 text-slate-200 hover:text-white"
+          className="absolute top-3 right-3 z-10 inline-flex items-center justify-center w-9 h-9 rounded-full bg-slate-900/90 border border-slate-700 text-slate-200 hover:text-white"
         >
           <X className="w-4 h-4" />
         </button>
-      </div>
-      <div className="max-w-3xl mx-auto px-4 -mt-14 relative pb-12">
-        <h2 className="text-2xl font-extrabold text-white leading-tight">{series.name}</h2>
+      <div className="overflow-y-auto px-4 sm:px-5 pt-4 sm:pt-5 pb-8">
+        <div className="flex gap-4">
+          {series.posterUrl && <img src={series.posterUrl} alt="" className="shrink-0 self-start w-20 sm:w-28 aspect-[2/3] object-cover rounded-lg bg-slate-900" />}
+          <div className="min-w-0 flex-1">
+        <h2 className="pr-11 text-xl sm:text-2xl font-extrabold text-white leading-tight">{series.name}</h2>
         <p className="mt-1 text-xs text-slate-400">
           {[
             series.year ? (series.endYear && series.endYear !== series.year ? `${series.year}–${series.endYear}` : series.year) : null,
@@ -561,6 +600,12 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
             .filter(Boolean)
             .join(' · ')}
         </p>
+        {audioLanguages && <p className="mt-1 text-xs text-slate-300"><span className="text-slate-500">Hangsávok: </span>{audioLanguages}</p>}
+        {series.overview && (
+          <button type="button" onClick={() => setAbout((v) => !v)} aria-expanded={about} className={`mt-2 text-left text-xs sm:text-sm text-slate-300 leading-relaxed ${about ? '' : 'line-clamp-3'}`}>
+            {series.overview}
+          </button>
+        )}
         <button
           type="button"
           onClick={() => setIdentifyOpen(true)}
@@ -568,6 +613,8 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
         >
           <Search className="w-3.5 h-3.5" /> Azonosítás
         </button>
+          </div>
+        </div>
         {identifyOpen && (
           <IdentifyModal
             item={series}
@@ -577,14 +624,13 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
             onDone={onIdentified}
           />
         )}
-        {series.overview && <p className="mt-3 text-sm text-slate-300 leading-relaxed">{series.overview}</p>}
         {people && (people.creators.length > 0 || people.actors.length > 0) && (
           <div className="mt-3 space-y-1 text-xs leading-relaxed">
             {people.creators.length > 0 && (
               <p className="text-slate-400"><span className="text-slate-500">Alkotók: </span>{people.creators.join(', ')}</p>
             )}
             {people.actors.length > 0 && (
-              <p className="text-slate-400"><span className="text-slate-500">Szereplők: </span>{people.actors.join(', ')}</p>
+              <p className={`text-slate-400 ${about ? '' : 'line-clamp-1'}`}><span className="text-slate-500">Szereplők: </span>{people.actors.join(', ')}</p>
             )}
           </div>
         )}
@@ -620,7 +666,7 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
                 )}
               </div>
             )}
-            <div className={`mt-6 flex gap-1.5 overflow-x-auto pb-1 -mx-4 px-4 ${isHarmontown(series.name) ? 'hidden' : ''}`}>
+            <div className={`mt-4 flex gap-1.5 overflow-x-auto pb-1 -mx-4 px-4 ${isHarmontown(series.name) ? 'hidden' : ''}`}>
               {seasons.map((s) => {
                 const done = s.eps.every((e) => e.played);
                 return (
@@ -674,6 +720,7 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
                 <EpisodeRow
                   key={ep.id}
                   ep={ep}
+                  audio={audio?.get(ep.id)}
                   onToggle={toggleEpisode}
                   onSaveGuests={isHarmontown(series.name) ? saveGuests : null}
                   suggestion={wikiMatches.get(ep.id) || null}
@@ -686,7 +733,7 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
                       ? (e) =>
                           onOpenSubtitles({
                             id: e.id,
-                            name: `${series.name} · ${e.noSeason ? 'Besorolatlan' : e.seasonNumber === 0 ? 'Különleges' : `S${String(e.seasonNumber).padStart(2, '0')}`}${
+                            name: `${series.name} · ${e.noSeason ? 'Besorolatlan' : e.seasonNumber === EXTRA ? 'Extra' : e.seasonNumber === 0 ? 'Különleges' : `S${String(e.seasonNumber).padStart(2, '0')}`}${
                               e.number != null ? `E${String(e.number).padStart(2, '0')}` : ''
                             } – ${e.name}`,
                           })
@@ -698,6 +745,7 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
           </>
         )}
         {episodes && seasons.length === 0 && <p className="mt-6 text-sm text-slate-400">Ehhez a sorozathoz nincs epizód a Jellyfinben.</p>}
+      </div>
       </div>
     </div>
   );
