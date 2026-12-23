@@ -10,7 +10,7 @@ export const KINDS = { book: 'Könyv', comic: 'Képregény' };
 
 export const emptyBook = () => ({
   kind: 'book', title: '', author_last: '', author_first: '', contributors: '', language: '', genres: [],
-  status: 'none', note: '', year: null, edition_year: null, publisher: '', cover_url: '',
+  status: 'none', note: '', year: null, edition_year: null, publisher: '', isbn: '', cover_url: '',
 });
 
 // "SZERB, Antal" / "DICK, Philip K"
@@ -73,6 +73,7 @@ export function fromCatalog(doc) {
     workTitle: doc.title || '',
     authors: doc.author_name || [],
     altNames: doc.author_alternative_name || [], // pl. japán szerző latin betűs neve
+    subjects: doc.subject || [],
     year: doc.first_publish_year || null,
     language: MARC[langs[0]] || '',
     cover_url: coverUrl(cover),
@@ -83,10 +84,13 @@ export function fromCatalog(doc) {
 export const fromEdition = (e) => ({
   title: e.title || '',
   publisher: e.publishers?.[0] || '',
+  isbn: e.isbn_13?.[0] || e.isbn_10?.[0] || '',
   edition_year: Number(String(e.publish_date || '').match(/\b(1[4-9]|20)\d{2}\b/)?.[0]) || null,
   language: MARC[e.languages?.[0]?.key?.split('/').pop()] || '',
   cover_url: coverUrl(e.covers?.find((c) => c > 0)),
 });
+
+export const cleanIsbn = (s) => String(s || '').toUpperCase().replace(/[^0-9X]/g, '');
 
 const samePublisher = (a, b) => {
   const [x, y] = [fold(a), fold(b)];
@@ -97,7 +101,11 @@ const samePublisher = (a, b) => {
 
 // Pontos egyezés: minden megadott adat (kiadó, kiadási év) stimmel, és a nyelv nem mond ellent.
 // Ha ilyen nincs, a legalább egy adatban egyezők jönnek, a legjobb elöl.
+// Az ISBN mindennél erősebb: ha megvan, csak azt a kiadást adja.
 export function rankEditions(book, editions) {
+  const isbn = cleanIsbn(book.isbn);
+  const byIsbn = isbn ? editions.filter((e) => cleanIsbn(e.isbn) === isbn) : [];
+  if (byIsbn.length) return { exact: true, editions: byIsbn };
   const year = Number(book.edition_year) || null;
   const rated = editions.map((e) => {
     const pub = Boolean(book.publisher?.trim()) && samePublisher(book.publisher, e.publisher);
@@ -110,7 +118,7 @@ export function rankEditions(book, editions) {
       score: (pub ? 8 : 0) + (yr ? 8 : 0) + lang * 4 + (fold(e.title) === fold(book.title) ? 2 : 0) + (e.cover_url ? 1 : 0),
     };
   });
-  const exact = rated.some((r) => r.exact);
+  const exact = Boolean(year || book.publisher?.trim()) && rated.some((r) => r.exact);
   return {
     exact,
     editions: rated.filter((r) => (exact ? r.exact : r.some)).sort((a, b) => b.score - a.score).slice(0, 9).map((r) => r.e),
