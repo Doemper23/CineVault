@@ -14,6 +14,7 @@ import {
   infusePlayUrl,
   isAppleDevice,
 } from '../services/jellyfinApi';
+import { fetchSeriesAudio } from '../services/techSpecs';
 import { loadHarmontownWiki, matchWikiEpisode } from '../services/harmontownWiki';
 import RenamePlanModal from './RenamePlanModal';
 import EpisodeAuditModal from './EpisodeAuditModal';
@@ -168,7 +169,7 @@ function NameList({ label, names, onPick, active, hint }) {
   );
 }
 
-function EpisodeRow({ ep, onToggle, playUrl, onSubtitles, onSaveGuests, suggestion, flat, onPerson, activePerson }) {
+function EpisodeRow({ ep, audio, onToggle, playUrl, onSubtitles, onSaveGuests, suggestion, flat, onPerson, activePerson }) {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
@@ -263,6 +264,12 @@ function EpisodeRow({ ep, onToggle, playUrl, onSubtitles, onSaveGuests, suggesti
             </div>
           </div>
           {meta && <p className="text-[11px] text-slate-500 mt-0.5">{meta}</p>}
+          {audio?.length > 0 && (
+            <p className="text-[11px] text-slate-400 mt-0.5">
+              <span className="text-slate-500">Hang: </span>
+              {audio.map((a) => `${[a.language || 'ismeretlen nyelv', a.format, a.channels].filter(Boolean).join(' ')}${a.commentary ? ' (kommentár)' : ''}`).join(' · ')}
+            </p>
+          )}
           {overview && (
             <p
               onClick={() => setOpen((v) => !v)}
@@ -308,6 +315,7 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
   const [identifyOpen, setIdentifyOpen] = useState(false);
   const [rawEpisodes, setEpisodes] = useState(() => readEpisodes(series.id));
   const [structure, setStructure] = useState(null);
+  const [audio, setAudio] = useState(null);
   const [about, setAbout] = useState(false);
   const [people, setPeople] = useState(null);
   const [error, setError] = useState('');
@@ -324,6 +332,7 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
       })
       .catch((e) => alive && setError(e.message));
     fetchSeriesPeople(args).then((p) => alive && setPeople(p)).catch(() => {});
+    fetchSeriesAudio(args).then((m) => alive && setAudio(m)).catch(() => {});
     // TMDb nélkül a fájlnevek szerint rendez, ezért a hiba nem akadály.
     if (!isHarmontown(series.name)) loadStructure({ tmdbId: series.tmdbId, name: series.name, year: series.year }).then((s) => alive && setStructure(s)).catch(() => {});
     return () => {
@@ -397,6 +406,14 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
 
   const current = seasons.find((s) => s.number === season) || seasons.find((s) => s.number < EXTRA && s.eps.some((e) => !e.played)) || seasons[0];
   const seasonLabel = (s) => (s.number === UNSORTED ? 'Besorolatlan' : s.number === EXTRA ? 'Extrák' : s.number === 0 ? 'Különleges' : `${s.number}. évad`);
+
+  // Hány részben van meg az egyes nyelvű hang (a ráadások és a kommentárok nélkül).
+  const audioLanguages = useMemo(() => {
+    const eps = (episodes || []).filter((e) => e.seasonNumber !== EXTRA && audio?.get(e.id)?.length);
+    const count = new Map();
+    eps.forEach((e) => new Set(audio.get(e.id).filter((a) => !a.commentary).map((a) => a.language || 'ismeretlen nyelv')).forEach((l) => count.set(l, (count.get(l) || 0) + 1)));
+    return [...count].sort((a, b) => b[1] - a[1]).map(([l, n]) => (n === eps.length ? l : `${l} (${n}/${eps.length} rész)`)).join(', ');
+  }, [episodes, audio]);
 
   const unplayedTotal = (episodes || []).filter((e) => !e.played).length;
   useEffect(() => {
@@ -583,6 +600,7 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
             .filter(Boolean)
             .join(' · ')}
         </p>
+        {audioLanguages && <p className="mt-1 text-xs text-slate-300"><span className="text-slate-500">Hangsávok: </span>{audioLanguages}</p>}
         {series.overview && (
           <button type="button" onClick={() => setAbout((v) => !v)} aria-expanded={about} className={`mt-2 text-left text-xs sm:text-sm text-slate-300 leading-relaxed ${about ? '' : 'line-clamp-3'}`}>
             {series.overview}
@@ -702,6 +720,7 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
                 <EpisodeRow
                   key={ep.id}
                   ep={ep}
+                  audio={audio?.get(ep.id)}
                   onToggle={toggleEpisode}
                   onSaveGuests={isHarmontown(series.name) ? saveGuests : null}
                   suggestion={wikiMatches.get(ep.id) || null}

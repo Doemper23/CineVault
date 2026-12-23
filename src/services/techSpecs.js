@@ -279,6 +279,15 @@ export function primeTechSpecs(userId, itemId, specs) {
   cache.set(`${userId}:${itemId}`, specs);
 }
 
+// Egy sorozat epizódjainak hangsávjai: Map epizódazonosító → hangsávok (ugyanaz az alak, mint a filmeknél).
+export async function fetchSeriesAudio({ baseUrl, accessToken, userId, seriesId }) {
+  const p = new URLSearchParams({ userId, Fields: 'MediaStreams', EnableImages: 'false', EnableUserData: 'false', IsMissing: 'false' });
+  const res = await fetch(`${baseUrl}/Shows/${encodeURIComponent(seriesId)}/Episodes?${p}`, { headers: headers(accessToken) });
+  if (!res.ok) throw new Error(`A hangsávok nem tölthetők be (${res.status})`);
+  const data = await res.json();
+  return new Map((data.Items || []).map((e) => [e.Id, normalizeSpecs(e).best?.audio || []]));
+}
+
 // A teljes könyvtár fájladatai lapozva, néhány párhuzamos kéréssel. Visszaad: [{ id, specs }].
 export async function fetchLibrarySpecs({ baseUrl, accessToken, userId, onProgress }) {
   const PAGE = 200;
