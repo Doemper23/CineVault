@@ -1414,8 +1414,9 @@ export default function App() {
           >
             <img src="/icon.svg" alt="" className="w-9 h-9 rounded-xl shadow-lg shadow-violet-500/30" />
             <div className="max-[399px]:hidden">
-              <h1 className="text-base sm:text-lg font-extrabold tracking-tight text-white leading-none">
+              <h1 className="whitespace-nowrap text-base sm:text-lg font-extrabold tracking-tight text-white leading-none">
                 <span className="bg-gradient-to-r from-blue-400 to-violet-400 bg-clip-text text-transparent">Dömetéka</span>
+                <small className="block mt-1 sm:inline sm:ml-1.5 text-[10px] font-medium tracking-normal text-slate-400">v{__VERSION__}</small>
               </h1>
               <p className="text-[11px] text-slate-400 mt-0.5 hidden sm:block">
                 Személyes mozikatalógus & okos gyűjteménykezelő
