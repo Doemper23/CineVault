@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
-import { X, Eye, Film, ExternalLink } from 'lucide-react';
+import { X, Eye, ExternalLink } from 'lucide-react';
 import { IMG } from '../services/toplistLogic';
+import Ticket from './Ticket';
 
 const hours = (m) => (m >= 60 ? `${Math.floor(m / 60)} ó ${m % 60} p` : `${m} p`);
 const regions = new Intl.DisplayNames(['hu'], { type: 'region' });
@@ -14,7 +15,7 @@ function Row({ label, children }) {
   ) : null;
 }
 
-export default function ToplistFilmModal({ film, year, seen, libraryMovie, onToggleSeen, onOpenLibrary, onClose }) {
+export default function ToplistFilmModal({ film, seen, libraryMovie, onToggleSeen, onOpenLibrary, onClose }) {
   const closeRef = useRef(null);
   useEffect(() => {
     closeRef.current?.focus();
@@ -67,7 +68,7 @@ export default function ToplistFilmModal({ film, year, seen, libraryMovie, onTog
               <img src={`${IMG}/w342${film.poster}`} alt={`${film.title} plakátja`} className="w-28 shrink-0 self-start rounded-lg border border-slate-800" />
             )}
             <div className="min-w-0">
-              <p className="text-sm font-bold text-brand-300">{year} · {film.rank}. hely</p>
+              <p className="text-sm font-bold text-brand-300">{film.rank}. hely</p>
               <h2 id="toplist-film-title" className="text-2xl font-extrabold text-white leading-tight">{film.title_hu || film.title}</h2>
               {film.title_hu && film.title_hu !== film.title && <p className="text-sm text-slate-400 italic">{film.title}</p>}
               <p className="mt-1 text-sm text-slate-300">
@@ -87,8 +88,8 @@ export default function ToplistFilmModal({ film, year, seen, libraryMovie, onTog
               <Eye className="w-4 h-4" /> {seen ? 'Láttam' : 'Még nem láttam'}
             </button>
             {libraryMovie ? (
-              <button type="button" onClick={onOpenLibrary} className="inline-flex items-center justify-center gap-2 rounded-xl py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white">
-                <Film className="w-4 h-4" /> Megnyitás a könyvtárban
+              <button type="button" onClick={onOpenLibrary} className="inline-flex items-center justify-center gap-2 rounded-xl py-2.5 bg-slate-800 hover:bg-slate-700 text-white">
+                <Ticket torn={seen} className="w-7" /> Megnyitás
               </button>
             ) : (
               <span className="inline-flex items-center justify-center rounded-xl py-2.5 border border-slate-800 text-xs text-slate-400">Nincs a Dömetékában</span>

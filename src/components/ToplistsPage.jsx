@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowDownUp, Eye, Trophy } from 'lucide-react';
+import { ArrowDownUp, Eye } from 'lucide-react';
 import { loadSeen, loadToplist, loadYears, saveSeen } from '../services/toplists';
 import { IMG, findInLibrary, isSeen, libraryIndex, seenKey } from '../services/toplistLogic';
+import Ticket from './Ticket';
 import ToplistFilmModal from './ToplistFilmModal';
+import YearPicker from './YearPicker';
 
 const FILTERS = [
   ['all', 'Mind', () => true],
@@ -84,41 +86,32 @@ export default function ToplistsPage({ movies, user, onTogglePlayed, onSelectMov
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-lg font-bold text-white flex items-center gap-2">
-          <Trophy className="w-5 h-5 text-brand-400" /> Toplisták
-        </h2>
-        <label className="text-sm text-slate-300 flex items-center gap-2">
-          Év
-          <select
-            value={year ?? ''}
-            onChange={(e) => setYear(Number(e.target.value))}
-            className="rounded-xl bg-slate-900 border border-slate-800 px-3 py-2 text-base font-bold text-white"
-          >
-            {years.map((y) => (
-              <option key={y} value={y}>{y}</option>
-            ))}
-          </select>
-        </label>
+      <div className="flex items-center gap-1 flex-wrap">
+        <h2 className="text-lg font-bold text-white">Toplisták</h2>
+        <YearPicker years={years} year={year} onChange={setYear} />
+        {list && (
+          <p className="ml-auto flex items-center gap-3 text-sm text-slate-300">
+            <span title="Látottság">
+              <strong className="text-white">{Math.round((seenCount / rows.length) * 100)}%</strong> látva
+            </span>
+            <span className="inline-flex items-center gap-1.5" title="Fent van a Dömetékában">
+              <Ticket className="w-5" />
+              <strong className="text-white">{libCount}</strong>
+              <span className="sr-only">fent van a Dömetékában</span>
+            </span>
+          </p>
+        )}
+        {list && (
+          <div className="basis-full h-1 rounded-full bg-slate-800 overflow-hidden" role="progressbar" aria-label="Látottság" aria-valuenow={seenCount} aria-valuemin={0} aria-valuemax={rows.length}>
+            <div className="h-full bg-gradient-to-r from-blue-500 to-violet-600 transition-all" style={{ width: `${(seenCount / rows.length) * 100}%` }} />
+          </div>
+        )}
       </div>
 
       {error && <p className="text-sm text-rose-300">{error}</p>}
       {!list && !error && <p className="text-sm text-slate-400">Toplista betöltése…</p>}
       {list && (
         <>
-          <div className="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-2.5">
-            <div className="flex items-end justify-between gap-3">
-              <p className="text-sm text-slate-300">
-                <strong className="text-3xl font-extrabold text-white mr-1.5">{Math.round((seenCount / rows.length) * 100)}%</strong>
-                látva, {seenCount} / {rows.length} film
-              </p>
-              <p className="text-sm text-emerald-300 text-right">{libCount} fent van a Dömetékában</p>
-            </div>
-            <div className="h-2 rounded-full bg-slate-800 overflow-hidden" role="progressbar" aria-label="Látottság" aria-valuenow={seenCount} aria-valuemin={0} aria-valuemax={rows.length}>
-              <div className="h-full bg-gradient-to-r from-blue-500 to-violet-600" style={{ width: `${(seenCount / rows.length) * 100}%` }} />
-            </div>
-          </div>
-
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
             {FILTERS.map(([id, label]) => (
               <button
@@ -162,18 +155,30 @@ export default function ToplistsPage({ movies, user, onTogglePlayed, onSelectMov
                       {[film.title_hu && film.title_hu !== film.title && film.title, film.directors?.join(', ')].filter(Boolean).join(' · ')}
                     </p>
                     <p className="mt-1 text-xs text-slate-300 leading-relaxed line-clamp-5">{film.plot || film.plot_en}</p>
-                    {lib && <span className="mt-1.5 inline-block rounded-full bg-emerald-500/15 border border-emerald-500/40 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">Fent van a Dömetékában</span>}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => toggleSeen(r)}
-                    aria-pressed={seen}
-                    aria-label={`${film.title}: láttam`}
-                    title={seen ? 'Láttam' : 'Még nem láttam'}
-                    className={`shrink-0 self-start inline-flex items-center justify-center w-11 h-11 rounded-xl ${seen ? 'bg-violet-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-white'}`}
-                  >
-                    <Eye className="w-5 h-5" />
-                  </button>
+                  <div className="shrink-0 flex flex-col items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => toggleSeen(r)}
+                      aria-pressed={seen}
+                      aria-label={`${film.title}: láttam`}
+                      title={seen ? 'Láttam' : 'Még nem láttam'}
+                      className={`inline-flex items-center justify-center w-11 h-11 rounded-xl ${seen ? 'bg-violet-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-white'}`}
+                    >
+                      <Eye className="w-5 h-5" />
+                    </button>
+                    {lib && (
+                      <button
+                        type="button"
+                        onClick={() => onSelectMovie(lib)}
+                        aria-label={`${film.title}: fent van, megnyitás a könyvtárban`}
+                        title="Fent van a Dömetékában"
+                        className="inline-flex items-center justify-center w-11 h-11 transition-transform hover:-rotate-12 active:scale-90 motion-reduce:transform-none"
+                      >
+                        <Ticket torn={seen} />
+                      </button>
+                    )}
+                  </div>
                 </li>
               );
             })}
@@ -199,7 +204,6 @@ export default function ToplistsPage({ movies, user, onTogglePlayed, onSelectMov
       {open && (
         <ToplistFilmModal
           film={open.film}
-          year={year}
           seen={open.seen}
           libraryMovie={open.lib}
           onToggleSeen={() => toggleSeen(open)}
