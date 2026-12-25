@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowDownUp, Eye } from 'lucide-react';
-import { loadSeen, loadToplist, loadYears, saveSeen } from '../services/toplists';
-import { IMG, findInLibrary, isSeen, libraryIndex, seenKey } from '../services/toplistLogic';
+import { discardToplist, loadSeen, loadToplist, loadYears, publishToplist, saveSeen } from '../services/toplists';
+import { IMG, filmYear, findInLibrary, isSeen, libraryIndex, seenKey } from '../services/toplistLogic';
 import Ticket from './Ticket';
 import ToplistFilmModal from './ToplistFilmModal';
 import YearPicker from './YearPicker';
@@ -23,6 +23,7 @@ export default function ToplistsPage({ movies, user, onTogglePlayed, onSelectMov
   const [filter, setFilter] = useState('all');
   const [bestFirst, setBestFirst] = useState(false);
   const [openRank, setOpenRank] = useState(null);
+  const [deciding, setDeciding] = useState(false);
 
   useEffect(() => {
     loadYears()
@@ -82,6 +83,22 @@ export default function ToplistsPage({ movies, user, onTogglePlayed, onSelectMov
     }
     return undefined;
   };
+  const decide = async (publish) => {
+    setDeciding(true);
+    try {
+      await (publish ? publishToplist : discardToplist)(year);
+      if (publish) setList((l) => ({ ...l, published: true }));
+      else {
+        const y = await loadYears();
+        setYears(y);
+        setYear(y[0]);
+      }
+      showToast(publish ? `A ${year}-es toplista élesítve.` : `A ${year}-es vázlat törölve.`);
+    } catch (e) {
+      showToast(e.message);
+    }
+    setDeciding(false);
+  };
   const close = useCallback(() => setOpenRank(null), []);
 
   return (
@@ -137,6 +154,15 @@ export default function ToplistsPage({ movies, user, onTogglePlayed, onSelectMov
 
       {error && <p className="text-sm text-rose-300">{error}</p>}
       {!list && !error && <p className="text-sm text-slate-400">Toplista betöltése…</p>}
+      {list?.published === false && (
+        <div className="rounded-2xl border border-violet-500/50 bg-violet-950/40 p-3 space-y-2">
+          <p className="text-sm text-slate-200">Ez vázlat, csak te látod. Jóváhagyás után mindenki látja, és nem módosul többé.</p>
+          <div className="flex gap-2 text-sm font-semibold">
+            <button type="button" disabled={deciding} onClick={() => decide(true)} className="rounded-xl px-4 py-2.5 bg-violet-600 text-white disabled:opacity-60">Jóváhagyom</button>
+            <button type="button" disabled={deciding} onClick={() => decide(false)} className="rounded-xl px-4 py-2.5 bg-slate-800 text-slate-200 disabled:opacity-60">Elvetem</button>
+          </div>
+        </div>
+      )}
       {list && (
         <>
           {shown.length === 0 && <p className="text-sm text-slate-400 py-6 text-center">Ebben a szűrésben nincs film.</p>}
@@ -153,11 +179,12 @@ export default function ToplistsPage({ movies, user, onTogglePlayed, onSelectMov
                   </button>
                   <div className="flex-1 min-w-0">
                     <button type="button" onClick={() => setOpenRank(film.rank)} className="block w-full text-left text-base font-bold text-white leading-snug hover:text-brand-300">
-                      {film.title_hu || film.title}
+                      {film.title_hu || film.title} <span className="text-sm font-normal text-slate-400">({filmYear(film, year)})</span>
                     </button>
                     <p className="text-xs text-slate-400 truncate">
                       {[film.title_hu && film.title_hu !== film.title && film.title, film.directors?.join(', ')].filter(Boolean).join(' · ')}
                     </p>
+                    {film.basis === 'C' && <p className="text-xs text-sky-300">Közönségkedvenc · {film.imdb_rating.toFixed(1).replace('.', ',')}</p>}
                     <p className="mt-1 text-xs text-slate-300 leading-relaxed line-clamp-5">{film.plot || film.plot_en}</p>
                   </div>
                   <div className="shrink-0 flex flex-col items-center gap-1">
@@ -191,7 +218,10 @@ export default function ToplistsPage({ movies, user, onTogglePlayed, onSelectMov
           <details className="text-xs text-slate-400">
             <summary className="cursor-pointer text-slate-300">Miből készült a lista?</summary>
             <p className="mt-2">
-              A pontszám az országonkénti átlagok súlyozott átlaga (USA 40, brit 25, francia 12, olasz 12, magyar 6, skót 5). Egy listán az első hely 100 pont, a század 1 pont.
+              {/* A 2026-os lista még a korábbi pontozással készült. */}
+              {year === 2026
+                ? 'A pontszám az országonkénti átlagok súlyozott átlaga (USA 40, brit 25, francia 12, olasz 12, magyar 6, skót 5). Egy listán az első hely 100 pont, a század 1 pont.'
+                : 'Elöl az elismert év végi listák filmjei állnak: a pontszám az amerikai (45), brit (30), európai (15) és kanadai (10) listák súlyozott átlaga, az élmezőny sokkal többet ér, mint a lista vége. Ahol ebből nem telik ki az év, egyetlen szaklista, a Metacritic vagy nagy díj (Oscar, BAFTA, Európai Filmdíj, Cannes, Velence, Berlin) alapján következnek filmek, végül az IMDb és a TMDb legjobbra értékelt filmjei. Újrabemutató, rövidfilm és sorozat nem szerepel.'}
             </p>
             <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
               {list.sources.map((s) => (
@@ -208,6 +238,7 @@ export default function ToplistsPage({ movies, user, onTogglePlayed, onSelectMov
       {open && (
         <ToplistFilmModal
           film={open.film}
+          year={filmYear(open.film, year)}
           seen={open.seen}
           libraryMovie={open.lib}
           onToggleSeen={() => toggleSeen(open)}

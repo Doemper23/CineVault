@@ -3,6 +3,7 @@ import { invoke } from './tagSearch';
 
 // A kézzel összeállított évek a public/toplists/{év}.json fájlokban vannak (index.json: az évek listája),
 // a gombbal készítettek a Supabase dm_toplists táblájában. Ha egy év mindkettőben megvan, a fájl nyer.
+// A gomb vázlatot készít (published = false), azt a jóváhagyásig csak az admin látja (RLS).
 const file = (name) => fetch(`/toplists/${name}.json`).then((r) => (r.ok ? r.json() : Promise.reject(new Error('A toplista nem tölthető be.'))));
 let indexPromise = null;
 const fileYears = () => (indexPromise ??= file('index').catch((e) => { indexPromise = null; throw e; }));
@@ -14,7 +15,7 @@ export async function loadYears() {
 
 export async function loadToplist(year) {
   if ((await fileYears()).includes(year)) return file(year);
-  const { data, error } = await supabase.from('dm_toplists').select('year, films, sources').eq('year', year).single();
+  const { data, error } = await supabase.from('dm_toplists').select('year, films, sources, published').eq('year', year).single();
   if (error) throw new Error('A toplista betöltése nem sikerült: ' + error.message);
   return data;
 }
@@ -23,8 +24,9 @@ export async function loadToplist(year) {
 export async function nextBuild() {
   const [year] = await loadYears();
   if (!(await fileYears()).includes(year)) {
-    const { films } = await loadToplist(year);
+    const { films, published } = await loadToplist(year);
     if (films.some((f) => !f.checked)) return { year, resume: true };
+    if (!published) return { year, draft: true };
   }
   return { year: year + 1, resume: false };
 }
@@ -40,6 +42,9 @@ export async function buildToplist({ year, resume }, onProgress) {
     onProgress(total - remaining, total);
   }
 }
+
+export const publishToplist = (year) => invoke('dometeka-toplist', { action: 'publish', year });
+export const discardToplist = (year) => invoke('dometeka-toplist', { action: 'discard', year });
 
 // A könyvtáron kívüli látott filmek (public.dm_user_data.seen_films).
 export async function loadSeen() {

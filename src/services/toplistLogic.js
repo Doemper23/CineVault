@@ -2,6 +2,9 @@ import { norm } from '../../supabase/functions/dometeka-toplist/logic.js';
 
 export const IMG = 'https://image.tmdb.org/t/p';
 
+// Az első bemutató éve; ha a TMDb-n csak egy későbbi premier van, a lista éve.
+export const filmYear = (f, year) => Math.min(Number(String(f.release || '').slice(0, 4)) || year, year);
+
 // A nem a könyvtárban lévő filmek látottságának kulcsa (dm_user_data.seen_films).
 export const seenKey = (f, year) => (f.tmdb_id ? `t:${f.tmdb_id}` : `n:${norm(f.title)}:${year}`);
 

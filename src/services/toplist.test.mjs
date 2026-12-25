@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { norm, parseCriticsTop10, parseListLinks, parseYearEndList, rankFilms, sameDirector, tmdbCandidates, finishList } from '../../supabase/functions/dometeka-toplist/logic.js';
-import { isSeen, libraryIndex, findInLibrary, seenKey } from './toplistLogic.js';
+import { filmYear, isSeen, libraryIndex, findInLibrary, seenKey } from './toplistLogic.js';
 
 test('CriticsTop10-táblázat', () => {
   const html = '<table><tr><th>Rank</th><th>Film</th><th>Lists</th></tr><tr><td>1</td><td><a href="#">Dune &amp; Co</a></td><td>342</td><td>76</td></tr><tr><td>x</td><td>y</td><td>z</td></tr></table>';
@@ -16,20 +16,33 @@ test('yearendlists: sorrend, ismétlődő kép-hivatkozás és Trending nélkül
   assert.deepEqual(parseListLinks('<a href="/2026/slant-x">1</a><a href="https://e.com/2026/slant-x">2</a><a href="/2025/y">', 2026), ['slant-x']);
 });
 
-test('pontozás: hiányzó ország nem húz le, ismétlődő cím egyszer számít', () => {
-  const r = rankFilms([
-    { name: 'A', country: 'US', weight: 1, items: [{ rank: 1, title: 'The Film' }, { rank: 2, title: 'Film' }, { rank: 3, title: 'Más' }] },
-    { name: 'B', country: 'FR', weight: 1, items: [{ rank: 1, title: 'Más' }] },
-  ]);
-  assert.deepEqual(r.map((f) => f.title), ['Más', 'The Film']);
-  assert.deepEqual(r[0].sources, { A: 3, B: 1 });
-  assert.equal(r[1].score, 76.9); // 100 × 40/52
-  assert.equal(rankFilms([{ name: 'A', country: 'US', weight: 1, items: [{ rank: 1, title: 'X' }] }])[0].score, 100);
+test('pontozás: hiányzó térség nem húz le, egyetlen szaklap nem elég, a kritikusok száma dönt', () => {
+  const ct = { name: 'CriticsTop10', country: 'US', weight: 1, items: [{ rank: 1, title: 'The Film', lists: 100 }, { rank: 2, title: 'Film', lists: 90 }, { rank: 3, title: 'Más', lists: 10 }] };
+  const r = rankFilms([ct, { name: 'B', country: 'EU', weight: 1, items: [{ rank: 1, title: 'Más' }, { rank: 2, title: 'Magányos' }] }]);
+  assert.deepEqual(r.map((f) => f.title), ['The Film', 'Más']);
+  assert.deepEqual(r[1].sources, { CriticsTop10: 3, B: 1 });
+  assert.equal(r[0].score, 75); // 100 × 45/60
+  assert.equal(r[1].score, 40); // 75 × 0,1^0,7 + 25
+  assert.equal(rankFilms([ct])[0].score, 100);
   const same = rankFilms([
     { name: 'A', country: 'US', weight: 1, items: [{ rank: 1, title: 'Gun (2025)' }, { rank: 2, title: 'Dead Man: A Mystery' }, { rank: 3, title: 'Avatar: Fire' }] },
     { name: 'B', country: 'UK', weight: 1, items: [{ rank: 1, title: 'Gun' }, { rank: 2, title: 'Dead Man' }] },
   ]);
-  assert.deepEqual(same.map((f) => f.title), ['Gun', 'Dead Man: A Mystery', 'Avatar: Fire']);
+  assert.deepEqual(same.map((f) => f.title), ['Gun', 'Dead Man: A Mystery']);
+  const abc = { country: 'US', weight: 1, unranked: true, items: [{ rank: 1, title: 'A' }, { rank: 2, title: 'B' }] };
+  const both = rankFilms([{ ...abc, name: 'X' }, { ...abc, name: 'Y' }]);
+  assert.equal(both[0].score, both[1].score);
+});
+
+test('lezárás: régi film, rövidfilm és gyenge jelölt kimarad, az európai filmek helyet kapnak', () => {
+  const film = (rank, extra) => ({ rank, tmdb_id: rank, score: 200 - rank, sources: { A: 1, B: 1 }, release: '2027-01-01', runtime: 100, origin: 'US', ...extra });
+  const out = finishList([film(1, { release: '1991-01-01' }), film(2, { runtime: 15 }), film(3, { tmdb_votes: 900, tmdb_rating: 5.1 }), film(4), film(5, { release: null })], new Set(), 100, 2027);
+  assert.deepEqual(out.map((f) => f.tmdb_id), [4, 5]);
+  const many = Array.from({ length: 130 }, (_, i) => film(i + 1, i >= 105 ? { origin: 'HU' } : {}));
+  const cut = finishList(many, new Set(), 100, 2027);
+  assert.equal(cut.length, 100);
+  assert.equal(cut.filter((f) => f.origin === 'HU').length, 20);
+  assert.deepEqual([cut[0].tmdb_id, cut[80].tmdb_id, cut[99].rank], [1, 106, 100]);
 });
 
 test('TMDb-választás: pontos cím, közeli év', () => {
@@ -47,6 +60,7 @@ test('TMDb-választás: pontos cím, közeli év', () => {
 });
 
 test('könyvtár-egyezés és látottság', () => {
+  assert.deepEqual([filmYear({ release: '2023-05-01' }, 2024), filmYear({ release: '2025-01-01' }, 2020), filmYear({}, 2001)], [2023, 2020, 2001]);
   const lib = libraryIndex([{ id: 'j1', tmdbId: '5', name: 'Odüsszeia', originalTitle: 'The Odyssey', year: 2026, played: true }, { id: 'j2', name: 'Digger', year: 2026, played: false }]);
   const ody = { rank: 1, title: 'Whatever', tmdb_id: 5 }, dig = { rank: 2, title: 'Digger' }, no = { rank: 3, title: 'NAZA', tmdb_id: 9 };
   assert.equal(findInLibrary(lib, ody, 2026).id, 'j1');

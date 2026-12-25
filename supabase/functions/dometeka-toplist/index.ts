@@ -1,6 +1,7 @@
-// Dömetéka toplisták – Supabase Edge Function. Két művelet, mindkettő csak adminnak:
-//   build  {year}: az év végi kritikusi listákból összeállítja a top 100-at (dm_toplists), ha még nincs kész.
+// Dömetéka toplisták – Supabase Edge Function. Csak adminnak:
+//   build  {year}: az év végi kritikusi listákból vázlatot készít (dm_toplists, published = false), ha az év még nincs kész.
 //   enrich {year}: adagonként pótolja a TMDb-adatokat (plakát, leírás, stáb); a hívó addig ismétli, amíg remaining > 0.
+//   publish {year}: a kész vázlat élesítése; onnantól az év zárolt.   discard {year}: a vázlat törlése.
 // Egyszeri kulccsal (a sor job mezője) is hívható, hogy adatbázisból indítva is fusson; a kulcsot utána törölni kell.
 // Titkos változók: TMDB_API_KEY (kötelező), ANTHROPIC_API_KEY (a hiányzó magyar leírások fordításához, elhagyható).
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -8,7 +9,9 @@ import { PUBLISHERS, parseCriticsTop10, parseListLinks, parseYearEndList, rankFi
 
 const BATCH = 20;
 // Tartalék a 100 fölött: a más évben már szereplő filmek helyére.
-const CANDIDATES = 140;
+const CANDIDATES = 150;
+// A függvény futásideje véges: ennyi után a hátralévő, kevésbé fontos kiadókat kihagyjuk.
+const COLLECT_MS = 100_000;
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -37,7 +40,8 @@ async function page(url: string, log: Log, retry = true): Promise<string> {
 }
 
 async function collect(year: number, log: Log) {
-  const sources: { name: string; country: string; weight: number; url: string; items: { rank: number; title: string; director?: string }[] }[] = [];
+  const start = Date.now();
+  const sources: { name: string; country: string; weight: number; url: string; unranked?: boolean; items: { rank: number; title: string; director?: string; lists?: number }[] }[] = [];
   const ctUrl = `https://criticstop10.com/best-movies-of-${year}/`;
   const ct = parseCriticsTop10(await page(ctUrl, log));
   if (ct.length >= 20) sources.push({ name: 'CriticsTop10', country: 'US', weight: 6, url: ctUrl, items: ct });
@@ -49,11 +53,11 @@ async function collect(year: number, log: Log) {
     fresh.forEach((s) => slugs.add(s));
   }
   for (const pub of PUBLISHERS) {
-    const slug = [...slugs].find((s) => pub.slug.test(s) && /film|movie/.test(s));
-    if (!slug) continue;
+    const slug = [...slugs].find((s) => pub.slug.test(s) && /film|movie|picture|top-ten/.test(s));
+    if (!slug || Date.now() - start > COLLECT_MS) continue;
     const url = `https://www.yearendlists.com/${year}/${slug}`;
     const items = parseYearEndList(await page(url, log));
-    if (items.length >= 5) sources.push({ name: pub.name, country: pub.country, weight: pub.weight, url, items });
+    if (items.length >= 5) sources.push({ name: pub.name, country: pub.country, weight: pub.weight, unranked: pub.unranked, url, items });
   }
   return sources;
 }
@@ -111,6 +115,9 @@ async function enrich(f: Film, year: number): Promise<Film> {
     writers: crew(['Screenplay', 'Writer']),
     cast: (credits?.cast ?? []).slice(0, 8).map((c: { name: string; character: string }) => ({ name: c.name, as: c.character || '' })),
     genres: (d.genres ?? []).map((g: { name: string }) => g.name),
+    origin: d.origin_country?.[0] || null,
+    tmdb_rating: d.vote_average || null,
+    tmdb_votes: d.vote_count || 0,
     countries: (d.production_countries ?? []).map((c: { iso_3166_1: string }) => c.iso_3166_1),
     runtime: d.runtime || null,
     release: d.release_date || null,
@@ -153,7 +160,7 @@ Deno.serve(async (req: Request) => {
   if (!Number.isInteger(year) || year < 1950 || year > new Date().getUTCFullYear() + 1) return json(400, { error: 'bad_request', message: 'Érvénytelen évszám.' });
 
   const db = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', { auth: { persistSession: false, autoRefreshToken: false } });
-  const { data: row, error: rowErr } = await db.from('dm_toplists').select('films, job').eq('year', year).maybeSingle();
+  const { data: row, error: rowErr } = await db.from('dm_toplists').select('films, job, published').eq('year', year).maybeSingle();
   if (rowErr) return json(500, { error: 'server', message: rowErr.message });
 
   const byJob = typeof body.job === 'string' && Boolean(row?.job) && row?.job === body.job;
@@ -174,7 +181,7 @@ Deno.serve(async (req: Request) => {
       if (dry) return json(200, { year, films, sources: sources.map((s) => [s.name, s.items.length]) });
       if (films.length < 50) return json(409, { error: 'too_early', message: `A ${year}-es évhez nem található elég év végi lista.${year >= new Date().getUTCFullYear() ? ' Általában december közepétől érdemes elkészíteni.' : ''}`, sources: sources.map((s) => [s.name, s.items.length]), log });
       const { error } = await db.from('dm_toplists').upsert({
-        year, films, sources: sources.map(({ name, country, weight, url, items }) => ({ name, country, weight, url, count: items.length })),
+        year, films, published: false, sources: sources.map(({ name, country, weight, url, items }) => ({ name, country, weight, url, count: items.length })),
       });
       if (error) throw error;
       return json(200, { ok: true, year, remaining: films.length });
@@ -192,11 +199,19 @@ Deno.serve(async (req: Request) => {
       if (done.length && next.every((f) => f.checked)) {
         const { data: near, error: nearErr } = await db.from('dm_toplists').select('films').neq('year', year).gte('year', year - 3).lte('year', year + 3);
         if (nearErr) throw nearErr;
-        next = finishList(next, new Set(near.flatMap((r) => (r.films as Film[]).map((f) => f.tmdb_id).filter(Boolean)))) as Film[];
+        next = finishList(next, new Set(near.flatMap((r) => (r.films as Film[]).map((f) => f.tmdb_id).filter(Boolean))), 100, year) as Film[];
       }
       const { error } = await db.from('dm_toplists').update({ films: next, updated_at: new Date().toISOString() }).eq('year', year);
       if (error) throw error;
       return json(200, { ok: true, year, remaining: next.filter((f) => !f.checked).length });
+    }
+    if (body.action === 'publish' || body.action === 'discard') {
+      if (!row || row.published) return json(409, { error: 'locked', message: `A ${year}-es évhez nincs jóváhagyásra váró vázlat.` });
+      if (body.action === 'publish' && (row.films as Film[]).some((f) => !f.checked)) return json(409, { error: 'unfinished', message: 'A vázlat adatai még hiányosak, előbb folytasd az elkészítését.' });
+      const t = db.from('dm_toplists');
+      const { error } = await (body.action === 'publish' ? t.update({ published: true, updated_at: new Date().toISOString() }) : t.delete()).eq('year', year).eq('published', false);
+      if (error) throw error;
+      return json(200, { ok: true, year });
     }
     return json(400, { error: 'bad_request', message: 'Ismeretlen művelet.' });
   } catch (e) {

@@ -4,6 +4,7 @@ import { IMG } from '../services/toplistLogic';
 import Ticket from './Ticket';
 
 const hours = (m) => (m >= 60 ? `${Math.floor(m / 60)} ó ${m % 60} p` : `${m} p`);
+const hu = (n) => String(n).replace('.', ',');
 const regions = new Intl.DisplayNames(['hu'], { type: 'region' });
 
 function Row({ label, children }) {
@@ -15,7 +16,7 @@ function Row({ label, children }) {
   ) : null;
 }
 
-export default function ToplistFilmModal({ film, seen, libraryMovie, onToggleSeen, onOpenLibrary, onClose }) {
+export default function ToplistFilmModal({ film, year, seen, libraryMovie, onToggleSeen, onOpenLibrary, onClose }) {
   const closeRef = useRef(null);
   useEffect(() => {
     closeRef.current?.focus();
@@ -72,7 +73,7 @@ export default function ToplistFilmModal({ film, seen, libraryMovie, onToggleSee
               <h2 id="toplist-film-title" className="text-2xl font-extrabold text-white leading-tight">{film.title_hu || film.title}</h2>
               {film.title_hu && film.title_hu !== film.title && <p className="text-sm text-slate-400 italic">{film.title}</p>}
               <p className="mt-1 text-sm text-slate-300">
-                {[film.directors?.join(', '), film.runtime && hours(film.runtime)].filter(Boolean).join(' · ')}
+                {[year, film.directors?.join(', '), film.runtime && hours(film.runtime)].filter(Boolean).join(' · ')}
               </p>
               {film.genres?.length > 0 && <p className="mt-1 text-xs text-slate-400">{film.genres.join(', ')}</p>}
             </div>
@@ -120,13 +121,16 @@ export default function ToplistFilmModal({ film, seen, libraryMovie, onToggleSee
             </div>
           )}
 
+          {film.awards && <p className="text-sm text-slate-300">Díj vagy jelölés: {film.awards.join(', ')}</p>}
+          {film.basis === 'C' && <p className="text-sm text-slate-300">Közönségkedvenc: az IMDb és a TMDb értékelése alapján került a listára (IMDb {hu(film.imdb_rating.toFixed(1))}).</p>}
           {places.length > 0 && (
             <div>
-              <h3 className="text-sm font-bold text-white mb-1.5">Helyezések ({places.length} forrás, {String(film.score).replace('.', ',')} pont)</h3>
+              <h3 className="text-sm font-bold text-white mb-1.5">Helyezések ({places.length} forrás{film.score ? `, ${hu(film.score)} pont` : ''})</h3>
               <ul className="flex flex-wrap gap-1.5 text-xs">
                 {places.map(([name, rank]) => (
                   <li key={name} className="rounded-md bg-slate-800 px-2 py-1 text-slate-300">
                     {name} <strong className="text-white">{rank ? `${rank}.` : 'említés'}</strong>
+                    {name === 'CriticsTop10' && film.lists && ` (${film.lists} kritikus listáján)`}
                   </li>
                 ))}
               </ul>

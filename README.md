@@ -46,10 +46,12 @@ Egyetlen felhasználó (Döme) használja.
 - **Filmek / Sorozatok kapcsoló** (fejléc, a logó mellett): csak akkor jelenik meg, ha a Jellyfinben van sorozat. A sorozat-nézet egyszerű: keresés, rendezés (név, év, hozzáadás, epizódszám), évadonkénti epizódlista címmel, leírással, szereplőkkel; epizódonként és évadonként állítható a látott-állapot, epizódonként feliratot is lehet keresni. A Sorozatok gomb (és a lista melletti frissítés gomb) új fájlokat keres a szerveren, újratölti a listát, és a hiányos sorozatok adatait a Jellyfinen át pótolja (TMDb). Listák, specifikációk és értékelések itt nincsenek.
 - **Toplisták** (alsó menü): évenkénti top 100 a kritikusi év végi listákból, 100-tól 1-ig, évválasztóval, látottsági aránnyal és
   „Fent van a Dömetékában” jelzéssel; a címre kattintva adatlap. Könyvtári filmnél a látottság a Jellyfinből jön (és oda íródik),
-  a többinél a `dm_user_data.seen_films` oszlopba. Kézzel összeállított évek: `public/toplists/{év}.json` + `index.json`;
-  gombbal készítettek: `dm_toplists` tábla. A „Következő év toplistájának elkészítése” gomb (Spec & Settings) a `dometeka-toplist`
-  Edge Functiont hívja (CriticsTop10 + yearendlists.com kiadói; olasz, skót és magyar forrást nem olvas), a TMDb-adatokat 20-asával pótolja.
-  Pontozás: `supabase/functions/dometeka-toplist/logic.js`.
+  a többinél a `dm_user_data.seen_films` oszlopba. A 2000–2026-os évek zárolt fájlok: `public/toplists/{év}.json` + `index.json`,
+  ezek évente egyszer bővülnek. A „Következő év toplistájának elkészítése” gomb (Spec & Settings) a `dometeka-toplist` Edge Functiont
+  hívja (CriticsTop10 + yearendlists.com amerikai, brit, kanadai és európai kiadói), és vázlatot tesz a `dm_toplists` táblába
+  (`published = false`, csak az admin látja). A vázlat a Toplisták fülön hagyható jóvá vagy vethető el; jóváhagyás után nem módosul.
+  Pontozás: `supabase/functions/dometeka-toplist/logic.js`. A `basis` mező: A = kritikusi listák, B = egyetlen szaklista, Metacritic
+  vagy nagy díj, C = IMDb/TMDb közönségkedvenc. A 2026-os lista még a korábbi pontozással készült.
 - **Nyerőgép** (fejléc, kockaikon): három pörgő plakáthenger, „tartom” gombokkal; alapból a még nem látott filmekből választ.
 - **Statisztika** (fejléc): darabszám, látott arány, játékidő, műfaj/évtized/rendező/színész eloszlás, a Specs-ből lemezterület és felbontások.
 - **Hasonló a könyvtáradból** (adatlap): közös rendező, operatőr, műfaj, színészek alapján.

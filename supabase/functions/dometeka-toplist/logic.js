@@ -3,27 +3,42 @@
 export const norm = (s) => String(s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
   .replace(/&/g, ' and ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/^(the|a|an) (?=\S)/, '');
 
-// Országonkénti súly: az összpontszám az országátlagok súlyozott átlaga.
-export const COUNTRY_WEIGHT = { US: 40, UK: 25, FR: 12, IT: 12, HU: 6, SCO: 5 };
+// Térségenkénti súly: az angolszász szaklapok vezetnek, az európaiak a földrész filmjeinek adnak helyet.
+export const REGION_WEIGHT = { US: 45, UK: 30, CA: 10, EU: 15 };
 
-// A yearendlists.com kiadói, amelyeket az automatikus összeállítás használ (a cím eleje szerint).
+// A yearendlists.com kiadói, amelyeket az automatikus összeállítás használ (a cím eleje szerint), fontossági sorrendben.
 export const PUBLISHERS = [
-  { slug: /^(sight-sound|sight-and-sound)-/, name: 'Sight and Sound', country: 'UK', weight: 3 },
-  { slug: /^guardian-/, name: 'The Guardian', country: 'UK', weight: 1 },
+  { slug: /^sight-(and-)?sound-/, name: 'Sight and Sound', country: 'UK', weight: 3 },
+  { slug: /^indiewire-(poll|survey)/, name: 'IndieWire-szavazás', country: 'US', weight: 2 },
+  { slug: /^guardian-/, name: 'The Guardian', country: 'UK', weight: 2 },
+  { slug: /^cahiers/, name: 'Cahiers du Cinéma', country: 'EU', weight: 2 },
+  { slug: /^empire-/, name: 'Empire', country: 'UK', weight: 2 },
+  { slug: /^(globe-and-mail|barry-hertz)/, name: 'The Globe and Mail', country: 'CA', weight: 2 },
+  { slug: /^film-comment-(poll|best|50|20|top)/, name: 'Film Comment', country: 'US', weight: 1 },
+  { slug: /^slant-/, name: 'Slant', country: 'US', weight: 1 },
+  { slug: /^(the-)?a-v-club/, name: 'The A.V. Club', country: 'US', weight: 1 },
   { slug: /^bbc(-culture)?-/, name: 'BBC Culture', country: 'UK', weight: 1 },
-  { slug: /^little-white-lies-/, name: 'Little White Lies', country: 'UK', weight: 1 },
-  { slug: /^time-out-/, name: 'Time Out', country: 'UK', weight: 1 },
-  { slug: /^indiewire-/, name: 'IndieWire', country: 'US', weight: 2 },
-  { slug: /^slant/, name: 'Slant', country: 'US', weight: 1 },
-  { slug: /^film-comment-/, name: 'Film Comment', country: 'US', weight: 1 },
-  { slug: /^reverse-shot-/, name: 'Reverse Shot', country: 'US', weight: 1 },
-  { slug: /^village-voice-/, name: 'Village Voice', country: 'US', weight: 1 },
+  { slug: /^little-white-lies/, name: 'Little White Lies', country: 'UK', weight: 1 },
+  { slug: /^adam-nayman/, name: 'Adam Nayman (Toronto)', country: 'CA', weight: 1 },
+  { slug: /^les-inrocks/, name: 'Les Inrockuptibles', country: 'EU', weight: 1 },
+  { slug: /^la-internacional/, name: 'La Internacional Cinéfila', country: 'EU', weight: 1 },
+  { slug: /^afi-awards/, name: 'AFI', country: 'US', weight: 1, unranked: true },
+  { slug: /^rogerebert-com/, name: 'RogerEbert.com', country: 'US', weight: 1 },
+  { slug: /^mark-kermode/, name: 'Mark Kermode', country: 'UK', weight: 1 },
+  { slug: /^(clarisse-loughrey|independent-)/, name: 'The Independent', country: 'UK', weight: 1 },
+  { slug: /^(robbie-collin|tim-robey|telegraph)/, name: 'The Telegraph', country: 'UK', weight: 1 },
+  { slug: /^(wendy-ide|observer-)/, name: 'The Observer', country: 'UK', weight: 1 },
+  { slug: /^justine-smith/, name: 'Justine Smith (Montréal)', country: 'CA', weight: 1 },
+  { slug: /^cinema-scope/, name: 'Cinema Scope', country: 'CA', weight: 1 },
+  { slug: /^film-stage/, name: 'The Film Stage', country: 'US', weight: 1 },
+  { slug: /^(the-)?playlist-/, name: 'The Playlist', country: 'US', weight: 1 },
   { slug: /^paste-/, name: 'Paste', country: 'US', weight: 1 },
-  { slug: /^in-review-online-/, name: 'In Review Online', country: 'US', weight: 1 },
-  { slug: /^empire-/, name: 'Empire', country: 'UK', weight: 1 },
-  { slug: /^mark-kermode-/, name: 'Mark Kermode', country: 'UK', weight: 1 },
-  { slug: /^cahiers-du-cinema-/, name: 'Cahiers du Cinéma', country: 'FR', weight: 1 },
-  { slug: /^les-inrocks-/, name: 'Les Inrockuptibles', country: 'FR', weight: 1 },
+  { slug: /^time-out/, name: 'Time Out', country: 'UK', weight: 1 },
+  { slug: /^(the-)?skinny/, name: 'The Skinny', country: 'UK', weight: 1 },
+  { slug: /^economist/, name: 'The Economist', country: 'UK', weight: 1, unranked: true },
+  { slug: /^consequence/, name: 'Consequence', country: 'US', weight: 1 },
+  { slug: /^reverse-shot/, name: 'Reverse Shot', country: 'US', weight: 0.5 },
+  { slug: /^in-review-online/, name: 'In Review Online', country: 'US', weight: 0.5 },
 ];
 
 const ENTITIES = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>', nbsp: ' ', rsquo: '’', lsquo: '‘', ndash: '–', mdash: '—', hellip: '…', eacute: 'é' };
@@ -62,11 +77,19 @@ export function parseYearEndList(html) {
   return out;
 }
 
-// sources: [{ name, country, weight, items: [{ rank, title }] }] -> pont szerint csökkenő lista.
+// Egy lista pontja 0 és 1 között: az első hely 1, a 13. fél pont. A CriticsTop10-nél az számít, hány kritikus
+// listáján szerepel a film; a betűrendes listák minden filmje a lista közepének megfelelő pontot kapja.
+function points(s) {
+  const top = Math.max(...s.items.map((i) => i.lists || 0));
+  return ({ rank, lists }) => (top ? (lists / top) ** 0.7 : 1 / (1 + (s.unranked ? s.items.length / 2 : rank - 1) / 12));
+}
+
+// sources: [{ name, country, weight, unranked?, items: [{ rank, title, lists? }] }] -> pont szerint csökkenő lista.
+// Egyetlen szaklap említése kevés: a CriticsTop10 vagy két egymástól független lista kell.
 export function rankFilms(sources, limit = 100) {
   const total = {};
   for (const s of sources) total[s.country] = (total[s.country] || 0) + s.weight;
-  const used = Object.keys(total).reduce((a, c) => a + (COUNTRY_WEIGHT[c] || 0), 0);
+  const used = Object.keys(total).reduce((a, c) => a + (REGION_WEIGHT[c] || 0), 0);
   const films = new Map();
   // Ugyanaz a film alcímmel és anélkül, vagy évszámmal a cím végén: „X (2025)”, „X: Alcím” és „X” egy tétel.
   const clean = (t) => t.replace(/\s*\((?:19|20)\d\d\)$/, '');
@@ -74,19 +97,22 @@ export function rankFilms(sources, limit = 100) {
   const keyOf = (t) => { const short = norm(t.split(':')[0]); return t.includes(':') && all.has(short) ? short : norm(t); };
   for (const s of sources) {
     const once = new Set();
-    for (const { rank, title: raw, director } of s.items) {
-      const title = clean(raw);
+    const pts = points(s);
+    for (const item of s.items) {
+      const title = clean(item.title);
       const k = keyOf(title);
       if (!k || once.has(k)) continue;
       once.add(k);
       const f = films.get(k) || { title, score: 0, sources: {} };
-      f.score += Math.max(0, 101 - rank) * (s.weight / total[s.country]) * (COUNTRY_WEIGHT[s.country] / used);
-      if (director) f.director ||= director;
-      f.sources[s.name] = rank;
+      f.score += 100 * pts(item) * (s.weight / total[s.country]) * (REGION_WEIGHT[s.country] / used);
+      if (item.director) f.director ||= item.director;
+      if (item.lists) f.lists = item.lists;
+      f.sources[s.name] = item.rank;
       films.set(k, f);
     }
   }
-  return [...films.values()].sort((a, b) => b.score - a.score || a.title.localeCompare(b.title)).slice(0, limit)
+  return [...films.values()].filter((f) => f.lists || Object.keys(f.sources).length > 1)
+    .sort((a, b) => b.score - a.score || a.title.localeCompare(b.title)).slice(0, limit)
     .map((f, i) => ({ rank: i + 1, ...f, score: Math.round(f.score * 10) / 10 }));
 }
 
@@ -109,14 +135,26 @@ export function sameDirector(hint, names) {
   return (names || []).some((n) => parts(n).some((w) => h.has(w)));
 }
 
-// Lezárás: az eltérő címen kétszer szereplő filmek összevonása TMDb-azonosító szerint, a más évben már szereplők (taken) nélkül, 100-ig.
-export function finishList(films, taken = new Set(), limit = 100) {
+const EUROPE = new Set('FR DE IT ES PT BE NL AT CH DK SE NO FI IS PL CZ SK HU RO BG GR RS HR SI BA MK ME AL UA LT LV EE LU IE MT CY GE XK MD'.split(' '));
+const MIN_EUROPEAN = 20;
+
+// Lista a filmhez? A régi film (újrabemutató), a rövidfilm és a kevés listán szereplő, gyengén értékelt film nem.
+// shortcut: a TMDb-értékelés áll az IMDb helyett, mert azt a függvény már lekérte; ha eltérnek, az IMDb adatfájlja kell.
+const eligible = (f, year) => !(Number(String(f.release || '9999').slice(0, 4)) <= year - 3) && !(f.runtime && f.runtime < 45)
+  && !(f.tmdb_votes >= 300 && f.tmdb_rating < 6 && Object.keys(f.sources || {}).length < 5);
+
+// Lezárás: az eltérő címen kétszer szereplő filmek összevonása TMDb-azonosító szerint, a más évben már szereplők (taken)
+// és a listára nem valók nélkül, 100-ig. Ha van rá elég jelölt, legalább 20 európai film marad benne.
+export function finishList(films, taken = new Set(), limit = 100, year = 0) {
   const out = new Map();
   for (const f of films) {
-    if (f.tmdb_id && taken.has(f.tmdb_id)) continue;
+    if ((f.tmdb_id && taken.has(f.tmdb_id)) || !eligible(f, year)) continue;
     const k = f.tmdb_id || `x${f.rank}`;
     const p = out.get(k);
-    out.set(k, p ? { ...p, score: Math.round((p.score + f.score) * 10) / 10, sources: { ...f.sources, ...p.sources } } : f);
+    out.set(k, p ? { ...f, ...p, score: Math.round((p.score + f.score) * 10) / 10, sources: { ...f.sources, ...p.sources } } : f);
   }
-  return [...out.values()].sort((a, b) => b.score - a.score || a.rank - b.rank).slice(0, limit).map((f, i) => ({ ...f, rank: i + 1 }));
+  const all = [...out.values()].sort((a, b) => b.score - a.score || a.rank - b.rank);
+  const keep = new Set(all.filter((f) => EUROPE.has(f.origin)).slice(0, Math.min(MIN_EUROPEAN, limit)));
+  for (const f of all) if (keep.size < limit) keep.add(f);
+  return all.filter((f) => keep.has(f)).map((f, i) => ({ ...f, rank: i + 1 }));
 }

@@ -17,8 +17,8 @@ export default function ToplistBuilder({ user, showToast }) {
     setStatus('A kritikusi listák összegyűjtése…');
     try {
       await buildToplist(next, (n, total) => setStatus(`Plakátok és leírások: ${n} / ${total}`));
-      setStatus(`Elkészült a ${next.year}-es toplista. A Toplisták fülön választhatod ki.`);
-      showToast(`Elkészült a ${next.year}-es toplista.`);
+      setStatus('');
+      showToast(`Elkészült a ${next.year}-es toplista vázlata.`);
     } catch (e) {
       setStatus(e.message);
     }
@@ -31,7 +31,7 @@ export default function ToplistBuilder({ user, showToast }) {
       <p className="text-xs font-semibold text-slate-300">Toplisták</p>
       <button
         type="button"
-        disabled={!user || !next || busy}
+        disabled={!user || !next || next.draft || busy}
         onClick={run}
         className="inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-semibold border bg-slate-900 border-slate-700 text-slate-200 hover:border-brand-500/50 disabled:opacity-60"
       >
@@ -39,7 +39,7 @@ export default function ToplistBuilder({ user, showToast }) {
         Következő év toplistájának elkészítése
       </button>
       <p className="text-[11px] text-slate-400" aria-live="polite">
-        {status || (next && `${next.resume ? 'Félbemaradt, folytatható' : 'Következő'}: ${next.year}. Amerikai, brit és francia év végi listákból készül, december közepétől érdemes. A hiányzó magyar leírásokat a Claude fordítja, ez pár centes API-költség.`)}
+        {status || (next?.draft && `A ${next.year}-es vázlat jóváhagyásra vár a Toplisták fülön.`) || (next && `${next.resume ? 'Félbemaradt, folytatható' : 'Következő'}: ${next.year}. Amerikai, brit, kanadai és európai év végi listákból készül, december közepétől érdemes. Előbb vázlat lesz, amit a Toplisták fülön hagyhatsz jóvá. A hiányzó magyar leírásokat a Claude fordítja, ez pár centes API-költség.`)}
       </p>
     </div>
   );
