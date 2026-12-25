@@ -16,6 +16,12 @@ export const PUBLISHERS = [
   { slug: /^indiewire-/, name: 'IndieWire', country: 'US', weight: 2 },
   { slug: /^slant/, name: 'Slant', country: 'US', weight: 1 },
   { slug: /^film-comment-/, name: 'Film Comment', country: 'US', weight: 1 },
+  { slug: /^reverse-shot-/, name: 'Reverse Shot', country: 'US', weight: 1 },
+  { slug: /^village-voice-/, name: 'Village Voice', country: 'US', weight: 1 },
+  { slug: /^paste-/, name: 'Paste', country: 'US', weight: 1 },
+  { slug: /^in-review-online-/, name: 'In Review Online', country: 'US', weight: 1 },
+  { slug: /^empire-/, name: 'Empire', country: 'UK', weight: 1 },
+  { slug: /^mark-kermode-/, name: 'Mark Kermode', country: 'UK', weight: 1 },
   { slug: /^cahiers-du-cinema-/, name: 'Cahiers du Cinéma', country: 'FR', weight: 1 },
   { slug: /^les-inrocks-/, name: 'Les Inrockuptibles', country: 'FR', weight: 1 },
 ];
@@ -47,7 +53,8 @@ export function parseYearEndList(html) {
   const seen = new Set();
   const out = [];
   for (const [, id, inner] of body.matchAll(/<a[^>]+href="[^"]*\/visuals\/([^"#?]+)"[^>]*>([\s\S]*?)<\/a>/gi)) {
-    const title = plain(inner);
+    // A hivatkozásban a rendező neve is benne van; csak a cím kell.
+    const title = plain(inner.match(/class="entry-title"[^>]*>([\s\S]*?)<\/span>/)?.[1] ?? inner);
     if (!title || seen.has(id)) continue;
     seen.add(id);
     out.push({ rank: out.length + 1, title });

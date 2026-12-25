@@ -8,7 +8,7 @@ let indexPromise = null;
 const fileYears = () => (indexPromise ??= file('index').catch((e) => { indexPromise = null; throw e; }));
 
 export async function loadYears() {
-  const [files, { data }] = await Promise.all([fileYears(), supabase.from('dm_toplists').select('year')]);
+  const [files, { data }] = await Promise.all([fileYears(), supabase.from('dm_toplists').select('year').neq('films', '[]')]);
   return [...new Set([...files, ...(data || []).map((r) => r.year)])].sort((a, b) => b - a);
 }
 

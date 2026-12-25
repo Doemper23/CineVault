@@ -11,6 +11,8 @@ test('CriticsTop10-táblázat', () => {
 test('yearendlists: sorrend, ismétlődő kép-hivatkozás és Trending nélkül', () => {
   const html = '<a href="/visuals/a-1"><img></a><ol><li><a href="/visuals/a-1">A&#39;s</a></li><li><a href="/visuals/b-2">B</a></li></ol><h3>Trending Works</h3><a href="/visuals/c-3">C</a>';
   assert.deepEqual(parseYearEndList(html).map((x) => x.title), ["A's", 'B']);
+  const real = '<a class="entry-work" href="/visuals/s-1"><div><span class="entry-title">Sirāt</span></div><div class="book-author">Oliver Laxe</div></a>';
+  assert.equal(parseYearEndList(real)[0].title, 'Sirāt');
   assert.deepEqual(parseListLinks('<a href="/2026/slant-x">1</a><a href="https://e.com/2026/slant-x">2</a><a href="/2025/y">', 2026), ['slant-x']);
 });
 

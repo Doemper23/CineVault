@@ -16,21 +16,32 @@ const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
 type Film = Record<string, unknown> & { rank: number; title: string };
 
-async function page(url: string): Promise<string> {
+// A forrásoldalak állapota a válaszba is bekerül, hogy sikertelen gyűjtésnél látszódjon, melyik nem felelt.
+type Log = { url: string; status: number; size: number }[];
+const wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
+// A yearendlists.com korlátozza a lekérések ütemét (429), ezért lassan kérdezünk, és a kért várakozást egyszer kivárjuk.
+async function page(url: string, log: Log, retry = true): Promise<string> {
   try {
+    await wait(2000);
     const r = await fetch(url, { headers: { 'User-Agent': 'Dometeka/1.0 (personal film catalogue)' }, signal: AbortSignal.timeout(20000) });
-    return r.ok ? await r.text() : '';
-  } catch { return ''; }
+    const html = await r.text();
+    log.push({ url, status: r.status, size: html.length });
+    if (r.status === 429 && retry) {
+      await wait(Math.min(Number(r.headers.get('retry-after')) || 15, 30) * 1000);
+      return page(url, log, false);
+    }
+    return r.ok ? html : '';
+  } catch { log.push({ url, status: 0, size: 0 }); return ''; }
 }
 
-async function collect(year: number) {
+async function collect(year: number, log: Log) {
   const sources: { name: string; country: string; weight: number; url: string; items: { rank: number; title: string }[] }[] = [];
   const ctUrl = `https://criticstop10.com/best-movies-of-${year}/`;
-  const ct = parseCriticsTop10(await page(ctUrl));
+  const ct = parseCriticsTop10(await page(ctUrl, log));
   if (ct.length >= 20) sources.push({ name: 'CriticsTop10', country: 'US', weight: 6, url: ctUrl, items: ct });
   const slugs = new Set<string>();
   for (let p = 1; p <= 12; p++) {
-    const found = parseListLinks(await page(`https://www.yearendlists.com/category/${year}-movies${p > 1 ? `/page/${p}` : ''}`), year);
+    const found = parseListLinks(await page(`https://www.yearendlists.com/category/${year}-movies${p > 1 ? `/page/${p}` : ''}`, log), year);
     const fresh = found.filter((s) => !slugs.has(s));
     if (!fresh.length) break;
     fresh.forEach((s) => slugs.add(s));
@@ -39,7 +50,7 @@ async function collect(year: number) {
     const slug = [...slugs].find((s) => pub.slug.test(s) && /film|movie/.test(s));
     if (!slug) continue;
     const url = `https://www.yearendlists.com/${year}/${slug}`;
-    const items = parseYearEndList(await page(url));
+    const items = parseYearEndList(await page(url, log));
     if (items.length >= 5) sources.push({ name: pub.name, country: pub.country, weight: pub.weight, url, items });
   }
   return sources;
@@ -138,9 +149,10 @@ Deno.serve(async (req: Request) => {
   try {
     if (body.action === 'build') {
       if (row?.films?.length) return json(409, { error: 'exists', message: `A ${year}-es toplista már elkészült.` });
-      const sources = await collect(year);
+      const log: Log = [];
+      const sources = await collect(year, log);
       const films = sources.length >= 3 ? rankFilms(sources) : [];
-      if (films.length < 50) return json(409, { error: 'too_early', message: `A ${year}-es év végi listákból még nincs elég. Általában december közepétől érdemes elkészíteni.` });
+      if (films.length < 50) return json(409, { error: 'too_early', message: `A ${year}-es évhez nem található elég év végi lista.${year >= new Date().getUTCFullYear() ? ' Általában december közepétől érdemes elkészíteni.' : ''}`, sources: sources.map((s) => [s.name, s.items.length]), log });
       const { error } = await db.from('dm_toplists').upsert({
         year, films, sources: sources.map(({ name, country, weight, url, items }) => ({ name, country, weight, url, count: items.length })),
       });
