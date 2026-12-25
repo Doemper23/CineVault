@@ -86,32 +86,30 @@ export default function ToplistsPage({ movies, user, onTogglePlayed, onSelectMov
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-1 flex-wrap">
-        <h2 className="text-lg font-bold text-white">Toplisták</h2>
-        <YearPicker years={years} year={year} onChange={setYear} />
+      {/* Az app fejléce alá tapad. Elmosott háttér nem lehet: az évválasztó teljes képernyős fedőrétege elromlana tőle. */}
+      <div className="sticky top-[calc(4rem+1px+env(safe-area-inset-top))] z-20 -mx-4 -mt-4 px-4 py-3 space-y-3 bg-slate-950 border-b border-slate-800/90">
+        <div className="flex items-center gap-1 flex-wrap">
+          <h2 className="text-lg font-bold text-white">Toplisták</h2>
+          <YearPicker years={years} year={year} onChange={setYear} />
+          {list && (
+            <p className="ml-auto flex items-center gap-3 text-sm text-slate-300">
+              <span title="Látottság">
+                <strong className="text-white">{Math.round((seenCount / rows.length) * 100)}%</strong> látva
+              </span>
+              <span className="inline-flex items-center gap-1.5" title="Fent van a Dömetékában">
+                <Ticket className="w-5" />
+                <strong className="text-white">{libCount}</strong>
+                <span className="sr-only">fent van a Dömetékában</span>
+              </span>
+            </p>
+          )}
+          {list && (
+            <div className="basis-full h-1 rounded-full bg-slate-800 overflow-hidden" role="progressbar" aria-label="Látottság" aria-valuenow={seenCount} aria-valuemin={0} aria-valuemax={rows.length}>
+              <div className="h-full bg-gradient-to-r from-blue-500 to-violet-600 transition-all" style={{ width: `${(seenCount / rows.length) * 100}%` }} />
+            </div>
+          )}
+        </div>
         {list && (
-          <p className="ml-auto flex items-center gap-3 text-sm text-slate-300">
-            <span title="Látottság">
-              <strong className="text-white">{Math.round((seenCount / rows.length) * 100)}%</strong> látva
-            </span>
-            <span className="inline-flex items-center gap-1.5" title="Fent van a Dömetékában">
-              <Ticket className="w-5" />
-              <strong className="text-white">{libCount}</strong>
-              <span className="sr-only">fent van a Dömetékában</span>
-            </span>
-          </p>
-        )}
-        {list && (
-          <div className="basis-full h-1 rounded-full bg-slate-800 overflow-hidden" role="progressbar" aria-label="Látottság" aria-valuenow={seenCount} aria-valuemin={0} aria-valuemax={rows.length}>
-            <div className="h-full bg-gradient-to-r from-blue-500 to-violet-600 transition-all" style={{ width: `${(seenCount / rows.length) * 100}%` }} />
-          </div>
-        )}
-      </div>
-
-      {error && <p className="text-sm text-rose-300">{error}</p>}
-      {!list && !error && <p className="text-sm text-slate-400">Toplista betöltése…</p>}
-      {list && (
-        <>
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
             {FILTERS.map(([id, label]) => (
               <button
@@ -134,7 +132,13 @@ export default function ToplistsPage({ movies, user, onTogglePlayed, onSelectMov
               <ArrowDownUp className="w-3.5 h-3.5" /> {bestFirst ? `1 → ${rows.length}` : `${rows.length} → 1`}
             </button>
           </div>
+        )}
+      </div>
 
+      {error && <p className="text-sm text-rose-300">{error}</p>}
+      {!list && !error && <p className="text-sm text-slate-400">Toplista betöltése…</p>}
+      {list && (
+        <>
           {shown.length === 0 && <p className="text-sm text-slate-400 py-6 text-center">Ebben a szűrésben nincs film.</p>}
           <ol className="space-y-2">
             {shown.map((r) => {
