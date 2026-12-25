@@ -109,13 +109,14 @@ export function sameDirector(hint, names) {
   return (names || []).some((n) => parts(n).some((w) => h.has(w)));
 }
 
-// Az eltérő címen kétszer szereplő filmek összevonása TMDb-azonosító alapján, újraszámozással.
-export function mergeSame(films) {
+// Lezárás: az eltérő címen kétszer szereplő filmek összevonása TMDb-azonosító szerint, a más évben már szereplők (taken) nélkül, 100-ig.
+export function finishList(films, taken = new Set(), limit = 100) {
   const out = new Map();
   for (const f of films) {
+    if (f.tmdb_id && taken.has(f.tmdb_id)) continue;
     const k = f.tmdb_id || `x${f.rank}`;
     const p = out.get(k);
     out.set(k, p ? { ...p, score: Math.round((p.score + f.score) * 10) / 10, sources: { ...f.sources, ...p.sources } } : f);
   }
-  return [...out.values()].sort((a, b) => b.score - a.score || a.rank - b.rank).map((f, i) => ({ ...f, rank: i + 1 }));
+  return [...out.values()].sort((a, b) => b.score - a.score || a.rank - b.rank).slice(0, limit).map((f, i) => ({ ...f, rank: i + 1 }));
 }

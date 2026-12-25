@@ -4,9 +4,11 @@
 // Egyszeri kulccsal (a sor job mezője) is hívható, hogy adatbázisból indítva is fusson; a kulcsot utána törölni kell.
 // Titkos változók: TMDB_API_KEY (kötelező), ANTHROPIC_API_KEY (a hiányzó magyar leírások fordításához, elhagyható).
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { PUBLISHERS, parseCriticsTop10, parseListLinks, parseYearEndList, rankFilms, sameDirector, tmdbCandidates, mergeSame } from './logic.js';
+import { PUBLISHERS, parseCriticsTop10, parseListLinks, parseYearEndList, rankFilms, sameDirector, tmdbCandidates, finishList } from './logic.js';
 
 const BATCH = 20;
+// Tartalék a 100 fölött: a más évben már szereplő filmek helyére.
+const CANDIDATES = 140;
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -145,7 +147,7 @@ async function translate(films: Film[]) {
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return json(405, { error: 'method', message: 'Csak POST engedélyezett.' });
-  let body: { action?: string; year?: unknown; job?: unknown } = {};
+  let body: { action?: string; year?: unknown; job?: unknown; dry?: unknown } = {};
   try { body = await req.json(); } catch { /* üres */ }
   const year = Number(body.year);
   if (!Number.isInteger(year) || year < 1950 || year > new Date().getUTCFullYear() + 1) return json(400, { error: 'bad_request', message: 'Érvénytelen évszám.' });
@@ -164,10 +166,12 @@ Deno.serve(async (req: Request) => {
 
   try {
     if (body.action === 'build') {
-      if (row?.films?.length) return json(409, { error: 'exists', message: `A ${year}-es toplista már elkészült.` });
+      const dry = byJob && body.dry === true; // csak visszaadja a jelölteket, nem ír
+      if (row?.films?.length && !dry) return json(409, { error: 'exists', message: `A ${year}-es toplista már elkészült.` });
       const log: Log = [];
       const sources = await collect(year, log);
-      const films = sources.length >= 3 ? rankFilms(sources) : [];
+      const films = sources.length >= 3 ? rankFilms(sources, CANDIDATES) : [];
+      if (dry) return json(200, { year, films, sources: sources.map((s) => [s.name, s.items.length]) });
       if (films.length < 50) return json(409, { error: 'too_early', message: `A ${year}-es évhez nem található elég év végi lista.${year >= new Date().getUTCFullYear() ? ' Általában december közepétől érdemes elkészíteni.' : ''}`, sources: sources.map((s) => [s.name, s.items.length]), log });
       const { error } = await db.from('dm_toplists').upsert({
         year, films, sources: sources.map(({ name, country, weight, url, items }) => ({ name, country, weight, url, count: items.length })),
@@ -185,7 +189,11 @@ Deno.serve(async (req: Request) => {
       await translate(done);
       const byRank = new Map(done.map((f) => [f.rank, f]));
       let next = films.map((f) => byRank.get(f.rank) ?? f);
-      if (done.length && next.every((f) => f.checked)) next = mergeSame(next) as Film[];
+      if (done.length && next.every((f) => f.checked)) {
+        const { data: near, error: nearErr } = await db.from('dm_toplists').select('films').neq('year', year).gte('year', year - 3).lte('year', year + 3);
+        if (nearErr) throw nearErr;
+        next = finishList(next, new Set(near.flatMap((r) => (r.films as Film[]).map((f) => f.tmdb_id).filter(Boolean)))) as Film[];
+      }
       const { error } = await db.from('dm_toplists').update({ films: next, updated_at: new Date().toISOString() }).eq('year', year);
       if (error) throw error;
       return json(200, { ok: true, year, remaining: next.filter((f) => !f.checked).length });

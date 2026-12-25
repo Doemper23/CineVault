@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { norm, parseCriticsTop10, parseListLinks, parseYearEndList, rankFilms, sameDirector, tmdbCandidates, mergeSame } from '../../supabase/functions/dometeka-toplist/logic.js';
+import { norm, parseCriticsTop10, parseListLinks, parseYearEndList, rankFilms, sameDirector, tmdbCandidates, finishList } from '../../supabase/functions/dometeka-toplist/logic.js';
 import { isSeen, libraryIndex, findInLibrary, seenKey } from './toplistLogic.js';
 
 test('CriticsTop10-táblázat', () => {
@@ -39,9 +39,10 @@ test('TMDb-választás: pontos cím, közeli év', () => {
   assert.equal(tmdbCandidates([{ id: 1, title: 'Rose', release_date: '1990-01-01' }], 'Rose', 2026)[0].near, false);
   assert.ok(sameDirector('Jia Zhang-ke', ['Jia Zhangke']) && sameDirector('Jean-Pierre & Luc Dardenne', ['Luc Dardenne']));
   assert.ok(!sameDirector('Garrett Bradley', ['Cary Joji Fukunaga']) && !sameDirector('X', []));
-  const m = mergeSame([{ rank: 1, score: 9, tmdb_id: 1, sources: { A: 1 } }, { rank: 2, score: 6, tmdb_id: 2, sources: { A: 2 } }, { rank: 3, score: 5, tmdb_id: 2, sources: { B: 1 } }, { rank: 4, score: 1, tmdb_id: null, sources: {} }, { rank: 5, score: 1, tmdb_id: null, sources: {} }]);
+  const m = finishList([{ rank: 1, score: 9, tmdb_id: 1, sources: { A: 1 } }, { rank: 2, score: 6, tmdb_id: 2, sources: { A: 2 } }, { rank: 3, score: 5, tmdb_id: 2, sources: { B: 1 } }, { rank: 4, score: 1, tmdb_id: null, sources: {} }, { rank: 5, score: 1, tmdb_id: null, sources: {} }]);
   assert.deepEqual(m.map((f) => [f.rank, f.tmdb_id, f.score]), [[1, 2, 11], [2, 1, 9], [3, null, 1], [4, null, 1]]);
   assert.deepEqual(m[0].sources, { A: 2, B: 1 });
+  assert.deepEqual(finishList([{ rank: 1, score: 9, tmdb_id: 1 }, { rank: 2, score: 8, tmdb_id: 2 }, { rank: 3, score: 7, tmdb_id: 3 }], new Set([1]), 1).map((f) => [f.rank, f.tmdb_id]), [[1, 2]]);
   assert.equal(norm('Sirāt'), 'sirat');
 });
 

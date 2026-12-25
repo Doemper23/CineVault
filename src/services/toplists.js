@@ -31,11 +31,13 @@ export async function nextBuild() {
 
 export async function buildToplist({ year, resume }, onProgress) {
   let left = resume ? Infinity : (await invoke('dometeka-toplist', { action: 'build', year })).remaining;
+  let total = resume ? 0 : left;
   while (left > 0) {
     const { remaining } = await invoke('dometeka-toplist', { action: 'enrich', year });
     if (remaining >= left) throw new Error('A filmadatok pótlása elakadt, próbáld újra később.');
     left = remaining;
-    onProgress(100 - remaining);
+    total ||= remaining + 20;
+    onProgress(total - remaining, total);
   }
 }
 

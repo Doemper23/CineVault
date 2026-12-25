@@ -16,7 +16,7 @@ export default function ToplistBuilder({ user, showToast }) {
     setBusy(true);
     setStatus('A kritikusi listák összegyűjtése…');
     try {
-      await buildToplist(next, (n) => setStatus(`Plakátok és leírások: ${n} / 100`));
+      await buildToplist(next, (n, total) => setStatus(`Plakátok és leírások: ${n} / ${total}`));
       setStatus(`Elkészült a ${next.year}-es toplista. A Toplisták fülön választhatod ki.`);
       showToast(`Elkészült a ${next.year}-es toplista.`);
     } catch (e) {
