@@ -40,7 +40,7 @@ export default function DeleteMovieModal({ movie, specs, busy, error, onCancel, 
             ))}
           </ul>
         ) : (
-          <p className="mt-3 text-[11px] text-slate-500">A fájl adatai még nincsenek betöltve (Specs fül).</p>
+          <p className="mt-3 text-[11px] text-slate-500">A fájl adatai még nincsenek betöltve (Spec & Settings fül).</p>
         )}
         {sources.length > 1 && (
           <p className="mt-2 text-[11px] text-amber-300">Ennek a tételnek több verziója van: mind törlődik.</p>

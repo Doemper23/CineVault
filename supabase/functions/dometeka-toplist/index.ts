@@ -1,0 +1,169 @@
+// Dömetéka toplisták – Supabase Edge Function. Két művelet, mindkettő csak adminnak:
+//   build  {year}: az év végi kritikusi listákból összeállítja a top 100-at (dm_toplists), ha még nincs kész.
+//   enrich {year}: adagonként pótolja a TMDb-adatokat (plakát, leírás, stáb); a hívó addig ismétli, amíg remaining > 0.
+// Egyszeri kulccsal (a sor job mezője) is hívható, hogy adatbázisból indítva is fusson; a kulcsot utána törölni kell.
+// Titkos változók: TMDB_API_KEY (kötelező), ANTHROPIC_API_KEY (a hiányzó magyar leírások fordításához, elhagyható).
+import { createClient } from 'npm:@supabase/supabase-js@2';
+import { PUBLISHERS, parseCriticsTop10, parseListLinks, parseYearEndList, pickTmdb, rankFilms } from './logic.js';
+
+const BATCH = 20;
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+const json = (status: number, body: unknown) =>
+  new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
+type Film = Record<string, unknown> & { rank: number; title: string };
+
+async function page(url: string): Promise<string> {
+  try {
+    const r = await fetch(url, { headers: { 'User-Agent': 'Dometeka/1.0 (personal film catalogue)' }, signal: AbortSignal.timeout(20000) });
+    return r.ok ? await r.text() : '';
+  } catch { return ''; }
+}
+
+async function collect(year: number) {
+  const sources: { name: string; country: string; weight: number; url: string; items: { rank: number; title: string }[] }[] = [];
+  const ctUrl = `https://criticstop10.com/best-movies-of-${year}/`;
+  const ct = parseCriticsTop10(await page(ctUrl));
+  if (ct.length >= 20) sources.push({ name: 'CriticsTop10', country: 'US', weight: 6, url: ctUrl, items: ct });
+  const slugs = new Set<string>();
+  for (let p = 1; p <= 12; p++) {
+    const found = parseListLinks(await page(`https://www.yearendlists.com/category/${year}-movies${p > 1 ? `/page/${p}` : ''}`), year);
+    const fresh = found.filter((s) => !slugs.has(s));
+    if (!fresh.length) break;
+    fresh.forEach((s) => slugs.add(s));
+  }
+  for (const pub of PUBLISHERS) {
+    const slug = [...slugs].find((s) => pub.slug.test(s) && /film|movie/.test(s));
+    if (!slug) continue;
+    const url = `https://www.yearendlists.com/${year}/${slug}`;
+    const items = parseYearEndList(await page(url));
+    if (items.length >= 5) sources.push({ name: pub.name, country: pub.country, weight: pub.weight, url, items });
+  }
+  return sources;
+}
+
+async function tmdb(path: string, params: Record<string, string>) {
+  const key = Deno.env.get('TMDB_API_KEY') ?? '';
+  const token = key.startsWith('eyJ');
+  const r = await fetch(`https://api.themoviedb.org/3${path}?${new URLSearchParams(token ? params : { ...params, api_key: key })}`, {
+    headers: token ? { Authorization: `Bearer ${key}` } : {}, signal: AbortSignal.timeout(15000),
+  });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error(`TMDb ${r.status}`);
+  return r.json();
+}
+
+async function enrich(f: Film, year: number): Promise<Film> {
+  let id = Number(f.tmdb_id) || 0;
+  if (!id) {
+    const d = await tmdb('/search/movie', { query: f.title, include_adult: 'false' });
+    id = pickTmdb(d?.results, f.title, year)?.id ?? 0;
+  }
+  if (!id) return { ...f, tmdb_id: null, checked: true };
+  // A stábot külön, angolul kérjük: magyarul a TMDb a nem latin betűs neveket eredeti írással adja.
+  const [d, credits] = await Promise.all([
+    tmdb(`/movie/${id}`, { language: 'hu-HU', append_to_response: 'translations' }),
+    tmdb(`/movie/${id}/credits`, { language: 'en-US' }),
+  ]);
+  if (!d) return { ...f, tmdb_id: null, checked: true };
+  const en = (d.translations?.translations ?? []).find((t: { iso_639_1: string }) => t.iso_639_1 === 'en')?.data?.overview || '';
+  const crew = (jobs: string[]) => [...new Set((credits?.crew ?? []).filter((c: { job: string }) => jobs.includes(c.job)).map((c: { name: string }) => c.name))].slice(0, 4);
+  return {
+    ...f,
+    checked: true,
+    tmdb_id: id,
+    imdb_id: d.imdb_id || null,
+    title_hu: f.title_hu || (d.title && d.title !== f.title && d.title !== d.original_title ? d.title : null),
+    original_title: d.original_title || null,
+    directors: crew(['Director']),
+    writers: crew(['Screenplay', 'Writer']),
+    cast: (credits?.cast ?? []).slice(0, 8).map((c: { name: string; character: string }) => ({ name: c.name, as: c.character || '' })),
+    genres: (d.genres ?? []).map((g: { name: string }) => g.name),
+    countries: (d.production_countries ?? []).map((c: { iso_3166_1: string }) => c.iso_3166_1),
+    runtime: d.runtime || null,
+    release: d.release_date || null,
+    poster: d.poster_path || null,
+    backdrop: d.backdrop_path || null,
+    plot: f.plot || d.overview || null,
+    plot_en: en || null,
+  };
+}
+
+// A magyar leírás nélküli filmek angol leírásának fordítása. Hibánál az angol marad.
+async function translate(films: Film[]) {
+  const key = Deno.env.get('ANTHROPIC_API_KEY') ?? '';
+  const todo = films.filter((f) => !f.plot && f.plot_en);
+  if (!key || !todo.length) return;
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-5-5', max_tokens: 8000,
+        system: 'Filmek angol leírását írod át természetes magyarra, filmenként legfeljebb két rövid mondatban, a befejezés elárulása nélkül. Csak a kapott szöveg tényeit használd. Csak JSON objektumot adj vissza: {"<rank>": "<magyar leírás>"}.',
+        messages: [{ role: 'user', content: JSON.stringify(todo.map((f) => ({ rank: f.rank, title: f.title, overview: f.plot_en }))) }],
+      }),
+      signal: AbortSignal.timeout(90000),
+    });
+    if (!r.ok) throw new Error(`anthropic ${r.status}`);
+    const text = ((await r.json()).content ?? []).map((b: { text?: string }) => b.text ?? '').join('');
+    const map = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
+    for (const f of todo) if (typeof map[f.rank] === 'string') f.plot = map[f.rank].slice(0, 600);
+  } catch (e) { console.error('toplist translate', (e as Error).message); }
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+  if (req.method !== 'POST') return json(405, { error: 'method', message: 'Csak POST engedélyezett.' });
+  let body: { action?: string; year?: unknown; job?: unknown } = {};
+  try { body = await req.json(); } catch { /* üres */ }
+  const year = Number(body.year);
+  if (!Number.isInteger(year) || year < 1950 || year > new Date().getUTCFullYear() + 1) return json(400, { error: 'bad_request', message: 'Érvénytelen évszám.' });
+
+  const db = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data: row, error: rowErr } = await db.from('dm_toplists').select('films, job').eq('year', year).maybeSingle();
+  if (rowErr) return json(500, { error: 'server', message: rowErr.message });
+
+  const byJob = typeof body.job === 'string' && Boolean(row?.job) && row?.job === body.job;
+  if (!byJob) {
+    const { data: u, error } = await db.auth.getUser((req.headers.get('Authorization') ?? '').replace(/^Bearer /, ''));
+    if (error || !u?.user) return json(401, { error: 'auth', message: 'A belépés lejárt, lépj be újra.' });
+    const { data: admin } = await db.from('admins').select('user_id').eq('user_id', u.user.id).maybeSingle();
+    if (!admin) return json(403, { error: 'forbidden', message: 'Ehhez admin jogosultság kell.' });
+  }
+
+  try {
+    if (body.action === 'build') {
+      if (row?.films?.length) return json(409, { error: 'exists', message: `A ${year}-es toplista már elkészült.` });
+      const sources = await collect(year);
+      const films = sources.length >= 3 ? rankFilms(sources) : [];
+      if (films.length < 50) return json(409, { error: 'too_early', message: `A ${year}-es év végi listákból még nincs elég. Általában december közepétől érdemes elkészíteni.` });
+      const { error } = await db.from('dm_toplists').upsert({
+        year, films, sources: sources.map(({ name, country, weight, url, items }) => ({ name, country, weight, url, count: items.length })),
+      });
+      if (error) throw error;
+      return json(200, { ok: true, year, remaining: films.length });
+    }
+    if (body.action === 'enrich') {
+      if (!row) return json(404, { error: 'missing', message: `Nincs ${year}-es toplista.` });
+      if (!Deno.env.get('TMDB_API_KEY')) return json(412, { error: 'config', message: 'Hiányzik a TMDB_API_KEY titkos változó.' });
+      const films = row.films as Film[];
+      const todo = films.filter((f) => !f.checked).slice(0, BATCH);
+      const done: Film[] = [];
+      for (let i = 0; i < todo.length; i += 5) done.push(...(await Promise.all(todo.slice(i, i + 5).map((f) => enrich(f, year)))));
+      await translate(done);
+      const byRank = new Map(done.map((f) => [f.rank, f]));
+      const next = films.map((f) => byRank.get(f.rank) ?? f);
+      const { error } = await db.from('dm_toplists').update({ films: next, updated_at: new Date().toISOString() }).eq('year', year);
+      if (error) throw error;
+      return json(200, { ok: true, year, remaining: next.filter((f) => !f.checked).length });
+    }
+    return json(400, { error: 'bad_request', message: 'Ismeretlen művelet.' });
+  } catch (e) {
+    console.error('toplist', (e as Error).message);
+    return json(500, { error: 'server', message: 'A toplista készítése közben hiba történt: ' + String((e as Error).message).slice(0, 200) });
+  }
+});

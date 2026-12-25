@@ -133,7 +133,7 @@ export default function StatsModal({ movies, specsMap, onClose }) {
             <Card label="Cserére jelölt" value={s.files.replaceCount} sub={`${gb(s.files.replaceBytes)} GB szabadulna fel`} />
           </div>
         ) : (
-          <p className="text-xs text-slate-500">A fájladatok (lemezterület, felbontás) a Specs fül első megnyitása után jelennek meg itt.</p>
+          <p className="text-xs text-slate-500">A fájladatok (lemezterület, felbontás) a Spec & Settings fül első megnyitása után jelennek meg itt.</p>
         )}
 
         <div className="grid gap-3 md:grid-cols-2">

@@ -1,0 +1,7071 @@
+{
+"year": 2026,
+"updated": "2026-12-25",
+"films": [
+{
+"rank": 1,
+"title": "You Can See Everything",
+"score": 81.5,
+"plot": "Elizabeth Holmes a börtönbe vonulása előtti harmincnégy napot egy független stábbal örökítteti meg, a rendezők pedig szabad kezet kapnak a hírhedt csaló portréjához.",
+"title_hu": "Mindent láthattok",
+"original_title": "You Can See Everything",
+"directors": [
+"Nathan Fielder",
+"Lance Oppenheim"
+],
+"cast": [
+{
+"as": "Self",
+"name": "Elizabeth Holmes"
+},
+{
+"as": "Self",
+"name": "Nathan Fielder"
+},
+{
+"as": "Self",
+"name": "Billy Evans"
+},
+{
+"as": "Self / Elizabeth Holmes",
+"name": "Amanda Seyfried"
+},
+{
+"as": "Billy Evans",
+"name": "Christopher Abbott"
+},
+{
+"as": "Self",
+"name": "Lance Oppenheim"
+},
+{
+"as": "Self",
+"name": "Christian Rasmus Holmes IV"
+},
+{
+"as": "Self",
+"name": "Noel Anne Holmes"
+}
+],
+"genres": [
+"Dokumentum"
+],
+"countries": [
+"US"
+],
+"runtime": 175,
+"release": "2026-10-16",
+"hu_release": "2027. jan. 7.",
+"tmdb_id": 1765072,
+"imdb_id": "tt45368240",
+"poster": "/2cPnA0Hohkkjc2wTFNQOL7nGvHU.jpg",
+"backdrop": "/fnIcdPVaO4JAzfLhv8OVEqFK6a7.jpg",
+"overview": "A hírhedt Elizabeth Holmes felkért egy független filmes stábot, hogy dokumentálja minden szabadon töltött percét harmincnégy nappal azelőtt, hogy börtönbe vonul. Nathan Fielder és Lance Oppenheim rendezők teljesen szabad kezet kapva – mind Holmes-tól, mind az amerikai forgalmazó A24-tól – bensőséges portrét reméltek az átveréssel milliókat megkárosító, hírhedt egészségügyi startup alapítójától. A Mindent láthattok elkészítése az alkotópáros számára is váratlan fordulatokkal teli, három éven átívelő érzelmi hullámvasút, sokkal több annál, mint amire eredetileg vállalkoztak.",
+"checked": true,
+"sources": {
+"CriticsTop10": 1,
+"IndieWire-szavazás": 1,
+"Slant": 1,
+"Consequence": 1,
+"AFI (Amerikai Filmintézet)": null,
+"Den of Geek": 1,
+"Sight and Sound": 3,
+"The Guardian": 6,
+"BBC Culture": 1,
+"Time Out": 5,
+"Little White Lies": 1,
+"Far Out": 1,
+"Mark Kermode": 4,
+"The Skinny": 3,
+"Critikat": 1,
+"Cineforum": 10,
+"Cinematografo": null,
+"Quarta Parete": 6,
+"FilmTV (közösségi)": 14
+}
+},
+{
+"rank": 2,
+"title": "Wild Horse Nine",
+"score": 66.4,
+"plot": "Az 1973-as chilei puccs előtt két CIA-ügynököt a Húsvét-szigetre küldenek, ahol a múltjuk és egy új összeesküvés is utoléri őket.",
+"title_hu": "Vadló Kilenc",
+"original_title": "Wild Horse Nine",
+"directors": [
+"Martin McDonagh"
+],
+"writers": [
+"Martin McDonagh"
+],
+"cast": [
+{
+"as": "Lee",
+"name": "Sam Rockwell"
+},
+{
+"as": "Chris",
+"name": "John Malkovich"
+},
+{
+"as": "MJ",
+"name": "Steve Buscemi"
+},
+{
+"as": "Monica",
+"name": "Mariana di Girolamo"
+},
+{
+"as": "Alicia",
+"name": "Ailín Salas"
+},
+{
+"as": "Marge",
+"name": "Parker Posey"
+},
+{
+"as": "Jim",
+"name": "Tom Waits"
+},
+{
+"as": "Rosa",
+"name": "Paola Giannini"
+}
+],
+"genres": [
+"Vígjáték",
+"Bűnügyi",
+"Thriller"
+],
+"countries": [
+"GB",
+"US"
+],
+"runtime": 117,
+"release": "2026-10-30",
+"tmdb_id": 891621,
+"imdb_id": "tt15799564",
+"poster": "/rkOCZLTnpJVUbQMhFmzxUrb5XZL.jpg",
+"backdrop": "/3uLA0ujne91bkzFStZICCYeqhnt.jpg",
+"overview": "Röviddel az 1973-as chilei puccsot megelőzően két CIA-ügynököt küldenek a fővárosból, Santiagóból a Húsvét-szigetre. A hely emblematikus szobrai között a régi párosnak nem csak sötét múltjukkal és aktuális összeesküvésekkel kell megbirkóznia; egyikük összemelegedik két lázadó diáklánnyal, és ez bizony mindenki paradicsomi kiruccanását pokolivá fordíthatja.",
+"checked": true,
+"sources": {
+"CriticsTop10": 14,
+"IndieWire-szavazás": 5,
+"Consequence": 9,
+"AFI (Amerikai Filmintézet)": null,
+"Den of Geek": 5,
+"Sight and Sound": 42,
+"The Guardian": 24,
+"BBC Culture": 9,
+"Time Out": 6,
+"Little White Lies": 13,
+"Far Out": 2,
+"The Skinny": 23,
+"Cineforum": 4,
+"Cinematografo": null,
+"MYmovies": null,
+"Quarta Parete": 9,
+"FilmTV (közösségi)": 2
+}
+},
+{
+"rank": 3,
+"title": "The Odyssey",
+"score": 64.4,
+"plot": "Odüsszeusz a trójai háború után hazafelé tart Ithakába, útját küklopsz, szirének és Kirké keresztezik.",
+"title_hu": "Odüsszeia",
+"original_title": "The Odyssey",
+"directors": [
+"Christopher Nolan"
+],
+"writers": [
+"Christopher Nolan"
+],
+"cast": [
+{
+"as": "Odysseus",
+"name": "Matt Damon"
+},
+{
+"as": "Telemachus",
+"name": "Tom Holland"
+},
+{
+"as": "Penelope",
+"name": "Anne Hathaway"
+},
+{
+"as": "Antinous",
+"name": "Robert Pattinson"
+},
+{
+"as": "Eurylochus",
+"name": "Himesh Patel"
+},
+{
+"as": "Calypso",
+"name": "Charlize Theron"
+},
+{
+"as": "Eumaeus",
+"name": "John Leguizamo"
+},
+{
+"as": "Bard",
+"name": "Travis Scott"
+}
+],
+"genres": [
+"Kaland",
+"Akció",
+"Fantasy"
+],
+"countries": [
+"GB",
+"US"
+],
+"runtime": 173,
+"release": "2026-07-15",
+"tmdb_id": 1368337,
+"imdb_id": "tt33764258",
+"poster": "/l1Y73TUlg8tC2lcPwexAOGesSVS.jpg",
+"backdrop": "/iDiTY1wA35YWzTmXLTtqaxtN6tc.jpg",
+"overview": "Odüsszeusz, Ithaka legendás görög királya a trójai háború után hosszú és veszélyes útra indul hazafelé. Útközben olyan mitikus lényekkel találkozik mint a küklopsz, Polüphémosz, a szirének és a boszorkányistennő, Kirké. Christopher Nolan filmje egy mitikus akcióeposz, melyet számos helyszínen forgattak, IMAX® technológiával.",
+"checked": true,
+"sources": {
+"CriticsTop10": 4,
+"IndieWire-szavazás": 4,
+"Slant": 10,
+"Consequence": 3,
+"AFI (Amerikai Filmintézet)": null,
+"Den of Geek": 2,
+"Sight and Sound": 15,
+"The Guardian": 28,
+"BBC Culture": 18,
+"Time Out": 1,
+"Little White Lies": 22,
+"Far Out": 3,
+"The Skinny": 11,
+"FilmTV (közösségi)": 16
+}
+},
+{
+"rank": 4,
+"title": "NAZA",
+"score": 62.9,
+"plot": "Tel-avivi háztetőkön, éjszaka forgatott oknyomozó dokumentumfilm a gázai hadműveletek civil áldozatairól és a célzott likvidálások rendszeréről.",
+"original_title": "NAZA",
+"directors": [
+"Yuval Abraham",
+"Rachel Szor"
+],
+"cast": [
+{
+"as": "Self",
+"name": "Yuval Abraham"
+},
+{
+"as": "Self (archive footage) (uncredited)",
+"name": "Benjámín Netanjáhú"
+},
+{
+"as": "Self (archive footage) (uncredited)",
+"name": "Isaac Herzog"
+},
+{
+"as": "Self (archive footage) (uncredited)",
+"name": "Joáv Galant"
+}
+],
+"genres": [
+"Dokumentum"
+],
+"countries": [
+"US",
+"GB"
+],
+"runtime": 77,
+"release": "2026-09-25",
+"tmdb_id": 1755291,
+"imdb_id": "tt44766123",
+"poster": "/AguwqW48n0hHonbZxm9HVJVB9Xy.jpg",
+"backdrop": "/inju8joDtL7KHtlFEGjFZ2UuqFa.jpg",
+"overview": "Tel-Aviv háztetőiről, éjszaka forgatott oknyomozó dokumentumfilm. A gázai izraeli katonai műveletek civil áldozatait és a palesztinok elleni célzott likvidálások mögötti rendszert vizsgálja.",
+"checked": true,
+"sources": {
+"CriticsTop10": 8,
+"IndieWire-szavazás": 10,
+"Slant": 9,
+"Sight and Sound": 6,
+"The Guardian": 10,
+"Time Out": 13,
+"Little White Lies": 5,
+"Far Out": 14,
+"The Skinny": 10,
+"Les Inrockuptibles": 13,
+"Cinematografo": null,
+"MYmovies": null,
+"FilmTV (közösségi)": 13
+}
+},
+{
+"rank": 5,
+"title": "Possible Love",
+"score": 60.4,
+"plot": "Egy elbocsátott munkás és a felesége megismerkedik egy dokumentumfilmessel és a férjével, és a négyesben rég elfojtott vágyak törnek felszínre.",
+"title_hu": "Lehetséges szerelmek",
+"original_title": "가능한 사랑",
+"directors": [
+"Lee Chang-dong"
+],
+"writers": [
+"Lee Chang-dong",
+"Oh Jung-mi"
+],
+"cast": [
+{
+"as": "Mi-ok",
+"name": "Jeon Do-yeon"
+},
+{
+"as": "Ho-seok",
+"name": "Sul Kyung-gu"
+},
+{
+"as": "Sang-woo",
+"name": "Zo In-sung"
+},
+{
+"as": "Ye-ji",
+"name": "Cho Yeo-jeong"
+},
+{
+"as": "Young Mi-ok",
+"name": "Jo Yu-ri"
+}
+],
+"genres": [
+"Dráma"
+],
+"countries": [
+"KR",
+"US"
+],
+"runtime": 167,
+"release": "2026-09-23",
+"tmdb_id": 1483525,
+"imdb_id": "tt37803364",
+"poster": "/e2aMCvKMrTqJ1jm8YFCQxaMSXQm.jpg",
+"backdrop": "/k0BY5D4Ya6NHhsvNYMmaabpvUtS.jpg",
+"overview": "Egy elbocsátott munkás és a felesége találkozik egy dokumentumfilmessel és annak férjével, és felszínre törnek rég elfojtott vágyaik. Lee Chang-dong filmje.",
+"checked": true,
+"sources": {
+"CriticsTop10": 2,
+"IndieWire-szavazás": 2,
+"Slant": 11,
+"Sight and Sound": 5,
+"The Guardian": 7,
+"BBC Culture": 6,
+"Little White Lies": 2,
+"Far Out": 9,
+"The Skinny": 4,
+"Cineforum": 9,
+"Quarta Parete": 5,
+"FilmTV (közösségi)": 19
+}
+},
+{
+"rank": 6,
+"title": "All of a Sudden",
+"score": 57.9,
+"plot": "Egy idősotthon igazgatónője emberségesebb gondozást akar bevezetni, közben mély barátságot köt egy rákbeteg japán színházi rendezővel.",
+"original_title": "急に具合が悪くなる",
+"directors": [
+"Hamagucsi Rjúszuke"
+],
+"writers": [
+"Hamagucsi Rjúszuke",
+"Léa Le Dimna"
+],
+"cast": [
+{
+"as": "Marie-Lou Fontaine",
+"name": "Virginie Efira"
+},
+{
+"as": "Mari Morisaki",
+"name": "Tao Okamoto"
+},
+{
+"as": "Goro Kiyomiya",
+"name": "Kyozo Nagatsuka"
+},
+{
+"as": "Tomoki Kubodera",
+"name": "Kodai Kurosaki"
+},
+{
+"as": "Olivier Maritania",
+"name": "Jean-Charles Clichet"
+},
+{
+"as": "Sophie Lefebvre",
+"name": "Marie Bunel"
+},
+{
+"as": "Damien",
+"name": "Romain Cottard"
+},
+{
+"as": "Laurence",
+"name": "Marie Denarnaud"
+}
+],
+"genres": [
+"Dráma"
+],
+"countries": [
+"JP",
+"FR",
+"BE",
+"DE"
+],
+"runtime": 197,
+"release": "2026-06-19",
+"tmdb_id": 1476614,
+"imdb_id": "tt36834996",
+"poster": "/gniQjGg0LaLaiWQOqxdVJkMH0Jx.jpg",
+"backdrop": "/rQEfTB65F71Y2yIlAzv3GJ3m7Rz.jpg",
+"overview": "Marie-Lou egy idősotthon igazgatója, aki a személyzet egy részének ellenállása ellenére a meghallgatáson és a lakók méltóságának tiszteletén alapuló szemléletet akar bevezetni. Találkozása Marival, a rákkal küzdő japán színházi rendezővel mély barátsággá fejlődik, és közös erővel keresik a lehetetlen megvalósításának útját.",
+"checked": true,
+"sources": {
+"CriticsTop10": 3,
+"IndieWire-szavazás": 3,
+"Slant": 2,
+"Sight and Sound": 2,
+"The Guardian": 18,
+"Far Out": 7,
+"Cahiers du Cinéma": 7,
+"Les Inrockuptibles": 8,
+"Critikat": 5,
+"Filmvilág blog": 17
+}
+},
+{
+"rank": 7,
+"title": "Teenage Sex and Death at Camp Miasma",
+"score": 57.1,
+"plot": "Egy queer rendező egy régi slasher-sorozat új részét készíti, és az eredeti film utolsó túlélőjét akarja szerepeltetni; ketten együtt csúsznak az őrületbe.",
+"original_title": "Teenage Sex and Death at Camp Miasma",
+"directors": [
+"Jane Schoenbrun"
+],
+"writers": [
+"Jane Schoenbrun"
+],
+"cast": [
+{
+"as": "Kris Williams",
+"name": "Hannah Einbinder"
+},
+{
+"as": "Billy Presley",
+"name": "Gillian Anderson"
+},
+{
+"as": "Young Billy Presley",
+"name": "Amanda Fix"
+},
+{
+"as": "Alex",
+"name": "Arthur Conti"
+},
+{
+"as": "DJ Ella Giastic",
+"name": "Eva Victor"
+},
+{
+"as": "Will",
+"name": "Zach Cherry"
+},
+{
+"as": "Kris' Agent",
+"name": "Sarah Sherman"
+},
+{
+"as": "Rudolph",
+"name": "Patrick Fischler"
+}
+],
+"genres": [
+"Vígjáték",
+"Horror",
+"Romantikus"
+],
+"countries": [
+"GB",
+"US"
+],
+"runtime": 112,
+"release": "2026-08-06",
+"tmdb_id": 1240889,
+"imdb_id": "tt35298123",
+"poster": "/jcGvB76v8p1sqYXXkBetWASV0uM.jpg",
+"backdrop": "/c3N1tHx6cKmhbv7Gt8M4cwHWPUZ.jpg",
+"overview": "Egy queer filmrendezőt felbérelnek egy slasher-franchise új részének rendezésére. A rendező az eredeti film „utolsó lányának” szerepeltetését tűzi ki célul. A két nő a pszichoszexuális mánia őrületébe süllyed.",
+"checked": true,
+"sources": {
+"CriticsTop10": 10,
+"Slant": 13,
+"Consequence": 7,
+"Den of Geek": 8,
+"Sight and Sound": 8,
+"The Guardian": 45,
+"Time Out": 9,
+"Little White Lies": 4,
+"Far Out": 45,
+"Mark Kermode": 6,
+"The Skinny": 7,
+"Les Inrockuptibles": 4,
+"Cineforum": 6
+}
+},
+{
+"rank": 8,
+"title": "The Invite",
+"score": 52.7,
+"plot": "Joe és Angela házassága recseg-ropog, amikor vacsorára átjönnek a felső szomszédok, és az este gyorsan kicsúszik a kezükből.",
+"title_hu": "Meghívás",
+"original_title": "The Invite",
+"directors": [
+"Olivia Wilde"
+],
+"writers": [
+"Rashida Jones",
+"Will McCormack"
+],
+"cast": [
+{
+"as": "Angela",
+"name": "Olivia Wilde"
+},
+{
+"as": "Joe",
+"name": "Seth Rogen"
+},
+{
+"as": "Piña",
+"name": "Penélope Cruz"
+},
+{
+"as": "Hawk",
+"name": "Edward Norton"
+}
+],
+"genres": [
+"Vígjáték",
+"Dráma",
+"Romantikus"
+],
+"countries": [
+"US"
+],
+"runtime": 107,
+"release": "2026-06-25",
+"tmdb_id": 950028,
+"imdb_id": "tt14173636",
+"poster": "/nGMBd9k6V9hzfoHfLEmevz0dEvH.jpg",
+"backdrop": "/w83IdXDgD2g82cWqJnbiYf8UQTR.jpg",
+"overview": "Joe és Angela kapcsolata vékony jégen táncol, és az este talán az utolsó koporsószeggel szolgál. Sajnos épp ma hivatalosak hozzájuk vacsorára felső szomszédaik, s ami rosszul sülhet el, az bizony még annál is rosszabbul alakul.",
+"checked": true,
+"sources": {
+"CriticsTop10": 5,
+"Slant": null,
+"AFI (Amerikai Filmintézet)": null,
+"Den of Geek": 3,
+"Sight and Sound": 9,
+"The Guardian": 3,
+"BBC Culture": 17,
+"Time Out": 12,
+"Far Out": 4,
+"The Skinny": 20,
+"Pesti Nap": null
+}
+},
+{
+"rank": 9,
+"title": "Paper Tiger",
+"score": 52.6,
+"plot": "Két testvér túl jónak tűnő üzletbe száll be, és az orosz maffia területén találja magát, ahol már a családjuk is veszélyben van.",
+"title_hu": "Papírtigris",
+"original_title": "Paper Tiger",
+"directors": [
+"James Gray"
+],
+"writers": [
+"James Gray"
+],
+"cast": [
+{
+"as": "Gary Pearl",
+"name": "Adam Driver"
+},
+{
+"as": "Irwin Pearl",
+"name": "Miles Teller"
+},
+{
+"as": "Hester Pearl",
+"name": "Scarlett Johansson"
+},
+{
+"as": "Scott Pearl",
+"name": "Gavin Goudey"
+},
+{
+"as": "Benjamin Pearl",
+"name": "Roman Engel"
+},
+{
+"as": "Iris Belfer",
+"name": "Cindy Katz"
+},
+{
+"as": "Alexei Yunov",
+"name": "Yavor Vesselinov"
+},
+{
+"as": "Semion Bogoyavich",
+"name": "Victor Ptak"
+}
+],
+"genres": [
+"Bűnügyi",
+"Dráma",
+"Thriller"
+],
+"countries": [
+"US",
+"BR",
+"IT",
+"FR",
+"CY",
+"GB",
+"QA"
+],
+"runtime": 115,
+"release": "2026-11-13",
+"hu_release": "2026. dec. 31.",
+"tmdb_id": 1381273,
+"imdb_id": "tt34385689",
+"poster": "/6cklprNRmPgoUutrvkJ8IsiHOTC.jpg",
+"backdrop": "/7QshsnWS3NIZp60qMgcYm1C6dxm.jpg",
+"overview": "Két fivér olyan üzletbe keveredik, amely hatalmas előrelépést jelent az életükre nézve. Ám mindez túl szép ahhoz, hogy igaz legyen. Az orosz maffia felségterületén találják magukat, amiért nemcsak ők, de családjuk is veszélybe kerül. A feszültség megmérgezi az otthoni légkört, és egyre nehezebb titkot tartani az egyikük felesége előtt.",
+"checked": true,
+"sources": {
+"CriticsTop10": 9,
+"IndieWire-szavazás": 8,
+"Slant": 8,
+"Den of Geek": 12,
+"Sight and Sound": 26,
+"The Guardian": 9,
+"Time Out": 50,
+"Little White Lies": 21,
+"Les Inrockuptibles": 20,
+"Critikat": 9,
+"FilmTV (közösségi)": 20
+}
+},
+{
+"rank": 10,
+"title": "La bola negra",
+"score": 51.0,
+"plot": "Három férfi sorsa kapcsolódik össze 1932-ben, 1937-ben és 2017-ben, García Lorca örökségén és egy elhallgatott családi titkon át.",
+"title_hu": "A fekete golyó",
+"original_title": "La bola negra",
+"directors": [
+"Javier Calvo",
+"Javier Ambrossi"
+],
+"writers": [
+"Javier Ambrossi",
+"Javier Calvo",
+"Alberto Conejero"
+],
+"cast": [
+{
+"as": "Sebastián",
+"name": "Guitarricadelafuente"
+},
+{
+"as": "Rafael",
+"name": "Miguel Bernardeau"
+},
+{
+"as": "Alberto",
+"name": "Carlos González"
+},
+{
+"as": "Carlos",
+"name": "Milo Quifes"
+},
+{
+"as": "Teresa",
+"name": "Lola Dueñas"
+},
+{
+"as": "Nené Romero",
+"name": "Penélope Cruz"
+},
+{
+"as": "Isabelle Durand",
+"name": "Glenn Close"
+},
+{
+"as": "Juan Pablo",
+"name": "Julio Torres"
+}
+],
+"genres": [
+"Dráma",
+"Háborús"
+],
+"countries": [
+"ES",
+"FR"
+],
+"runtime": 159,
+"release": "2026-09-25",
+"hu_release": "2027. január (a források eltérnek)",
+"tmdb_id": 1422041,
+"imdb_id": "tt35511966",
+"poster": "/5RtFwaVXtOjmwtGMduY9FcHD5hW.jpg",
+"backdrop": "/wM4LLukeBIfhjn7LcVP6VIced4p.jpg",
+"overview": "A film három férfi egymásba fonódó sorsát meséli el a spanyol történelem három különböző pillanatában, 1932-ben, 1937-ben és 2017-ben. Carlos egy megosztott országban keresi a helyét, Sebastián a háború ellenséges oldalai között talál váratlan kapcsolódásra, Alberto pedig egy rég eltemetett családi titok nyomába ered, amely hangot ad mindannak, amit a múlt el akart hallgattatni. A film a vágy, a fájdalom, az örökség és a queer identitás történetein keresztül idézi meg Federico García Lorca szellemi hagyatékát, és azt vizsgálja, hogyan él tovább a kimondatlan múlt a következő nemzedékekben.",
+"checked": true,
+"sources": {
+"CriticsTop10": 16,
+"IndieWire-szavazás": 6,
+"AFI (Amerikai Filmintézet)": null,
+"Sight and Sound": 10,
+"The Guardian": 35,
+"BBC Culture": 7,
+"Time Out": 7,
+"Little White Lies": 23,
+"The Skinny": 12
+}
+},
+{
+"rank": 11,
+"title": "La Gradiva",
+"score": 50.6,
+"plot": "Francia gimnazisták osztálykirándulásra mennek Nápolyba és Pompejibe, az érettségi előtti szorongás és szabadság határán.",
+"original_title": "La Gradiva",
+"directors": [
+"Marine Atlan"
+],
+"writers": [
+"Marine Atlan",
+"Anne Brouillet"
+],
+"cast": [
+{
+"as": "Toni",
+"name": "Colas Quignard"
+},
+{
+"as": "Madame Mercier",
+"name": "Antonia Buresi"
+},
+{
+"as": "James",
+"name": "Mitia Capellier-Audat"
+},
+{
+"as": "Suzanne",
+"name": "Suzanne Gerin"
+},
+{
+"as": "Angela",
+"name": "Hadya Fofana"
+},
+{
+"as": "Amaury",
+"name": "Rouge Isaac"
+},
+{
+"as": "Constance",
+"name": "Lou-Ann Le Glorennec"
+},
+{
+"as": "Chamathka",
+"name": "Chamathka Warahena"
+}
+],
+"genres": [
+"Dráma"
+],
+"countries": [
+"FR",
+"IT"
+],
+"runtime": 145,
+"release": "2026-10-21",
+"tmdb_id": 1154730,
+"imdb_id": "tt36107185",
+"poster": "/aFrhFiIhdf2klvXq8VFcB06b5pS.jpg",
+"backdrop": "/afIh0heLLZ9Yne6zaxP8haQ9CRl.jpg",
+"overview": "Pompeji ősi romjai között francia tinédzserek osztálykiránduláson vannak Nápolyban. Az érettségi előtt szorongás és izgalom vegyes érzéseivel küzdenek.",
+"checked": true,
+"sources": {
+"CriticsTop10": 13,
+"Slant": 6,
+"Sight and Sound": 4,
+"The Guardian": 14,
+"BBC Culture": 12,
+"Far Out": 11,
+"Cahiers du Cinéma": 3,
+"Les Inrockuptibles": 3,
+"Critikat": 8,
+"FilmTV (közösségi)": 10
+}
+},
+{
+"rank": 12,
+"title": "Fatherland",
+"score": 49.9,
+"plot": "1949-ben Thomas Mann a lányával, Erikával autózik végig a romos Németországon, az amerikai Frankfurttól a szovjet Weimarig.",
+"title_hu": "Apaföld",
+"original_title": "Fatherland",
+"directors": [
+"Paweł Pawlikowski"
+],
+"writers": [
+"Paweł Pawlikowski",
+"Hendrik Handloegten"
+],
+"cast": [
+{
+"as": "Erika Mann",
+"name": "Sandra Hüller"
+},
+{
+"as": "Thomas Mann",
+"name": "Hanns Zischler"
+},
+{
+"as": "Klaus Mann",
+"name": "August Diehl"
+},
+{
+"as": "Betty Knox",
+"name": "Anna Madeley"
+},
+{
+"as": "Johannes R. Becher",
+"name": "Devid Striesow"
+},
+{
+"as": "Arthur Quint",
+"name": "David Menkin"
+},
+{
+"as": "Gustaf Gründgens",
+"name": "Joachim Meyerhoff"
+},
+{
+"as": "Wieland Wagner",
+"name": "Enno Trebs"
+}
+],
+"genres": [
+"Dráma",
+"Történelmi"
+],
+"countries": [
+"PL",
+"DE",
+"FR",
+"IT",
+"GB",
+"FI"
+],
+"runtime": 82,
+"release": "2026-06-19",
+"hu_release": "2027. febr. 4.",
+"tmdb_id": 1437696,
+"imdb_id": "tt37304295",
+"poster": "/oNejN1l69nBF8LdQwy5FkAQZT44.jpg",
+"backdrop": "/zKoBjLggS4v22a9ZiCvmLaZrht7.jpg",
+"overview": "1949-ben Thomas Mann német író a lányával, Erikával autóútra indul a romokban álló Németországban. Az amerikai befolyás alatt álló Frankfurttól a szovjet fennhatóság alá tartozó Weimarig utaznak.",
+"checked": true,
+"sources": {
+"CriticsTop10": 22,
+"IndieWire-szavazás": 7,
+"Slant": null,
+"Sight and Sound": 1,
+"The Guardian": 21,
+"BBC Culture": 11,
+"Cineforum": 3,
+"Cinematografo": null,
+"MYmovies": null,
+"FilmTV (közösségi)": 6
+}
+},
+{
+"rank": 13,
+"title": "Minotaur",
+"score": 44.5,
+"plot": "Egy sikeres orosz cégvezető élete egyszerre omlik össze: válság a munkában, háborús világ és egy hűtlen feleség sodorja az erőszak felé.",
+"title_hu": "Minótaurosz",
+"original_title": "Minotaure",
+"directors": [
+"Andrej Zvjagincev"
+],
+"writers": [
+"Szemjon Ljasenko",
+"Andrej Zvjagincev"
+],
+"cast": [
+{
+"as": "Gleb",
+"name": "Dmitrij Mazurov"
+},
+{
+"as": "Galina",
+"name": "Irisz Lebegyeva"
+},
+{
+"as": "Natasha",
+"name": "Varvara Smikova"
+},
+{
+"as": "",
+"name": "Juris Žagars"
+},
+{
+"as": "Kostia",
+"name": "Anatolij Belij"
+},
+{
+"as": "Mayor",
+"name": "Vlagyimir Fridman"
+},
+{
+"as": "Dasha",
+"name": "Anastasia Mischenko"
+},
+{
+"as": "Anton",
+"name": "Iouri Zavalniouk"
+}
+],
+"genres": [
+"Dráma",
+"Bűnügyi",
+"Thriller"
+],
+"countries": [
+"FR",
+"LV",
+"US",
+"CH",
+"DE",
+"TR"
+],
+"runtime": 142,
+"release": "2026-10-14",
+"hu_release": "2027. jan. 18–24. hete",
+"tmdb_id": 848700,
+"imdb_id": "tt37118301",
+"poster": "/7XH2vaVsishBS0GuCgO3bOXfCaB.jpg",
+"backdrop": "/m992n3hkPkncKK2n2UDi5FJabRv.jpg",
+"overview": "Gleb, a sikeres cégvezető egyszerre szembesül a vállalati nyomással, az egyre bizonytalanabb világgal és felesége hűtlenségével. gondosan felépített élete összeomlása felé sodródik, és az események az erőszak felé gyorsulnak.",
+"checked": true,
+"sources": {
+"CriticsTop10": 27,
+"Slant": null,
+"Sight and Sound": 16,
+"The Guardian": 1,
+"BBC Culture": 15,
+"Time Out": 2,
+"Far Out": 6,
+"Mark Kermode": 9,
+"Cineforum": 5,
+"MYmovies": null,
+"FilmTV (közösségi)": 9
+}
+},
+{
+"rank": 14,
+"title": "Blue Heron",
+"score": 43.7,
+"plot": "A kilencvenes évek végén egy család új otthonba költözik Vancouver-szigetre, a legkisebb gyerek pedig végignézi, ahogy a bátyja egyre kezelhetetlenebb lesz.",
+"title_hu": "Blue Heron – Egy nyár emléke",
+"original_title": "Blue Heron",
+"directors": [
+"Sophy Romvari"
+],
+"writers": [
+"Sophy Romvari"
+],
+"cast": [
+{
+"as": "Sasha",
+"name": "Eylul Guven"
+},
+{
+"as": "Jeremy",
+"name": "Edik Beddoes"
+},
+{
+"as": "Mother",
+"name": "Réti Iringó"
+},
+{
+"as": "Father",
+"name": "Ádám Tompa"
+},
+{
+"as": "Henry",
+"name": "Liam Serg"
+},
+{
+"as": "Felix",
+"name": "Preston Drabble"
+},
+{
+"as": "Adult Sasha",
+"name": "Amy Zimmer"
+},
+{
+"as": "Emma",
+"name": "Lucy Turnbull"
+}
+],
+"genres": [
+"Dráma"
+],
+"countries": [
+"CA",
+"HU",
+"US"
+],
+"runtime": 91,
+"release": "2026-03-21",
+"tmdb_id": 1184941,
+"imdb_id": "tt32252801",
+"poster": "/9m3WbrB2NzVsFdOe2pygu9tirNJ.jpg",
+"backdrop": "/tHsys2z7hn1UexGwEiQ3UbF3y4n.jpg",
+"overview": "Az 1990-es évek végén egy hattagú család új otthonba költözik Vancouver-szigeten. A történet a legkisebb gyermek, Sasha élményein keresztül fokozatosan tárja fel a család belső viszonyait. Az újrakezdést azonban a legidősebb gyerek, Jeremy egyre veszélyesebbé váló viselkedése szakítja meg.",
+"checked": true,
+"sources": {
+"CriticsTop10": 7,
+"Slant": 4,
+"Sight and Sound": 13,
+"The Guardian": 11,
+"Time Out": 42,
+"Little White Lies": 10,
+"The Skinny": 1
+}
+},
+{
+"rank": 15,
+"title": "Tender Loving Care",
+"score": 42.7,
+"plot": "Egy gyermekvédelmi dolgozó visszaköltözik a legjobb barátnőjéhez, miközben idősödő szülei a saját válságuk közepén is érte aggódnak.",
+"original_title": "Tender Loving Care",
+"directors": [
+"Mike Leigh"
+],
+"writers": [
+"Mike Leigh"
+],
+"cast": [
+{
+"as": "Birdie",
+"name": "Marion Bailey"
+},
+{
+"as": "Geoff",
+"name": "Paul Jesson"
+},
+{
+"as": "Amy",
+"name": "Kate O'Flynn"
+},
+{
+"as": "Rosie",
+"name": "Alice Bailey Johnson"
+},
+{
+"as": "Josie",
+"name": "Tilly Vosburgh"
+},
+{
+"as": "George",
+"name": "Alan Williams"
+},
+{
+"as": "Nurse",
+"name": "Diveen Henry"
+},
+{
+"as": "Kadim",
+"name": "Kaedon Skerritt"
+}
+],
+"genres": [
+"Dráma",
+"Vígjáték"
+],
+"countries": [
+"GB",
+"US",
+"SG"
+],
+"runtime": 108,
+"release": "2026-12-11",
+"tmdb_id": 1370191,
+"imdb_id": "tt35638092",
+"poster": "/4QEeGzS06NwbzvqUWVdyKjsQCrK.jpg",
+"backdrop": "/m04AhCtEgzRHH3lhzuBqsZHxBqk.jpg",
+"overview": "Egy állami gyermekvédelmi dolgozó visszaköltözik vidám legjobb barátnőjéhez, aki szociális ügyintézőként naponta szembesül az ellenségeskedéssel. Közben idősödő szülei a saját családi válságuk közepette is aggódnak a boldogságáért.",
+"checked": true,
+"sources": {
+"CriticsTop10": 6,
+"IndieWire-szavazás": 9,
+"Slant": 7,
+"Sight and Sound": 7,
+"The Guardian": 4,
+"Far Out": 15
+}
+},
+{
+"rank": 16,
+"title": "Obsession",
+"score": 41.7,
+"plot": "A félszeg Bear egy kívánságteljesítő fűzfaággal akarja elnyerni a legjobb barátnője szerelmét. A kívánság teljesül, és ez a baj.",
+"title_hu": "Megszállottság",
+"original_title": "Obsession",
+"directors": [
+"Curry Barker"
+],
+"writers": [
+"Curry Barker"
+],
+"cast": [
+{
+"as": "Bear",
+"name": "Michael Johnston"
+},
+{
+"as": "Nikki",
+"name": "Inde Navarrette"
+},
+{
+"as": "Ian",
+"name": "Cooper Tomlinson"
+},
+{
+"as": "Sarah",
+"name": "Megan Lawless"
+},
+{
+"as": "Carter",
+"name": "Andy Richter"
+},
+{
+"as": "Viola",
+"name": "Haley Fitzgerald"
+},
+{
+"as": "Harry",
+"name": "Darin Toonder"
+},
+{
+"as": "Reggie",
+"name": "Anthony Pavone"
+}
+],
+"genres": [
+"Horror",
+"Thriller"
+],
+"countries": [
+"US",
+"GB"
+],
+"runtime": 109,
+"release": "2026-05-13",
+"tmdb_id": 1339713,
+"imdb_id": "tt37287335",
+"poster": "/olRkfOHTwsZmkfhDtr0fGgVyzyn.jpg",
+"backdrop": "/5lTZyuBTNOfawsfPT8Q0cIg6qAF.jpg",
+"overview": "Bear (Michael Johnston) régóta szerelmes a legjobb barátnőjébe, Nikkibe (Inde Navarrette), ám soha nem volt elég bátorsága ahhoz, hogy bevallja az érzéseit. Egy nap azonban elhatározza, hogy változtat ezen, és elindul megkeresni a tökéletes ajándékot, amellyel végre megnyithatja a szívét. Egy helyi kristályboltban különös tárgyra bukkan: az úgynevezett „egykívánságos fűzre”, amely állítólag teljesíti tulajdonosa egyetlen kívánságát – csak félbe kell törni.",
+"checked": true,
+"sources": {
+"CriticsTop10": 20,
+"Consequence": 21,
+"AFI (Amerikai Filmintézet)": null,
+"Den of Geek": 9,
+"Sight and Sound": 14,
+"Time Out": 29,
+"Far Out": 33,
+"Mark Kermode": 2,
+"Quarta Parete": 7,
+"Filmvilág blog": 12
+}
+},
+{
+"rank": 17,
+"title": "Project Hail Mary",
+"score": 41.6,
+"plot": "Egy természettudomány-tanár emlékek nélkül ébred egy űrhajón, és rá kell jönnie, hogyan mentheti meg a kihunyó Napot. Nincs egyedül.",
+"title_hu": "A Hail Mary-küldetés",
+"original_title": "Project Hail Mary",
+"directors": [
+"Phil Lord",
+"Christopher Miller"
+],
+"writers": [
+"Drew Goddard"
+],
+"cast": [
+{
+"as": "Ryland Grace",
+"name": "Ryan Gosling"
+},
+{
+"as": "Eva Stratt",
+"name": "Sandra Hüller"
+},
+{
+"as": "Rocky (voice)",
+"name": "James Ortiz"
+},
+{
+"as": "Carl",
+"name": "Lionel Boyce"
+},
+{
+"as": "Olesya Ilyukhina",
+"name": "Milana Vayntrub"
+},
+{
+"as": "Yao",
+"name": "Ken Leung"
+},
+{
+"as": "Mary (voice)",
+"name": "Priya Kansara"
+},
+{
+"as": "Dr. Browne",
+"name": "Mia Soteriou"
+}
+],
+"genres": [
+"Sci-Fi",
+"Kaland",
+"Vígjáték"
+],
+"countries": [
+"US"
+],
+"runtime": 157,
+"release": "2026-03-15",
+"tmdb_id": 687163,
+"imdb_id": "tt12042730",
+"poster": "/wD0dkVerZMQu2uv7C9pPKXNB2pm.jpg",
+"backdrop": "/x8b8YeTtLk7uLgUQmxJzpwEU2Ux.jpg",
+"overview": "Ryland Grace, a természettudománytanár egy űrhajón ébred, fényévekre az otthonától és semmire sem emlékszik - sem arra, hogy kicsoda, sem arra, hogyan került oda. Ahogy lassan visszanyeri az emlékeit, feltárul előtte a küldetése: meg kell fejtenie annak a rejtélyes anyagnak a titkát, amely a Nap kihunyását okozza. Tudományos ismereteire és szokatlan ötleteire támaszkodva kell megakadályoznia a Föld teljes kipusztulását… ám egy váratlan barátság révén talán mégsem kell egyedül szembenéznie a lehetetlennel.",
+"checked": true,
+"sources": {
+"CriticsTop10": 12,
+"Consequence": 2,
+"AFI (Amerikai Filmintézet)": null,
+"Den of Geek": 4,
+"Sight and Sound": 39,
+"BBC Culture": 24,
+"Time Out": 20,
+"The Skinny": 24
+}
+},
+{
+"rank": 18,
+"title": "Wildwood",
+"score": 41.1,
+"plot": "Prue kisöccsét varjak ragadják el, ezért a lány az osztálytársával a tiltott erdőbe indul, ahol beszélő állatok és hatalmi harcok várják.",
+"title_hu": "Wildwood – A tiltott Vadon",
+"original_title": "Wildwood",
+"directors": [
+"Travis Knight"
+],
+"writers": [
+"Chris Butler"
+],
+"cast": [
+{
+"as": "Prue McKeel (voice)",
+"name": "Peyton Elizabeth Lee"
+},
+{
+"as": "Curtis Mehlberg (voice)",
+"name": "Jacob Tremblay"
+},
+{
+"as": "Alexandra (voice)",
+"name": "Carey Mulligan"
+},
+{
+"as": "Brenden (voice)",
+"name": "Mahershala Ali"
+},
+{
+"as": "Owl Rex (voice)",
+"name": "Richard E. Grant"
+},
+{
+"as": "The General (voice)",
+"name": "Angela Bassett"
+},
+{
+"as": "Septima (voice)",
+"name": "Awkwafina"
+},
+{
+"as": "Niamh (voice)",
+"name": "Amandla Stenberg"
+}
+],
+"genres": [
+"Animációs",
+"Fantasy",
+"Kaland"
+],
+"countries": [
+"US"
+],
+"runtime": 132,
+"release": "2026-10-22",
+"tmdb_id": 791523,
+"imdb_id": "tt2056785",
+"poster": "/oXX1ofAZvJHzElgvV58JwvJ2tl.jpg",
+"backdrop": "/cf7cL3raEGYTGa3qT8LOas7QWgN.jpg",
+"overview": "Amikor a hetedikes Prue kistestvérét egy gyanútlan pillanatban varjúsereg ragadja magával, a lány levakarhatatlan osztálytársával, Curtisszel útra kel, hogy kiszabadítsa a foglyul ejtett kisgyereket. Küldetésük egy Portland melletti rejtélyes erdőbe, a tiltott Vadon mélyére vezet. Miközben beszélő állatokkal, különös szövetségesekkel és hatalomra törő ellenfelekkel találkoznak, Prue ráébred, hogy testvére megmentése sokkal több családi küldetésnél: döntéseivel egy teljes világ jövőjét határozhatja meg.",
+"checked": true,
+"sources": {
+"CriticsTop10": 24,
+"Consequence": 24,
+"Sight and Sound": 43,
+"The Guardian": 30,
+"BBC Culture": 10,
+"Time Out": 4,
+"Little White Lies": 14,
+"The Skinny": 8,
+"FilmTV (közösségi)": 4
+}
+},
+{
+"rank": 19,
+"title": "28 Years Later: The Bone Temple",
+"score": 39.2,
+"plot": "A fertőzöttek uralta Angliában kiderül, hogy a túlélők egymásra nézve veszélyesebbek, mint maga a vírus.",
+"title_hu": "28 évvel később: A csonttemplom",
+"original_title": "28 Years Later: The Bone Temple",
+"directors": [
+"Nia DaCosta"
+],
+"writers": [
+"Alex Garland"
+],
+"cast": [
+{
+"as": "Dr. Kelson",
+"name": "Ralph Fiennes"
+},
+{
+"as": "Spike",
+"name": "Alfie Williams"
+},
+{
+"as": "Sir Jimmy Crystal",
+"name": "Jack O'Connell"
+},
+{
+"as": "Jimmy Ink",
+"name": "Erin Kellyman"
+},
+{
+"as": "Samson",
+"name": "Chi Lewis-Parry"
+},
+{
+"as": "Jimmy Shite",
+"name": "Connor Newall"
+},
+{
+"as": "Jimmy Jones",
+"name": "Maura Bird"
+},
+{
+"as": "Jimmy Snake",
+"name": "Ghazi Al Ruffai"
+}
+],
+"genres": [
+"Horror",
+"Thriller",
+"Sci-Fi"
+],
+"countries": [
+"GB",
+"US"
+],
+"runtime": 109,
+"release": "2026-01-14",
+"tmdb_id": 1272837,
+"imdb_id": "tt32141377",
+"poster": "/2d1BcyLdE5MPp3pB7XywRyhm0Y1.jpg",
+"backdrop": "/hHDNOlATHhre4eZ7aYz5cdyJLik.jpg",
+"overview": "Egy zombihordák által uralt, a külvilágtól elzárt Angliában még mindig élnek kisebb emberi közösségek. Ők azok, akiknek sikerült megvédeniük magukat és a civilizáció romjain próbálnak valamiféle hétköznapi életet kialakítani. Ám a túlélés esélye csekély, mert előbb-utóbb mindenki ráébred: talán nem is a fertőzöttek jelentik a legnagyobb fenyegetést. A túlélők kegyetlensége sokkal nyugtalanítóbb és félelmetesebb, mint az erőszak vírusát hordozó zombiké és egyben pusztítóbb is.",
+"checked": true,
+"sources": {
+"CriticsTop10": 30,
+"Consequence": 15,
+"Sight and Sound": 33,
+"The Guardian": 29,
+"BBC Culture": 21,
+"Time Out": 28,
+"Far Out": 48,
+"The Skinny": 16,
+"Filmvilág blog": 3
+}
+},
+{
+"rank": 20,
+"title": "Nirvanna the Band the Show the Movie",
+"score": 38.9,
+"plot": "Matt és Jay mindent megtenne egy koncertért a Rivoliban, de a legújabb tervük félresikerül, és 2008-ban kötnek ki.",
+"original_title": "Nirvanna the Band the Show the Movie",
+"directors": [
+"Matt Johnson"
+],
+"writers": [
+"Matt Johnson",
+"Jay McCarrol"
+],
+"cast": [
+{
+"as": "Matt",
+"name": "Matt Johnson"
+},
+{
+"as": "Jay",
+"name": "Jay McCarrol"
+},
+{
+"as": "Ben",
+"name": "Ben Petrie"
+},
+{
+"as": "Ethan",
+"name": "Ethan Eng"
+},
+{
+"as": "Michael",
+"name": "Michael Scott"
+},
+{
+"as": "Jared",
+"name": "Jared Raab"
+},
+{
+"as": "Reid",
+"name": "Reid Janisse"
+},
+{
+"as": "Steve",
+"name": "Steve Hamelin"
+}
+],
+"genres": [
+"Vígjáték",
+"Sci-Fi",
+"Kaland"
+],
+"countries": [
+"CA"
+],
+"runtime": 100,
+"release": "2026-02-02",
+"tmdb_id": 1154538,
+"imdb_id": "tt35522483",
+"poster": "/sm5TGX8WbnCd9Uo26cLyTxVwA1n.jpg",
+"backdrop": "/hs4QXgPuKJ4PPwYBWNTod61RKiA.jpg",
+"overview": "Amikor Matt és Jay terve, hogy lefoglalnak egy előadást a Rivoliban, borzasztóan rosszul sül el, véletlenül visszautaznak 2008-ba.",
+"checked": true,
+"sources": {
+"CriticsTop10": 25,
+"Slant": 15,
+"Consequence": 4,
+"Sight and Sound": 31,
+"BBC Culture": 19,
+"The Skinny": 9,
+"Filmvilág blog": 4
+}
+},
+{
+"rank": 21,
+"title": "Club Kid",
+"score": 37.7,
+"plot": "Egy éjjel-nappal bulizó New York-i klubszervező élete felfordul, amikor felbukkan a tízéves fia, akiről nem is tudott.",
+"original_title": "Club Kid",
+"directors": [
+"Jordan Firstman"
+],
+"writers": [
+"Jordan Firstman"
+],
+"cast": [
+{
+"as": "Peter Green",
+"name": "Jordan Firstman"
+},
+{
+"as": "Arlo Baker",
+"name": "Reggie Absolom"
+},
+{
+"as": "Sophie",
+"name": "Cara Delevingne"
+},
+{
+"as": "Oscar",
+"name": "Diego Calva"
+},
+{
+"as": "Edison",
+"name": "Kirby Howell-Baptiste"
+},
+{
+"as": "Evelyn",
+"name": "Colleen Camp"
+},
+{
+"as": "Lydia Chestworth",
+"name": "Vicki Pepperdine"
+},
+{
+"as": "Devon",
+"name": "Nigil Whyte"
+}
+],
+"genres": [
+"Dráma",
+"Vígjáték"
+],
+"countries": [
+"US"
+],
+"runtime": 122,
+"release": "2026-11-04",
+"hu_release": "2026. dec. 31.",
+"tmdb_id": 1585239,
+"imdb_id": "tt38058097",
+"poster": "/o1qMU0ZB5XDX8IXJFFu3AkhOqjh.jpg",
+"backdrop": "/4gOsPyhL50VaSpmHXffquJsbYQB.jpg",
+"overview": "Egy New York-i, megállás nélkül bulizó klubszervező élete felfordul, amikor megjelenik a tízéves fia, akiről nem is tudott.",
+"checked": true,
+"sources": {
+"CriticsTop10": 19,
+"Consequence": 11,
+"Den of Geek": 6,
+"Sight and Sound": 37,
+"Little White Lies": 11,
+"Far Out": 17,
+"Filmvilág blog": 6,
+"Pesti Nap": null
+}
+},
+{
+"rank": 22,
+"title": "Once Upon a Time in Harlem",
+"score": 35.9,
+"plot": "Egy 1972-es buli felvételein a harlemi reneszánsz még élő legendái találkoznak; William Greaves filmje a halála után készült el.",
+"original_title": "Once Upon a Time in Harlem",
+"directors": [
+"David Greaves",
+"William Greaves"
+],
+"cast": [
+{
+"as": "Self (archive footage)",
+"name": "Aaron Douglas"
+},
+{
+"as": "Self (archive footage)",
+"name": "Richard Bruce Nugent"
+},
+{
+"as": "Self (archive footage)",
+"name": "Ernest Crichlow"
+},
+{
+"as": "Self (archive footage)",
+"name": "Eubie Blake"
+},
+{
+"as": "Self (archive footage)",
+"name": "Leigh Whipper"
+},
+{
+"as": "Self (archive footage)",
+"name": "Arna Bontemps"
+},
+{
+"as": "Self (archive footage)",
+"name": "William Greaves"
+},
+{
+"as": "Self (archive footage)",
+"name": "James Van Der Zee"
+}
+],
+"genres": [
+"Dokumentum"
+],
+"countries": [
+"US"
+],
+"runtime": 100,
+"release": "2026-10-16",
+"tmdb_id": 1596300,
+"imdb_id": "tt39163347",
+"poster": "/s0RPxj5uZ13TjTPfJaSebgxtbmF.jpg",
+"backdrop": "/wk9dLaji3CXpl5FxIYBXR5ojcY6.jpg",
+"overview": "William Greaves, a műfaji határokat feszegető filmes halála után tíz évvel még egyszer meglepi a közönséget. Egy 1972-es, általa szervezett buli felvételeit mutatja be, amelyen a harlemi reneszánsz még élő legendái vettek részt.",
+"checked": true,
+"sources": {
+"CriticsTop10": 15,
+"Slant": 16,
+"Sight and Sound": 12,
+"The Guardian": 12,
+"BBC Culture": 13,
+"Far Out": 28
+}
+},
+{
+"rank": 23,
+"title": "Backrooms",
+"score": 35.8,
+"plot": "Egy kiégett bútorboltos átjárót talál a pincéjében egy végtelen, sárgán vibráló labirintusba. Amikor eltűnik, a terapeutája megy utána.",
+"title_hu": "Backrooms – Hátsó szobák",
+"original_title": "Backrooms",
+"directors": [
+"Kane Parsons"
+],
+"writers": [
+"Will Soodik"
+],
+"cast": [
+{
+"as": "Clark",
+"name": "Chiwetel Ejiofor"
+},
+{
+"as": "Mary",
+"name": "Renate Reinsve"
+},
+{
+"as": "Bobby",
+"name": "Finn Bennett"
+},
+{
+"as": "Kat",
+"name": "Lukita Maxwell"
+},
+{
+"as": "Phil",
+"name": "Mark Duplass"
+},
+{
+"as": "Naren Warne",
+"name": "Avan Jogia"
+},
+{
+"as": "Pirate Clark",
+"name": "Robert Bobroczkyi"
+},
+{
+"as": "Young Mary",
+"name": "Ember Ambrose"
+}
+],
+"genres": [
+"Horror",
+"Rejtély",
+"Sci-Fi"
+],
+"countries": [
+"US",
+"CA"
+],
+"runtime": 111,
+"release": "2026-05-27",
+"tmdb_id": 1083381,
+"imdb_id": "tt26657236",
+"poster": "/k7jSZKFTeLVHsWoYN14e204dUhM.jpg",
+"backdrop": "/QNE9Ihuas4duMHJYGQgAcuRtXz.jpg",
+"overview": "A kilencvenes évek elején Clark, egy kiégett építészből lett bútoráruház-tulajdonos különös átjárót fedez fel üzlete pincéjében. Az ajtó egy végtelennek tűnő, fluoreszkáló fényekkel megvilágított labirintusba vezet, ahol a valóság törvényei fokozatosan felbomlanak. A nyomasztó folyosók és üres irodaszerű terek között bolyongva Clark megszállottjává válik a helynek, miközben saját múltja és pszichéje is darabokra hullik. Terapeutája, Dr. Mary Kline eleinte mentális összeomlásnak hiszi a férfi történeteit, ám amikor Clark nyomtalanul eltűnik, kénytelen maga is belépni a rejtélyes dimenzióba. A nő egy olyan világban találja magát, ahol az idő, az emlékek és az identitás összemosódnak, és ahol valami ismeretlen figyeli minden lépését.",
+"checked": true,
+"sources": {
+"CriticsTop10": 40,
+"Sight and Sound": 18,
+"BBC Culture": 8,
+"Time Out": 10,
+"Little White Lies": 29,
+"The Skinny": 25,
+"Les Inrockuptibles": 14
+}
+},
+{
+"rank": 24,
+"title": "Digger",
+"score": 35.5,
+"plot": "A világ leghatalmasabb embere bizonyítani akarja, hogy ő az emberiség megmentője, mielőtt az általa okozott katasztrófa mindent elpusztít.",
+"original_title": "Digger",
+"directors": [
+"Alejandro G. Iñárritu"
+],
+"writers": [
+"Alejandro G. Iñárritu",
+"Alexander Dinelaris",
+"Nicolás Giacobone",
+"Sabina Berman"
+],
+"cast": [
+{
+"as": "Rockwell",
+"name": "Tom Cruise"
+},
+{
+"as": "Ganesh",
+"name": "Riz Ahmed"
+},
+{
+"as": "President Compson",
+"name": "John Goodman"
+},
+{
+"as": "Emma",
+"name": "Sandra Hüller"
+},
+{
+"as": "Vice President",
+"name": "Michael Stuhlbarg"
+},
+{
+"as": "Kenny",
+"name": "Jesse Plemons"
+},
+{
+"as": "General Fitzgerald",
+"name": "Robert John Burke"
+},
+{
+"as": "Lina",
+"name": "Emma D'Arcy"
+}
+],
+"genres": [
+"Vígjáték",
+"Dráma",
+"Sci-Fi"
+],
+"countries": [
+"US"
+],
+"runtime": 129,
+"release": "2026-09-28",
+"tmdb_id": 1248832,
+"imdb_id": "tt31450459",
+"poster": "/1ATXKrIPJyKNwnJ6lcG088Sa6zi.jpg",
+"backdrop": "/rrII8v7ExyX9KzyHopW6B9mfrOD.jpg",
+"overview": "A történet középpontjában a világ leghatalmasabb embere áll, aki kétségbeesett küldetésre indul, hogy bebizonyítsa, ő az emberiség megmentője, mielőtt az általa előidézett katasztrófa mindent elpusztítana.",
+"checked": true,
+"sources": {
+"CriticsTop10": 30,
+"Consequence": 5,
+"Sight and Sound": 22,
+"BBC Culture": 14,
+"Time Out": 38,
+"Far Out": 42,
+"Quarta Parete": 2,
+"Pesti Nap": null
+}
+},
+{
+"rank": 25,
+"title": "Rose of Nevada",
+"score": 35.0,
+"plot": "Egy harminc éve eltűnt halászhajó visszatér a kikötőbe; két férfi felszáll rá, és a múltban köt ki, ahol a régi legénységnek hiszik őket.",
+"original_title": "Rose of Nevada",
+"directors": [
+"Mark Jenkin"
+],
+"writers": [
+"Mark Jenkin"
+],
+"cast": [
+{
+"as": "Nick Dyer",
+"name": "George MacKay"
+},
+{
+"as": "Liam",
+"name": "Callum Turner"
+},
+{
+"as": "Murgey",
+"name": "Francis Magee"
+},
+{
+"as": "Mike Bruffin",
+"name": "Edward Rowe"
+},
+{
+"as": "Tina",
+"name": "Rosalind Eleazar"
+},
+{
+"as": "Mrs. Richards",
+"name": "Mary Woodvine"
+},
+{
+"as": "Billy Richards",
+"name": "Adrian Rawlins"
+},
+{
+"as": "Emily Carroll",
+"name": "Mae Voogd"
+}
+],
+"genres": [
+"Dráma",
+"Rejtély",
+"Fantasy"
+],
+"countries": [
+"GB"
+],
+"runtime": 114,
+"release": "2026-04-24",
+"tmdb_id": 1399525,
+"imdb_id": "tt35674521",
+"poster": "/1x34FPfKP8uYO7LlzopbHpJFGAh.jpg",
+"backdrop": "/8nchwqjrC1YGT8aNNsHtGz87VTT.jpg",
+"overview": "Egy rejtélyes hajó harminc évvel az eltűnése után visszatér egy kikötőfaluba. Két férfi csatlakozik a legénységhez jobb sors reményében. Egyetlen út után visszarepülnek az időben, és összetévesztik őket az eredeti legénységgel.",
+"checked": true,
+"sources": {
+"CriticsTop10": 48,
+"Slant": 21,
+"Sight and Sound": 21,
+"The Guardian": 43,
+"Time Out": 22,
+"Little White Lies": 6,
+"Mark Kermode": 1,
+"The Skinny": 5
+}
+},
+{
+"rank": 26,
+"title": "Coyote vs. Acme",
+"score": 32.9,
+"plot": "Prérifarkas Vili megelégeli a csődöt mondó ACME-termékeket, ügyvédet fogad, és bepereli a céget.",
+"title_hu": "Prérifarkas visszavág",
+"original_title": "Coyote vs. Acme",
+"directors": [
+"Dave Green"
+],
+"writers": [
+"Samy Burch"
+],
+"cast": [
+{
+"as": "Kevin Avery",
+"name": "Will Forte"
+},
+{
+"as": "Paige Avery",
+"name": "Lana Condor"
+},
+{
+"as": "Buddy Crane",
+"name": "John Cena"
+},
+{
+"as": "Sal Maltese",
+"name": "Tone Bell"
+},
+{
+"as": "Dottie Jones",
+"name": "Martha Kelly"
+},
+{
+"as": "Judge Troppogrosso",
+"name": "Luis Guzmán"
+},
+{
+"as": "Bill Pelicanos",
+"name": "P.J. Byrne"
+},
+{
+"as": "Henry Heslop",
+"name": "John Early"
+}
+],
+"genres": [
+"Vígjáték",
+"Kaland",
+"Családi",
+"Animációs"
+],
+"countries": [
+"US"
+],
+"runtime": 103,
+"release": "2026-08-20",
+"tmdb_id": 1204680,
+"imdb_id": "tt1756855",
+"poster": "/dqfx9BdOcLSZZRmJLeau8uA05C0.jpg",
+"backdrop": "/rueyXwlewVPAP5NkqCUJx4RjhqB.jpg",
+"overview": "Az ACME Megakonszern termékei állandóan cserben- és helybenhagyják a prérifarkast, miközben kitartóan próbálja becserkészni Kengyelfutó Gyalogkakukkot. Prérifarkas Vili egyszer csak besokall és felkeresi az óriásplakátról mosolygó ügyvédet, akit azzal bíz meg, hogy képviselje őt egy ACME elleni perben. A kilátástalan küzdelem során a prérifarkas egy eddig ismeretlen oldalát ismerhetjük meg, és bekukkanthatunk a kulisszák mögé, a rajzfilmfigurák irigylésre nem méltó életébe is.",
+"checked": true,
+"sources": {
+"CriticsTop10": 29,
+"Consequence": 14,
+"Sight and Sound": 19,
+"Little White Lies": 12,
+"The Skinny": 14
+}
+},
+{
+"rank": 27,
+"title": "Disclosure Day",
+"score": 31.9,
+"plot": "Kiderül, hogy nem vagyunk egyedül, és a bizonyíték hamarosan az egész emberiség elé kerül. Spielberg visszatér a földönkívüliekhez.",
+"title_hu": "A leleplezés napja",
+"original_title": "Disclosure Day",
+"directors": [
+"Steven Spielberg"
+],
+"writers": [
+"David Koepp"
+],
+"cast": [
+{
+"as": "Margaret Fairchild",
+"name": "Emily Blunt"
+},
+{
+"as": "Dr. Daniel Kellner",
+"name": "Josh O'Connor"
+},
+{
+"as": "Noah Scanlon",
+"name": "Colin Firth"
+},
+{
+"as": "Jane Blakenship",
+"name": "Eve Hewson"
+},
+{
+"as": "Hugo Wakefield",
+"name": "Colman Domingo"
+},
+{
+"as": "Jackson",
+"name": "Wyatt Russell"
+},
+{
+"as": "Casper Boyd",
+"name": "Henry Lloyd-Hughes"
+},
+{
+"as": "Sister Maura",
+"name": "Elizabeth Marvel"
+}
+],
+"genres": [
+"Sci-Fi",
+"Thriller"
+],
+"countries": [
+"US"
+],
+"runtime": 146,
+"release": "2026-06-10",
+"tmdb_id": 1275779,
+"imdb_id": "tt15047880",
+"poster": "/d7HowAWxG2TOPCkbIjk9gmHz7oC.jpg",
+"backdrop": "/1e0KDRYKRPHiVNj8yQKYuU2jVyQ.jpg",
+"checked": true,
+"sources": {
+"CriticsTop10": 41,
+"Slant": 20,
+"AFI (Amerikai Filmintézet)": null,
+"Sight and Sound": 38,
+"Les Inrockuptibles": 9,
+"Critikat": 10
+}
+},
+{
+"rank": 28,
+"title": "The Debut",
+"score": 31.4,
+"plot": "Egy félénk háziasszony kis szerepet kap a helyi színházban, és megszállott módszerszínész lesz belőle, aki a zsarnok rendezővel is szembeszáll.",
+"original_title": "The Debut",
+"directors": [
+"Jesse Eisenberg"
+],
+"writers": [
+"Jesse Eisenberg"
+],
+"cast": [
+{
+"as": "Mona Friedman",
+"name": "Julianne Moore"
+},
+{
+"as": "Jerry Blankenbuehler",
+"name": "Paul Giamatti"
+},
+{
+"as": "Stef Mercer",
+"name": "Halle Bailey"
+},
+{
+"as": "Zachary Feldman",
+"name": "Colton Ryan"
+},
+{
+"as": "Piotr",
+"name": "Eldar Isgandarov"
+},
+{
+"as": "Martin Reed",
+"name": "K. Todd Freeman"
+},
+{
+"as": "Sybil Hart",
+"name": "Susan Blommaert"
+},
+{
+"as": "Todd Brennan",
+"name": "Jesse Eisenberg"
+}
+],
+"genres": [
+"Zenei",
+"Vígjáték",
+"Dráma"
+],
+"countries": [
+"US"
+],
+"runtime": 105,
+"release": "2026-12-10",
+"hu_release": "2027. febr. 1–7. hete",
+"tmdb_id": 1391239,
+"imdb_id": "tt34718200",
+"poster": "/qk8qWJxM9hZSbSjSoEz0LAzcoPb.jpg",
+"backdrop": "/aHLsPqNXjWCj0gpva8PeBiojcN3.jpg",
+"overview": "Mona Friedman félénk háziasszony, de miután egy kisebb közösségi színház egy apró szerepet ad neki, megszállott módszerészínésszé válik. Mindent megtenne a szerepe művészi hitelességéért, még a zsarnoki rendezővel is szembeszáll.",
+"checked": true,
+"sources": {
+"CriticsTop10": 17,
+"Consequence": 10,
+"Den of Geek": 10,
+"The Guardian": 40,
+"BBC Culture": 5,
+"Far Out": 13,
+"Pesti Nap": null
+}
+},
+{
+"rank": 29,
+"title": "Queen at Sea",
+"score": 30.2,
+"plot": "Egy súlyosan demens nő férje és lánya azon vívódik, hol a határ gondoskodás, védelem és önrendelkezés között.",
+"original_title": "Queen at Sea",
+"directors": [
+"Lance Hammer"
+],
+"writers": [
+"Lance Hammer"
+],
+"cast": [
+{
+"as": "Amanda",
+"name": "Juliette Binoche"
+},
+{
+"as": "Martin",
+"name": "Tom Courtenay"
+},
+{
+"as": "Leslie",
+"name": "Anna Calder-Marshall"
+},
+{
+"as": "Sarah",
+"name": "Florence Hunt"
+},
+{
+"as": "Jonathan",
+"name": "Steven Cree"
+},
+{
+"as": "DC Emma Walker",
+"name": "Michelle Jeram"
+},
+{
+"as": "PC Kate Brooks",
+"name": "Elizabeth Rushbrook"
+},
+{
+"as": "Victor",
+"name": "Noah Hunt Basden"
+}
+],
+"genres": [
+"Dráma"
+],
+"countries": [
+"GB",
+"US",
+"FR"
+],
+"runtime": 121,
+"release": "2026-09-18",
+"tmdb_id": 1021848,
+"imdb_id": "tt27541205",
+"poster": "/ueYawr1nldKchzyP8Q9KJpn31SK.jpg",
+"backdrop": "/308iVAhH5ByQb0wvaJmY3o79apn.jpg",
+"overview": "Egy idős nő súlyos demenciája miatt már alig tudja kifejezni, mi zajlik benne. A férje és a lánya azon vívódik, hogyan tehetnék a legjobbat érte, miközben a gondoskodás, a védelem és az önrendelkezés törékeny határait keresik.",
+"checked": true,
+"sources": {
+"CriticsTop10": 71,
+"Slant": 17,
+"Sight and Sound": 27,
+"The Guardian": 23,
+"Time Out": 35,
+"Little White Lies": 15,
+"The Skinny": 18,
+"Filmvilág blog": 9
+}
+},
+{
+"rank": 30,
+"title": "The Drama",
+"score": 29.9,
+"plot": "Egy pár az esküvője előtti napokban olyat tud meg, ami mindent megkérdőjelez, amit egymásról hittek.",
+"title_hu": "Kész dráma",
+"original_title": "The Drama",
+"directors": [
+"Kristoffer Borgli"
+],
+"writers": [
+"Kristoffer Borgli"
+],
+"cast": [
+{
+"as": "Emma",
+"name": "Zendaya"
+},
+{
+"as": "Charlie",
+"name": "Robert Pattinson"
+},
+{
+"as": "Rachel",
+"name": "Alana Haim"
+},
+{
+"as": "Mike",
+"name": "Mamoudou Athie"
+},
+{
+"as": "Misha",
+"name": "Hailey Benton Gates"
+},
+{
+"as": "Pauline",
+"name": "Sydney Lemmon"
+},
+{
+"as": "Alice",
+"name": "Hannah Gross"
+},
+{
+"as": "Sam",
+"name": "Anna Baryshnikov"
+}
+],
+"genres": [
+"Romantikus",
+"Vígjáték",
+"Dráma"
+],
+"countries": [
+"US"
+],
+"runtime": 105,
+"release": "2026-04-01",
+"tmdb_id": 1325734,
+"imdb_id": "tt33071426",
+"poster": "/bzG1da6xgTe4ItXR4EHIrIsRUOn.jpg",
+"backdrop": "/1oKLEA9JOhvaBwLpqjROisvWMy7.jpg",
+"overview": "A film középpontjában egy pár áll, akik az esküvőjüket megelőző napokban válságba kerülnek, amikor váratlan felfedezések kisiklatják azt, amit egyikük a másikról tudni vélt. A történet a szerelem vakságával foglalkozik.",
+"checked": true,
+"sources": {
+"CriticsTop10": 36,
+"Slant": null,
+"Den of Geek": 14,
+"Sight and Sound": 44,
+"BBC Culture": 26,
+"Far Out": 38,
+"The Skinny": 22
+}
+},
+{
+"rank": 31,
+"title": "Chronovisor",
+"score": 29.8,
+"plot": "Egy francia kutató egy legendás szerkezet nyomába ered, amely állítólag képes volt megörökíteni a múltat, és egyre mélyebbre ás a titokban.",
+"original_title": "Chronovisor",
+"directors": [
+"Kevin Walker",
+"Jack Auen"
+],
+"writers": [
+"Kevin Walker",
+"Jack Auen"
+],
+"cast": [
+{
+"as": "Beatrice Courte",
+"name": "Anne Laure Sellier"
+},
+{
+"as": "",
+"name": "Nicholas Tebben"
+},
+{
+"as": "",
+"name": "Nicole Dombrowski Risser"
+},
+{
+"as": "",
+"name": "Alex Kolodkin"
+},
+{
+"as": "",
+"name": "José Pacheco de Almeida"
+},
+{
+"as": "",
+"name": "Sophie Queuniet"
+},
+{
+"as": "",
+"name": "Laurence M. Marie"
+},
+{
+"as": "",
+"name": "Jarin van Emmichoven"
+}
+],
+"genres": [
+"Sci-Fi",
+"Rejtély"
+],
+"countries": [
+"US"
+],
+"runtime": 100,
+"release": "2026-09-04",
+"tmdb_id": 1599181,
+"imdb_id": "tt39196981",
+"poster": "/AngfVgLk5EngnbuFpISjvFJkYBz.jpg",
+"backdrop": "/s3qfgrfNLVIXM5H6mqiIbHsPIgc.jpg",
+"overview": "Egy francia egyetemi kutató egy rejtélyes, a történelmet megörökítő, kamerához hasonló gép nyomába ered. A titkos szerzetesrend, a benedekesek alkotta szerkezet nyomozása során a kutató egyre mélyebbre merül a föld alatti történelemben.",
+"checked": true,
+"sources": {
+"CriticsTop10": 11,
+"Slant": 3,
+"Sight and Sound": 20
+}
+},
+{
+"rank": 32,
+"title": "Everytime",
+"score": 29.7,
+"plot": "Egy tragédia után egy anya, a lánya és egy tinédzser fiú elutazik Tenerifére, arra a nyaralásra, amely sosem valósult meg.",
+"original_title": "Everytime",
+"directors": [
+"Sandra Wollner"
+],
+"writers": [
+"Sandra Wollner"
+],
+"cast": [
+{
+"as": "Ella",
+"name": "Birgit Minichmayr"
+},
+{
+"as": "Melli",
+"name": "Lotte Keiling"
+},
+{
+"as": "Lux",
+"name": "Tristán López"
+},
+{
+"as": "Jessie",
+"name": "Carla Hüttermann"
+},
+{
+"as": "Hermann",
+"name": "Hermann Beyer"
+},
+{
+"as": "Eva",
+"name": "Eva Weißenborn"
+},
+{
+"as": "Gerry",
+"name": "Knut Berger"
+},
+{
+"as": "Jelena",
+"name": "Lilly Marie Tschörtner"
+}
+],
+"genres": [
+"Dráma"
+],
+"countries": [
+"AT",
+"DE"
+],
+"runtime": 124,
+"release": "2026-08-06",
+"tmdb_id": 1655419,
+"imdb_id": "tt41592057",
+"poster": "/bOEoQxzC74eGMGbSq6xW7eLZjWn.jpg",
+"backdrop": "/bRkk5HjNLQMWB3LlZdxySSzxVLi.jpg",
+"overview": "Egy tragédia összehoz egy anyát, a lányát és egy tinédzser fiút. A hármas a bűntudattal és a megbocsátással küzdve Tenerifére utazik egy családi nyaralásra, amely sosem valósult meg. A napfényben a múlt és a jelen csendben összefonódik.",
+"checked": true,
+"sources": {
+"CriticsTop10": 18,
+"Slant": 24,
+"Sight and Sound": 11,
+"Far Out": 18
+}
+},
+{
+"rank": 33,
+"title": "Primetime",
+"score": 28.4,
+"plot": "Chris Hansen és a To Catch a Predator története: a rejtett kamerás műsor, amely a leleplezésből showt csinált.",
+"title_hu": "Primetime – Vadászidő",
+"original_title": "Primetime",
+"directors": [
+"Lance Oppenheim"
+],
+"writers": [
+"Ajon Singh"
+],
+"cast": [
+{
+"as": "Chris Hansen",
+"name": "Robert Pattinson"
+},
+{
+"as": "Andie Bender",
+"name": "Merritt Wever"
+},
+{
+"as": "Dan Plum",
+"name": "Skyler Gisondo"
+},
+{
+"as": "Xavier Von Erck",
+"name": "Matthew Maher"
+},
+{
+"as": "Del",
+"name": "Phoebe Bridgers"
+},
+{
+"as": "Frag",
+"name": "Victor Brunette"
+},
+{
+"as": "Cortland Gunn",
+"name": "Bokeem Woodbine"
+},
+{
+"as": "Michael Chachere",
+"name": "Michael Chachere"
+}
+],
+"genres": [
+"Thriller",
+"Dráma",
+"Bűnügyi"
+],
+"countries": [
+"US"
+],
+"runtime": 110,
+"release": "2026-09-23",
+"tmdb_id": 1375441,
+"imdb_id": "tt34206385",
+"poster": "/fzVfKWH25gTY2I7MLAJX0MtJoRi.jpg",
+"backdrop": "/4E5RVsSUG1A4Adwbqupu5w6kofZ.jpg",
+"checked": true,
+"sources": {
+"CriticsTop10": 26,
+"Slant": null,
+"BBC Culture": 2,
+"Time Out": 24,
+"Far Out": 34,
+"The Skinny": 21
+}
+},
+{
+"rank": 34,
+"title": "Dry Leaf",
+"score": 27.8,
+"plot": "Eltűnik egy sportfotós, aki vidéki grúz focipályákat fényképezett. Az apja faluról falura járva keresi.",
+"original_title": "ხმელი ფოთოლი",
+"directors": [
+"Alexandre Koberidze"
+],
+"writers": [
+"Alexandre Koberidze"
+],
+"cast": [
+{
+"as": "Irakli",
+"name": "David Koberidze"
+},
+{
+"as": "Levan (voice)",
+"name": "Otar Nijaradze"
+},
+{
+"as": "Nino",
+"name": "Irina Chelidze"
+},
+{
+"as": "Police Officer",
+"name": "Giorgi Bochorishvili"
+},
+{
+"as": "Police Officer",
+"name": "Vakhtang Panchulidze"
+},
+{
+"as": "",
+"name": "Manu Tavadze"
+},
+{
+"as": "",
+"name": "Giorgi Lazrishvilli"
+},
+{
+"as": "",
+"name": "Natalia Gelashvili"
+}
+],
+"genres": [
+"Dráma",
+"Fantasy"
+],
+"countries": [
+"DE",
+"GE"
+],
+"runtime": 187,
+"release": "2026-02-26",
+"tmdb_id": 1057888,
+"imdb_id": "tt37537636",
+"poster": "/fCbXztJ5vAmVB6gXue2aN1cOLhz.jpg",
+"backdrop": "/pXmrvH0CUHLFEvEbDodiJ57RLTd.jpg",
+"overview": "Lisa sportfotós eltűnt, utoljára georgiai falvak vidéki focipályáit fényképezte. Az apja, Irakli városról városra járva keresi, és csatlakozik hozzá Levani, Lisa legjobb barátja is, akit senki sem vesz észre.",
+"checked": true,
+"sources": {
+"CriticsTop10": 21,
+"Slant": 5,
+"Les Inrockuptibles": 5,
+"Critikat": 3
+}
+},
+{
+"rank": 35,
+"title": "Resident Evil",
+"score": 27.6,
+"plot": "Egy egészségügyi futár élete legrosszabb éjszakáján próbál életben maradni, miközben körülötte minden káoszba fullad.",
+"title_hu": "A kaptár",
+"original_title": "Resident Evil",
+"directors": [
+"Zach Cregger"
+],
+"writers": [
+"Shay Hatten",
+"Zach Cregger"
+],
+"cast": [
+{
+"as": "Bryan",
+"name": "Austin Abrams"
+},
+{
+"as": "Carl",
+"name": "Zach Cherry"
+},
+{
+"as": "Maxine",
+"name": "Kali Reis"
+},
+{
+"as": "Paul",
+"name": "Paul Walter Hauser"
+},
+{
+"as": "Dave",
+"name": "Will Merrick"
+},
+{
+"as": "Pedestrian",
+"name": "Andrea Miltner"
+},
+{
+"as": "Farmer",
+"name": "Karel Dobrý"
+},
+{
+"as": "Birdie",
+"name": "Zoé Bellas"
+}
+],
+"genres": [
+"Horror",
+"Sci-Fi",
+"Kaland"
+],
+"countries": [
+"US",
+"DE",
+"FR"
+],
+"runtime": 94,
+"release": "2026-09-16",
+"tmdb_id": 1423191,
+"imdb_id": "tt35538033",
+"poster": "/htCDIZzGzhtEzIKwYGvMys0podk.jpg",
+"backdrop": "/3icyRAqgakNcQn6aDVz9libFmBA.jpg",
+"overview": "Bryan, az egészségügyi futár akaratlanul is a túlélésért küzd, miközben egy sorsdöntő, rémisztő éjszaka káoszba fullad körülötte.",
+"checked": true,
+"sources": {
+"CriticsTop10": 56,
+"Consequence": 20,
+"Sight and Sound": 40,
+"The Guardian": 27,
+"Little White Lies": 25,
+"Far Out": 50,
+"The Skinny": 17
+}
+},
+{
+"rank": 36,
+"title": "The Dreamed Adventure",
+"score": 24.5,
+"plot": "Egy nő üzletet köt, hogy segítsen egy régi ismerősén, és olyan veszélyes terepre téved, ahol a saját vágyaival is szembe kell néznie.",
+"title_hu": "Álomkaland",
+"original_title": "Das geträumte Abenteuer",
+"directors": [
+"Valeska Grisebach"
+],
+"writers": [
+"Valeska Grisebach"
+],
+"cast": [
+{
+"as": "Veska",
+"name": "Yana Radeva"
+},
+{
+"as": "Saïd",
+"name": "Syuleyman Alilov Letifo"
+},
+{
+"as": "Iliya",
+"name": "Stoicho Kostadinov"
+},
+{
+"as": "Velko",
+"name": "Nikolay Shekerdjiev"
+},
+{
+"as": "Maria",
+"name": "Denislava Yordanova"
+},
+{
+"as": "Tiana",
+"name": "Tiana Georgieva"
+}
+],
+"genres": [
+"Dráma",
+"Bűnügyi"
+],
+"countries": [
+"DE",
+"FR",
+"AT",
+"BG"
+],
+"runtime": 167,
+"release": "2026-07-15",
+"tmdb_id": 1013822,
+"imdb_id": "tt21188986",
+"poster": "/kMbqAzTpK9nhII9nbDyl2WzRzg8.jpg",
+"backdrop": "/pyyLuwfGtpO3Ki0KOBx44nK538n.jpg",
+"overview": "Egy nő beleegyezik egy üzletbe, hogy segítsen egy régi ismerősén. Követi a hőst kalandjában, és veszélyes területre ér, ahol szembesül saját vágyaival.",
+"checked": true,
+"sources": {
+"CriticsTop10": 32,
+"Slant": null,
+"Sight and Sound": 17
+}
+},
+{
+"rank": 37,
+"title": "Remake",
+"score": 24.0,
+"plot": "Ross McElwee a fia halála után újranézi a családi felvételeket, és azt kérdezi, mit tett a kamera a kapcsolatukkal.",
+"original_title": "Remake",
+"directors": [
+"Ross McElwee"
+],
+"writers": [
+"Ross McElwee"
+],
+"cast": [
+{
+"as": "Self",
+"name": "Ross McElwee"
+},
+{
+"as": "Self",
+"name": "Adrian McElwee"
+},
+{
+"as": "Self",
+"name": "Charleen Swansea"
+}
+],
+"genres": [
+"Dokumentum"
+],
+"countries": [
+"US"
+],
+"runtime": 116,
+"release": "2026-06-18",
+"tmdb_id": 1329909,
+"imdb_id": "tt37660544",
+"poster": "/zcN0Sv43IKkp5jrr0kNgqSkkpOk.jpg",
+"backdrop": "/7Q2NBPXyK0hKnE7o58sPhQ0eTQ5.jpg",
+"overview": "McElwee önéletrajzi filmes a fia halála után visszatekint életművére, és előveszi régi családi felvételeit. Azon töpreng, hogy a kamera hogyan hatott a kapcsolatukra, miközben a Sherman’s March játékfilmes feldolgozása is vontatottan halad.",
+"checked": true,
+"sources": {
+"CriticsTop10": 27,
+"Slant": 22,
+"Time Out": 14,
+"Little White Lies": 3
+}
+},
+{
+"rank": 38,
+"title": "Artificial",
+"score": 23.8,
+"plot": "Az MI-forradalom kulcsszereplői, köztük Sam Altman, versenyt futnak azért, hogy ki tartsa kézben a mindent átalakító technológiát.",
+"title_hu": "Artificial – Mesterséges hatalom",
+"original_title": "Artificial",
+"directors": [
+"Luca Guadagnino"
+],
+"writers": [
+"Simon Rich"
+],
+"cast": [
+{
+"as": "Sam Altman",
+"name": "Andrew Garfield"
+},
+{
+"as": "Ilya Sutskever",
+"name": "Yura Borisov"
+},
+{
+"as": "Zeke",
+"name": "Jason Schwartzman"
+},
+{
+"as": "Patrick",
+"name": "Cooper Koch"
+},
+{
+"as": "Greg Brockman",
+"name": "Cooper Hoffman"
+},
+{
+"as": "Mira Murati",
+"name": "Monica Barbaro"
+},
+{
+"as": "Helen Toner",
+"name": "Billie Lourd"
+},
+{
+"as": "Tasha McCauley",
+"name": "Zosia Mamet"
+}
+],
+"genres": [
+"Dráma",
+"Vígjáték"
+],
+"countries": [
+"IT",
+"GB",
+"US"
+],
+"runtime": 141,
+"release": "2026-12-25",
+"hu_release": "2027. jan. 18–24. hete",
+"tmdb_id": 1492198,
+"imdb_id": "tt37171180",
+"poster": "/yzwy5D3exUfHsFNHdUzZN0CKbop.jpg",
+"backdrop": "/ovHvZm64SPWJyE3xbEFfDsFmaR8.jpg",
+"overview": "Amikor Geoffrey Hinton professzor, a számítástechnika és a mesterséges intelligencia forradalmasítója olyan áttörést ér el, amely örökre megváltoztathatja az emberiséget, Sam Altman, Elon Musk és a Szilícium-völgy legbefolyásosabb szereplői versenybe szállnak a jövő alakításáért. Ahogy a technológia minden várakozást felülmúló hatalomra és értékre tesz szert, egyre élesebb küzdelem bontakozik ki arról, ki tartsa kezében az emberiség sorsát átformálni képes fejlesztés irányítását.",
+"checked": true,
+"sources": {
+"CriticsTop10": 39,
+"Slant": null,
+"The Guardian": 2,
+"BBC Culture": 3,
+"Little White Lies": 20
+}
+},
+{
+"rank": 39,
+"title": "Josephine",
+"score": 23.3,
+"plot": "A nyolcéves Josephine szemtanúja lesz egy brutális bűncselekménynek, és a szülei tehetetlenül nézik, ahogy a félelem dühvé válik benne.",
+"original_title": "Josephine",
+"directors": [
+"Beth de Araújo"
+],
+"writers": [
+"Beth de Araújo"
+],
+"cast": [
+{
+"as": "Josephine",
+"name": "Mason Reeves"
+},
+{
+"as": "Damien",
+"name": "Channing Tatum"
+},
+{
+"as": "Claire",
+"name": "Gemma Chan"
+},
+{
+"as": "Greg",
+"name": "Philip Ettinger"
+},
+{
+"as": "Sandra",
+"name": "Syra McCarthy"
+},
+{
+"as": "Kerry",
+"name": "Eleanore Pienta"
+},
+{
+"as": "Ms. Hoffman",
+"name": "Dana Millican"
+},
+{
+"as": "Francisco Castellanos",
+"name": "Michael Angelo Covino"
+}
+],
+"genres": [
+"Dráma",
+"Bűnügyi"
+],
+"countries": [
+"US"
+],
+"runtime": 121,
+"release": "2026-11-19",
+"tmdb_id": 1299329,
+"imdb_id": "tt32321285",
+"poster": "/6pUSCeInGp4Ut3rqgPNWUrmKBUi.jpg",
+"backdrop": "/mFC8CT6L6PaoPc3s8WpvALPNLRD.jpg",
+"overview": "A nyolcéves Josephine egy reggel a Golden Gate Parkban elszakad az apjától, és szemtanúja lesz egy brutális, felnőttek világához tartozó bűncselekménynek, amelyet képtelen igazán megérteni. A történtek után a kislány biztonságérzete megrendül, viselkedése egyre kiszámíthatatlanabbá és erőszakosabbá válik, miközben a maga gyermeki módján próbál értelmet adni annak, amit látott. Szülei kétségbeesetten igyekeznek megóvni őt a trauma teljes súlyától, de közben saját félelmeikkel, bűntudatukkal és tehetetlenségükkel is szembesülnek. A film Josephine nézőpontján keresztül mutatja meg, hogyan töri meg egyetlen pillanat egy család mindennapi életét, és milyen nehéz szavakat találni arra, amire egy gyereknek soha nem volna szabad választ keresnie.",
+"checked": true,
+"sources": {
+"CriticsTop10": 33,
+"Slant": null,
+"BBC Culture": 16,
+"Mark Kermode": 5,
+"Filmvilág blog": 9
+}
+},
+{
+"rank": 40,
+"title": "Elsinore",
+"score": 21.2,
+"plot": "Igaz történet egy tehetséges színészről, aki halálos betegen, humorral és méltósággal készül élete szerepére.",
+"original_title": "Elsinore",
+"directors": [
+"Simon Stone"
+],
+"writers": [
+"Stephen Beresford"
+],
+"cast": [
+{
+"as": "Ian Charleson",
+"name": "Andrew Scott"
+},
+{
+"as": "Margaret Johnson",
+"name": "Olivia Colman"
+},
+{
+"as": "Patsy",
+"name": "Billie Piper"
+},
+{
+"as": "Richard Eyre",
+"name": "Johnny Flynn"
+},
+{
+"as": "Georgie Randall",
+"name": "Luke Thompson"
+},
+{
+"as": "Derek Jarman",
+"name": "David Dawson"
+},
+{
+"as": "Sean",
+"name": "Matthew Beard"
+},
+{
+"as": "Nicholas",
+"name": "Joe Locke"
+}
+],
+"genres": [
+"Dráma"
+],
+"countries": [
+"IT",
+"GB",
+"US"
+],
+"runtime": 111,
+"release": "2026-11-20",
+"hu_release": "2027. jan. 14.",
+"tmdb_id": 1599230,
+"imdb_id": "tt37363222",
+"poster": "/kohUtEueIVyDXC30MaOdi36aAwn.jpg",
+"backdrop": "/AlUUcnCiPbZUcAKoiS7GyXN7y6Z.jpg",
+"overview": "Egy tehetséges színész igaz története, aki bátran, humorral és méltósággal néz szembe a halandóságával. Élete legnagyobb megpróbáltatását erővé és útmutatássá alakítja a környezete számára.",
+"checked": true,
+"sources": {
+"CriticsTop10": 43,
+"Consequence": 22,
+"AFI (Amerikai Filmintézet)": null,
+"BBC Culture": 4
+}
+},
+{
+"rank": 41,
+"title": "The History of Concrete",
+"score": 20.9,
+"plot": "John Wilson elvégez egy tanfolyamot a futószalagon gyártott szívmelengető filmekről, majd ugyanezzel a recepttel próbál eladni egy filmet a betonról.",
+"original_title": "The History of Concrete",
+"directors": [
+"John Wilson"
+],
+"writers": [
+"John Wilson"
+],
+"cast": [
+{
+"as": "Self",
+"name": "John Wilson"
+},
+{
+"as": "Self",
+"name": "Michael Imperioli"
+},
+{
+"as": "Self",
+"name": "Jack Macco"
+},
+{
+"as": "Self (uncredited)",
+"name": "Nathan Fielder"
+},
+{
+"as": "Self (uncredited)",
+"name": "Timothée Chalamet"
+},
+{
+"as": "Self (uncredited)",
+"name": "Josh Safdie"
+},
+{
+"as": "Self (uncredited)",
+"name": "Ronald Bronstein"
+},
+{
+"as": "Self (uncredited)",
+"name": "Tom Ford"
+}
+],
+"genres": [
+"Dokumentum",
+"Vígjáték"
+],
+"countries": [
+"US"
+],
+"runtime": 101,
+"release": "2026-09-18",
+"tmdb_id": 1596296,
+"imdb_id": "tt39150234",
+"poster": "/2GWR1g1VdUNnNpLh6XfAQ6LVfyd.jpg",
+"backdrop": "/8UN41ApS1BxhGLdU36IVfpQ6a4l.jpg",
+"overview": "Miután részt vesz egy workshopon arról, hogyan lehet Hallmark-filmet írni és eladni, John Wilson filmes ugyanezzel a recepttel próbál eladni egy dokumentumfilmet a betonról.",
+"checked": true,
+"sources": {
+"CriticsTop10": 34,
+"Slant": 18,
+"Time Out": 17,
+"Far Out": 10
+}
+},
+{
+"rank": 42,
+"title": "Fjord",
+"score": 20.8,
+"plot": "Egy mélyen vallásos román család Norvégiába költözik. Jól indul minden, míg fel nem merül a gyanú, hogy a szülők bántják a gyerekeiket.",
+"original_title": "Fjord",
+"directors": [
+"Cristian Mungiu"
+],
+"writers": [
+"Cristian Mungiu"
+],
+"cast": [
+{
+"as": "Mihai",
+"name": "Sebastian Stan"
+},
+{
+"as": "Lisbet",
+"name": "Renate Reinsve"
+},
+{
+"as": "Mia",
+"name": "Lisa Carlehed"
+},
+{
+"as": "Gunda",
+"name": "Ellen Dorrit Petersen"
+},
+{
+"as": "Frida",
+"name": "Lisa Loven Kongsli"
+},
+{
+"as": "Noora",
+"name": "Henrikke Lund Olsen"
+},
+{
+"as": "Elia",
+"name": "Vanessa Ceban"
+},
+{
+"as": "Attorney Jacobsen",
+"name": "Christian Rubeck"
+}
+],
+"genres": [
+"Dráma"
+],
+"countries": [
+"RO",
+"NO",
+"FR",
+"FI",
+"DK",
+"SE",
+"US"
+],
+"runtime": 147,
+"release": "2026-06-13",
+"hu_release": "2027. jan. 28.",
+"tmdb_id": 1401459,
+"imdb_id": "tt35410859",
+"poster": "/rIhqYAVPmMQaTCiBJI5o21KDFM2.jpg",
+"backdrop": "/rCYzSP07jCA1HuFvrwgaEAPHitT.jpg",
+"overview": "A katolikus, román származású Gheorghiu család egy norvég faluban, az anya szülőhelyén telepszik le. Gyorsan szoros kapcsolat alakul ki köztük és a szomszédban, az öböl mellett élő Halberg család között. Bár a két család teljesen eltérő háttérből érkezett, a gyerekeik hamar összebarátkoznak. Egészen addig, amíg fel nem merül a gyanú, hogy a Gheorghiu szülők bántalmazzák a saját gyermekeiket…",
+"checked": true,
+"sources": {
+"CriticsTop10": 43,
+"Mark Kermode": 7,
+"Cinematografo": null,
+"FilmTV (közösségi)": 5,
+"Filmvilág blog": 4
+}
+},
+{
+"rank": 43,
+"title": "Hope",
+"score": 20.7,
+"plot": "Egy eldugott koreai kikötővárosban lemészárolt állatok és ismeretlen lények nyomai tűnnek fel, a rendőrség pedig magára marad velük.",
+"title_hu": "Remény",
+"original_title": "호프",
+"directors": [
+"Na Hong-jin"
+],
+"writers": [
+"Na Hong-jin"
+],
+"cast": [
+{
+"as": "Go Bum-seok",
+"name": "Hwang Jung-min"
+},
+{
+"as": "Go Sung-ki",
+"name": "Zo In-sung"
+},
+{
+"as": "Lim Sung-ae",
+"name": "Hoyeon"
+},
+{
+"as": "J'aur",
+"name": "Alicia Vikander"
+},
+{
+"as": "Ma'veyyo",
+"name": "Michael Fassbender"
+},
+{
+"as": "Ai'dovor",
+"name": "Taylor Russell"
+},
+{
+"as": "Va'migere",
+"name": "Cameron Britton"
+},
+{
+"as": "Nak-yeon",
+"name": "Lee Sang-hee"
+}
+],
+"genres": [
+"Sci-Fi",
+"Rejtély",
+"Akció"
+],
+"countries": [
+"KR"
+],
+"runtime": 157,
+"release": "2026-07-15",
+"tmdb_id": 1058424,
+"imdb_id": "tt27369017",
+"poster": "/oM9EEEqZ2kgnWnwhWnOrczO1bQF.jpg",
+"backdrop": "/qqHFLg90IUSoTmSMpKOOW5RyqN3.jpg",
+"overview": "A Hope nevű eldugott kikötőváros határában szokatlan pusztítás nyomait fedezik fel a lakók. Hamarosan kiderül: a rombolásért és a lemészárolt háziállatokért nem ragadozók vagy emberek a felelősek, hanem eddig soha nem látott, rejtélyes lények. Bum-seok - a helyi rendőrörs parancsnoka - és társai próbálják kideríteni, honnan jönnek, miért pont ide és mik a szándékaik - miközben hol üldözőként, hol üldözöttként kénytelenek újra és újra megküzdeni velük. A helyzetet tovább nehezíti, hogy a rendőrök nagy részét az erdőtüzekhez irányították és a kommunikáció is megszakadt a külvilággal.",
+"checked": true,
+"sources": {
+"CriticsTop10": 62,
+"Cahiers du Cinéma": 9,
+"Les Inrockuptibles": 15,
+"Filmvilág blog": 14,
+"Pesti Nap": null
+}
+},
+{
+"rank": 44,
+"title": "Clarissa",
+"score": 20.7,
+"plot": "Virginia Woolf regénye mai Lagosban: Clarissa az esti fogadására készül, közben utoléri a múltja és egy megtört katona sorsa.",
+"original_title": "Clarissa",
+"directors": [
+"Chuko Esiri",
+"Arie Esiri"
+],
+"writers": [
+"Chuko Esiri"
+],
+"cast": [
+{
+"as": "Clarissa",
+"name": "Sophie Okonedo"
+},
+{
+"as": "Peter",
+"name": "David Oyelowo"
+},
+{
+"as": "Young Clarissa",
+"name": "India Amarteifio"
+},
+{
+"as": "Young Sally",
+"name": "Ayo Edebiri"
+},
+{
+"as": "Young Peter",
+"name": "Toheeb Jimoh"
+},
+{
+"as": "Sally",
+"name": "Nikki Amuka-Bird"
+},
+{
+"as": "Richard",
+"name": "Jude Akuwudike"
+},
+{
+"as": "Young Ugo",
+"name": "Kehinde Cardoso"
+}
+],
+"genres": [
+"Dráma"
+],
+"countries": [
+"US",
+"NG"
+],
+"runtime": 125,
+"release": "2026-12-18",
+"tmdb_id": 1630464,
+"imdb_id": "tt33335610",
+"poster": "/nQefxlLdKtbyG5BG4buMB4khvhL.jpg",
+"backdrop": "/3oJ8dw7suJJjLdUV9bG2eFMXKm5.jpg",
+"overview": "Egyetlen nap alatt követjük Lagosban Clarissát, aki előkelő estélyre készül otthonában, miközben a múltja egykori barátai és szerelmei képében utoléri. Közben Septimus, a fiatal katona a látott borzalmak emlékével küzd, és így a jelen és a múlt nézőpontjain át árnyalt kép rajzolódik ki a mai Nigériáról.",
+"checked": true,
+"sources": {
+"CriticsTop10": 37,
+"Den of Geek": 15,
+"Sight and Sound": 48,
+"Far Out": 44
+}
+},
+{
+"rank": 45,
+"title": "The Christophers",
+"score": 20.7,
+"plot": "Egy híres festő elhidegült gyerekei hamisítót bérelnek, hogy fejezze be apjuk félbehagyott képeit, és jó pénzért eladhassák őket.",
+"original_title": "The Christophers",
+"directors": [
+"Steven Soderbergh"
+],
+"writers": [
+"Ed Solomon"
+],
+"cast": [
+{
+"as": "Lori Butler",
+"name": "Michaela Coel"
+},
+{
+"as": "Julian Sklar",
+"name": "Ian McKellen"
+},
+{
+"as": "Sally Sklar",
+"name": "Jessica Gunning"
+},
+{
+"as": "Barnaby Sklar",
+"name": "James Corden"
+},
+{
+"as": "Owen Appleton",
+"name": "Ferdy Roberts"
+},
+{
+"as": "Esme",
+"name": "Tilly Botsford"
+},
+{
+"as": "Lori's Flatmate #1",
+"name": "Lucy McCormick"
+},
+{
+"as": "Lori's Flatmate #2",
+"name": "Le Fil"
+}
+],
+"genres": [
+"Dráma",
+"Vígjáték"
+],
+"countries": [
+"GB",
+"US"
+],
+"runtime": 100,
+"release": "2026-03-30",
+"tmdb_id": 1400357,
+"imdb_id": "tt34966562",
+"poster": "/s6oUrGMNl8hVh7fn0O8oF2rHwrM.jpg",
+"backdrop": "/saEkWul1fGNixEug2w6RtOmTws2.jpg",
+"overview": "Egy híres művész elhidegült gyermekei felbérelnek egy hamisítót, hogy fejezze be a művész elkezdett műveit, hogy eladhassák őket.",
+"checked": true,
+"sources": {
+"CriticsTop10": 47,
+"Slant": null,
+"Sight and Sound": 45,
+"The Guardian": 37
+}
+},
+{
+"rank": 46,
+"title": "The Further Mis-Adventures of Cliff Booth",
+"score": 20.5,
+"plot": "Cliff Booth 1977-ben Los Angelesben kaszkadőrködik, és közben furcsa, veszélyes szívességeket vállal.",
+"title_hu": "Cliff Booth újabb zűrös kalandjai",
+"original_title": "THE FURTHER MIS-ADVENTURES OF CLIFF BOOTH",
+"directors": [
+"David Fincher"
+],
+"writers": [
+"Quentin Tarantino"
+],
+"cast": [
+{
+"as": "Cliff Booth",
+"name": "Brad Pitt"
+},
+{
+"as": "Karen Crosby",
+"name": "Elizabeth Debicki"
+},
+{
+"as": "Charlie Peters",
+"name": "Scott Caan"
+},
+{
+"as": "Hot Rod Harrison",
+"name": "Yahya Abdul-Mateen II"
+},
+{
+"as": "Toni Becka",
+"name": "Carla Gugino"
+},
+{
+"as": "Gus Booth",
+"name": "Peter Weller"
+},
+{
+"as": "Eddie Verdusco",
+"name": "Matt Groove"
+},
+{
+"as": "Fernando Verdusco",
+"name": "JB Tadena"
+}
+],
+"genres": [
+"Vígjáték",
+"Dráma",
+"Bűnügyi"
+],
+"countries": [
+"US"
+],
+"runtime": 143,
+"release": "2026-11-24",
+"tmdb_id": 1457866,
+"imdb_id": "tt36408401",
+"poster": "/8AItksXo9UAfqUeMDtRUJu2HQIo.jpg",
+"backdrop": "/mvq0BxiAkkoYo1lLJ5rS6rssqll.jpg",
+"overview": "Cliff alkalmi kaszkadőrként furcsa munkákat vállal és veszélyes szívességeket tesz az 1977-es Los Angelesben.",
+"checked": true,
+"sources": {
+"CriticsTop10": 50,
+"Slant": 14,
+"AFI (Amerikai Filmintézet)": null,
+"Critikat": 13
+}
+},
+{
+"rank": 47,
+"title": "I Love Boosters",
+"score": 20.3,
+"plot": "Egy profi bolti tolvajokból álló csapat egy kegyetlen divatmágnást vesz célba.",
+"original_title": "I Love Boosters",
+"directors": [
+"Boots Riley"
+],
+"writers": [
+"Boots Riley"
+],
+"cast": [
+{
+"as": "Corvette",
+"name": "Keke Palmer"
+},
+{
+"as": "Sade",
+"name": "Naomi Ackie"
+},
+{
+"as": "Mariah",
+"name": "Taylour Paige"
+},
+{
+"as": "Jianhu",
+"name": "Poppy Liu"
+},
+{
+"as": "Violeta",
+"name": "Eiza González"
+},
+{
+"as": "Pinky Ring Guy",
+"name": "LaKeith Stanfield"
+},
+{
+"as": "Grayson",
+"name": "Will Poulter"
+},
+{
+"as": "Dr. Jack",
+"name": "Don Cheadle"
+}
+],
+"genres": [
+"Vígjáték",
+"Sci-Fi",
+"Bűnügyi"
+],
+"countries": [
+"US"
+],
+"runtime": 113,
+"release": "2026-05-21",
+"tmdb_id": 1227877,
+"imdb_id": "tt30827810",
+"poster": "/4pNKIUFy7tkZiBx0rnSmG9ysRy.jpg",
+"backdrop": "/2fuXHiUrCMp100jC6e4k2H222Jn.jpg",
+"overview": "Egy csoport bolti tolvaj célba vesz egy gyilkos divatmágnást.",
+"checked": true,
+"sources": {
+"CriticsTop10": 43,
+"Consequence": 13,
+"Sight and Sound": 46
+}
+},
+{
+"rank": 48,
+"title": "Maddie's Secret",
+"score": 20.2,
+"plot": "Egy sikeres ételinfluenszer étkezési zavart titkol, miközben a hírnevét, a barátságait és a múltját próbálja egyben tartani.",
+"original_title": "Maddie's Secret",
+"directors": [
+"John Early"
+],
+"writers": [
+"John Early"
+],
+"cast": [
+{
+"as": "Maddie Ralph",
+"name": "John Early"
+},
+{
+"as": "Deena",
+"name": "Kate Berlant"
+},
+{
+"as": "Jake",
+"name": "Eric Rahill"
+},
+{
+"as": "Beverlee Ralph",
+"name": "Kristen Johnston"
+},
+{
+"as": "Emily",
+"name": "Claudia O'Doherty"
+},
+{
+"as": "Zach",
+"name": "Conner O'Malley"
+},
+{
+"as": "Julie",
+"name": "Vanessa Bayer"
+},
+{
+"as": "Dr. Kronenfeld",
+"name": "Chris Bauer"
+}
+],
+"genres": [
+"Vígjáték",
+"Dráma"
+],
+"countries": [
+"US"
+],
+"runtime": 100,
+"release": "2026-06-19",
+"tmdb_id": 1517868,
+"imdb_id": "tt37675037",
+"poster": "/vADal7sH7E9xFr4w2k4V3EPSzF6.jpg",
+"backdrop": "/39RIvioR4KJWMnzjjZGUWOoQxzv.jpg",
+"overview": "Egy étel-influencer titokban bulímiával küzd, miközben megpróbálja egyensúlyba hozni az online hírnevet, a szoros barátságokat és a fájdalmas múltját.",
+"checked": true,
+"sources": {
+"CriticsTop10": 23,
+"Slant": null,
+"Time Out": 47
+}
+},
+{
+"rank": 49,
+"title": "Your Mother Your Mother Your Mother",
+"score": 20.0,
+"plot": "Egy mélyen vallásos houstoni bérgyilkos a felesége halála után a családját védi, miközben szorul körülötte a hurok, és a hite is meginog.",
+"original_title": "Your Mother Your Mother Your Mother",
+"directors": [
+"Bassam Tariq"
+],
+"writers": [
+"Bassam Tariq"
+],
+"cast": [
+{
+"as": "Latif",
+"name": "Mahershala Ali"
+},
+{
+"as": "Pastor Hwan",
+"name": "John Cho"
+},
+{
+"as": "Abdul Malik",
+"name": "Giancarlo Esposito"
+},
+{
+"as": "Hatty",
+"name": "Abubakr Ali"
+},
+{
+"as": "Mike Mahmoudi",
+"name": "Laith Nakli"
+},
+{
+"as": "Fatiha",
+"name": "Adia"
+},
+{
+"as": "Qadir",
+"name": "Jahleel Kamara"
+},
+{
+"as": "Fugazi",
+"name": "Tiffany Boone"
+}
+],
+"genres": [
+"Bűnügyi",
+"Thriller",
+"Akció",
+"Dráma"
+],
+"countries": [
+"US",
+"GB"
+],
+"runtime": 112,
+"release": "2026-09-25",
+"tmdb_id": 1437396,
+"imdb_id": "tt35856037",
+"poster": "/58g3PjU11nBszOWc836lC8t2Mzi.jpg",
+"backdrop": "/45Mbs6dmn2W0hvuyxXPDkKREHpP.jpg",
+"overview": "Egy mélyen vallásos bérgyilkos Houstonban a családját próbálja megvédeni felesége halála után, miközben egyre közelebb kerülek hozzá az üldözői, és saját hite is veszélyesen meginog.",
+"checked": true,
+"sources": {
+"CriticsTop10": 35,
+"Slant": null,
+"Little White Lies": 9,
+"Far Out": 25
+}
+},
+{
+"rank": 50,
+"title": "Behemoth!",
+"score": 19.9,
+"plot": "Egy ünnepelt csellista húsz év után hazatér Los Angelesbe, és olyan helyzetekbe sodródik, amelyek új embert faragnak belőle.",
+"original_title": "Behemoth!",
+"directors": [
+"Tony Gilroy"
+],
+"writers": [
+"Tony Gilroy"
+],
+"cast": [
+{
+"as": "Alex Serian",
+"name": "Pedro Pascal"
+},
+{
+"as": "Carol Spedding",
+"name": "Olivia Wilde"
+},
+{
+"as": "Nadia Hynes",
+"name": "Eva Victor"
+},
+{
+"as": "Andy Serian",
+"name": "Will Arnett"
+},
+{
+"as": "Bobby Royster",
+"name": "Erik Griffin"
+},
+{
+"as": "Bronte",
+"name": "Kaya Ralls"
+},
+{
+"as": "Viviana Glenn",
+"name": "Alexa Swinton"
+},
+{
+"as": "Ginnie Serian",
+"name": "JoBeth Williams"
+}
+],
+"genres": [
+"Zenei",
+"Dráma"
+],
+"countries": [
+"US"
+],
+"runtime": 127,
+"release": "2026-12-02",
+"tmdb_id": 1452168,
+"imdb_id": "tt36415529",
+"poster": "/9HJHV7M4IPzztsVcX4xkFuA90bF.jpg",
+"backdrop": "/b3YTMlknqSqJVV7I45kIQNVzErs.jpg",
+"overview": "A tehetséges csellista, Alex Serian húsz év távollét után tér vissza szülővárosába, Los Angelesbe. Életét a zene egy mindent magával ragadó, szüntelenül áradó folyamként szelte át mindig is, és most olyan kalandok felé sodorja, amik örökre megváltoztatják őt.",
+"checked": true,
+"sources": {
+"CriticsTop10": 51,
+"Slant": null,
+"Consequence": 16,
+"Den of Geek": 18,
+"Pesti Nap": null
+}
+},
+{
+"rank": 51,
+"title": "Is God Is",
+"score": 19.6,
+"plot": "Két égési sebeket viselő ikertestvér a haldokló anyjuk kérésére elindul, hogy leszámoljon a bántalmazó apjukkal.",
+"title_hu": "Isten akarata",
+"original_title": "Is God Is",
+"directors": [
+"Aleshea Harris"
+],
+"writers": [
+"Aleshea Harris"
+],
+"cast": [
+{
+"as": "Racine",
+"name": "Kara Young"
+},
+{
+"as": "Anaia",
+"name": "Mallori Johnson"
+},
+{
+"as": "Ruby",
+"name": "Vivica A. Fox"
+},
+{
+"as": "Man",
+"name": "Sterling K. Brown"
+},
+{
+"as": "Angie",
+"name": "Janelle Monáe"
+},
+{
+"as": "Chuck Hall",
+"name": "Mykelti Williamson"
+},
+{
+"as": "Divine",
+"name": "Erika Alexander"
+},
+{
+"as": "Scotch",
+"name": "Xavier Mills"
+}
+],
+"genres": [
+"Thriller",
+"Dráma"
+],
+"countries": [
+"US"
+],
+"runtime": 100,
+"release": "2026-05-14",
+"tmdb_id": 1380316,
+"imdb_id": "tt34379307",
+"poster": "/jqdAKiZnTzkW2rxZqLw2VcQCuM2.jpg",
+"backdrop": "/6AS9zVu3rUs7dj4N2ZNnKjI8YZ1.jpg",
+"overview": "A súlyos égési sebhelyekkel küzdő ikertestvéreket ágyhoz kötött anyjuk arra utasítja, hogy öljék meg bántalmazó apjukat, aki a sebeket okozta. El kell dönteniük, hogy bosszút akarnak-e állni vagy kegyelmet gyakorolni.",
+"checked": true,
+"sources": {
+"CriticsTop10": 42,
+"Consequence": 19,
+"Den of Geek": 20,
+"The Guardian": 36,
+"Far Out": 35
+}
+},
+{
+"rank": 52,
+"title": "I See Buildings Fall Like Lightning",
+"score": 19.5,
+"plot": "Öt birminghami gyerekkori barát harmincéves lett, és mindegyikük azt nézi, ahogy az elképzelt élete csendben kicsúszik a kezéből.",
+"original_title": "I See Buildings Fall Like Lightning",
+"directors": [
+"Clio Barnard"
+],
+"writers": [
+"Enda Walsh"
+],
+"cast": [
+{
+"as": "Patrick",
+"name": "Anthony Boyle"
+},
+{
+"as": "Shiv",
+"name": "Lola Petticrew"
+},
+{
+"as": "Rian",
+"name": "Joe Cole"
+},
+{
+"as": "Conor",
+"name": "Daryl McCormack"
+},
+{
+"as": "Oli",
+"name": "Jay Lycurgo"
+},
+{
+"as": "Emma",
+"name": "Millie Brady"
+},
+{
+"as": "Sophie",
+"name": "Lucie Shorthouse"
+},
+{
+"as": "Marcus",
+"name": "James Eeles"
+}
+],
+"genres": [
+"Dráma"
+],
+"countries": [
+"GB",
+"US"
+],
+"runtime": 109,
+"release": "2026-12-04",
+"tmdb_id": 1455247,
+"imdb_id": "tt38991615",
+"poster": "/jBPmzJX3Q2KMpwD4wUdBij0dDow.jpg",
+"backdrop": "/hpeJZsjwcySRYOxveHZlETVBwE3.jpg",
+"overview": "Patrick, Shiv, Rian, Oli és Conor gyerekkori barátok, akik együtt játszottak, együtt lógtak az iskolából, és közösen álmodtak a jövőjükről. Most harmincévesek, és az elképzelt élet csendben kicsúszik a kezükből.",
+"checked": true,
+"sources": {
+"Sight and Sound": 25,
+"Time Out": 8,
+"Little White Lies": 18,
+"Far Out": 36,
+"Mark Kermode": 3,
+"The Skinny": 15
+}
+},
+{
+"rank": 53,
+"title": "I Play Rocky",
+"score": 17.9,
+"plot": "Sylvester Stallone ismeretlen színészként ír egy forgatókönyvet, és minden pénzt visszautasít, ha nem ő játszhatja Rockyt.",
+"title_hu": "Én játszom Rockyt",
+"original_title": "I Play Rocky",
+"directors": [
+"Peter Farrelly"
+],
+"writers": [
+"Peter Gamble"
+],
+"cast": [
+{
+"as": "Sylvester Stallone",
+"name": "Anthony Ippolito"
+},
+{
+"as": "Sasha Czack",
+"name": "AnnaSophia Robb"
+},
+{
+"as": "Irwin Winkler",
+"name": "P.J. Byrne"
+},
+{
+"as": "Robert Chartoff",
+"name": "Toby Kebbell"
+},
+{
+"as": "John Avildsen",
+"name": "Jay Duplass"
+},
+{
+"as": "Sandy Maddox",
+"name": "Tracy Letts"
+},
+{
+"as": "Frank Stallone Sr.",
+"name": "Matt Dillon"
+},
+{
+"as": "Carl Weathers",
+"name": "Stephan James"
+}
+],
+"genres": [
+"Dráma",
+"Történelmi"
+],
+"countries": [
+"US",
+"AU"
+],
+"runtime": 128,
+"release": "2026-11-06",
+"tmdb_id": 1286656,
+"imdb_id": "tt11995650",
+"poster": "/xe84TJqMXu3ZEPB247ydPk1zLxa.jpg",
+"backdrop": "/1lnnjBCRLZzKRhQipK5zm61YkPe.jpg",
+"overview": "Szinte hihetetlen igaz történet egy ismeretlen színészről, aki szentül hitte, hogy a feladata nem merül ki a Rocky megírásában – arra rendeltetett, hogy ő maga legyen Rocky Balboa. Fáradhatatlanul utasítva vissza minden ajánlatot, ami ettől eltér, Sylvester Stallone mindenét egy lapra (magára) teszi fel, és kitart a végsőkig a főszerep eljátszásáért, hiába tűnik lehetetlennek a dolog. Állhatatossága az egyik legismertebb történet a győzelmet arató esélytelenről, melynek eredménye az egyik legismertebb film a győzelmet arató esélytelenről.",
+"checked": true,
+"sources": {
+"CriticsTop10": 49,
+"AFI (Amerikai Filmintézet)": null,
+"Far Out": 46,
+"Pesti Nap": null
+}
+},
+{
+"rank": 54,
+"title": "The Sheep Detectives",
+"score": 17.5,
+"plot": "Egy juhász esténként krimiket olvas fel a nyájának. Amikor holtan találják, a birkák maguk kezdenek nyomozni.",
+"title_hu": "Birkakrimi",
+"original_title": "The Sheep Detectives",
+"directors": [
+"Kyle Balda"
+],
+"writers": [
+"Craig Mazin"
+],
+"cast": [
+{
+"as": "George Hardy",
+"name": "Hugh Jackman"
+},
+{
+"as": "Officer Tim Derry",
+"name": "Nicholas Braun"
+},
+{
+"as": "Elliot Matthews",
+"name": "Nicholas Galitzine"
+},
+{
+"as": "Rebecca Hampstead",
+"name": "Molly Gordon"
+},
+{
+"as": "Lily (voice)",
+"name": "Julia Louis-Dreyfus"
+},
+{
+"as": "Sebastian (voice)",
+"name": "Bryan Cranston"
+},
+{
+"as": "Mopple (voice)",
+"name": "Chris O'Dowd"
+},
+{
+"as": "Cloud (voice)",
+"name": "Regina Hall"
+}
+],
+"genres": [
+"Vígjáték",
+"Rejtély",
+"Családi"
+],
+"countries": [
+"US",
+"GB"
+],
+"runtime": 109,
+"release": "2026-04-30",
+"tmdb_id": 1301421,
+"imdb_id": "tt32565993",
+"poster": "/9iBrvdvHV4EmtqtvDCJKX1Asv9Y.jpg",
+"backdrop": "/g6uEVedSBXsZ3QuXKP4WDCeSsOy.jpg",
+"overview": "Egy pásztor minden este hangosan felolvas egy bűnügyi történetet, azt színlelve, hogy a juhai megértik azt. Amikor holtan találják, a birkák azonnal ráébrednek, hogy gyilkosság történt és úgy gondolják, mindent tudnak arról, hogyan kell nekilátni a rejtély megoldásának.",
+"checked": true,
+"sources": {
+"CriticsTop10": 60,
+"Consequence": 8,
+"Den of Geek": 19,
+"The Guardian": 44,
+"BBC Culture": 20
+}
+},
+{
+"rank": 55,
+"title": "Godzilla Minus Zero",
+"score": 17.5,
+"plot": "A háború utáni Japán alig gyógyul, amikor Godzilla újra lecsap, és a túlélőknek megint szembe kell nézniük vele.",
+"original_title": "ゴジラ-0.0",
+"directors": [
+"Takashi Yamazaki"
+],
+"writers": [
+"Takashi Yamazaki"
+],
+"cast": [
+{
+"as": "Kōichi Shikishima",
+"name": "Ryunosuke Kamiki"
+},
+{
+"as": "Noriko Shikishima",
+"name": "Minami Hamabe"
+},
+{
+"as": "Kenji Noda",
+"name": "Hidetaka Yoshioka"
+},
+{
+"as": "Kanji Murakami",
+"name": "Min Tanaka"
+},
+{
+"as": "Makoto Aoyama",
+"name": "Masami Nagasawa"
+},
+{
+"as": "Shiro Mizushima",
+"name": "Yuki Yamada"
+},
+{
+"as": "Seiji Akitsu",
+"name": "Kuranosuke Sasaki"
+},
+{
+"as": "Sumiko Ōta",
+"name": "Sakura Ando"
+}
+],
+"genres": [
+"Sci-Fi",
+"Horror",
+"Akció"
+],
+"countries": [
+"JP"
+],
+"runtime": 135,
+"release": "2026-11-03",
+"tmdb_id": 1381071,
+"imdb_id": "tt34384661",
+"poster": "/jAnvCNteeMqvgG3moyBF20fIdn1.jpg",
+"backdrop": "/rV6aarXKIRU5Nk5RfJdbrOLw05a.jpg",
+"overview": "A háború utáni Japán romjai között a múlt sebei tovább gyógyulnak, amikor ismét felbukkan a pusztító Godzilla, és az embereknek ezúttal is szembe kell nézniük a túlélés, a gyász és az újjáépítés könyörtelen próbájával, miközben egy maroknyi túlélőnek mindent felül kell vizsgálnia, amit a reményről és az önfeláldozásról gondolt.",
+"checked": true,
+"sources": {
+"CriticsTop10": 56,
+"Consequence": 12,
+"Den of Geek": 7,
+"The Guardian": 34,
+"FilmTV (közösségi)": 15
+}
+},
+{
+"rank": 56,
+"title": "The Unknown",
+"score": 17.4,
+"plot": "Párizsban két ember azt gyanítja, hogy valaki vagy valami a szex révén vándorol egyik testből a másikba, és ők is az áldozatai.",
+"original_title": "L'Inconnue",
+"directors": [
+"Arthur Harari"
+],
+"writers": [
+"Arthur Harari",
+"Vincent Poymiro",
+"Lucas Harari"
+],
+"cast": [
+{
+"as": "Eva Helsinger / David Zimmerman",
+"name": "Léa Seydoux"
+},
+{
+"as": "David Zimmerman / Malia",
+"name": "Niels Schneider"
+},
+{
+"as": "Gabi Zimmerman",
+"name": "Valérie Dréville"
+},
+{
+"as": "Malia",
+"name": "Lilith Grasmug"
+},
+{
+"as": "Malia's Father",
+"name": "Radu Jude"
+},
+{
+"as": "Alice",
+"name": "Shanti Masud"
+},
+{
+"as": "Chris Caro",
+"name": "Jonathan Turnbull"
+},
+{
+"as": "Sophie Caro",
+"name": "Victoire du Bois"
+}
+],
+"genres": [
+"Dráma",
+"Thriller",
+"Fantasy"
+],
+"countries": [
+"FR",
+"IT"
+],
+"runtime": 135,
+"release": "2026-08-26",
+"tmdb_id": 1182935,
+"imdb_id": "tt32359586",
+"poster": "/y2T0tVfF0AHGYo2Bw3C5CkhlS5Y.jpg",
+"backdrop": "/hHP8fvXcTSULxsONiXp2fqxYUpY.jpg",
+"overview": "Párizsban két ember, akik külön-külön életüket megváltoztató szexuális élményen estek át, találkozik, és arra gyanakszik, hogy egy valaki vagy valami zsákmányul ejtette őket, aki a szex révén költözik egyik testből a másikba.",
+"checked": true,
+"sources": {
+"Sight and Sound": 28,
+"Cahiers du Cinéma": 8,
+"Les Inrockuptibles": 2,
+"Filmvilág blog": 6
+}
+},
+{
+"rank": 57,
+"title": "Mouse",
+"score": 17.1,
+"plot": "Egy visszahúzódó gimnazista lány nyara egy váratlan gyásszal kezdődik, amelyből lassan új, meglepő kapcsolatok nőnek ki.",
+"original_title": "Mouse",
+"directors": [
+"Alex Thompson",
+"Kelly O'Sullivan"
+],
+"writers": [
+"Kelly O'Sullivan"
+],
+"cast": [
+{
+"as": "Helen Bell",
+"name": "Sophie Okonedo"
+},
+{
+"as": "Minnie Dunn",
+"name": "Katherine Mallen Kupferer"
+},
+{
+"as": "Callie Bell",
+"name": "Chloe Coleman"
+},
+{
+"as": "Mr. Murdaugh",
+"name": "David Hyde Pierce"
+},
+{
+"as": "Barbara Dunn",
+"name": "Tara Mallen"
+},
+{
+"as": "Kat",
+"name": "Iman Vellani"
+},
+{
+"as": "Brad Hugg",
+"name": "Beck Nolan"
+},
+{
+"as": "Brandi Combs",
+"name": "Addisyn Grace Cain"
+}
+],
+"genres": [
+"Dráma",
+"Vígjáték"
+],
+"countries": [
+"US"
+],
+"runtime": 121,
+"release": "2026-11-06",
+"tmdb_id": 1241052,
+"imdb_id": "tt13652154",
+"poster": "/1tbzK7hRU0ZBGfausD5xEZHp9ju.jpg",
+"backdrop": "/uzDm9yII1ex9ChMh5bydUKkqIa0.jpg",
+"overview": "Egy visszahúzódó gimnazista lánc élete a nyár elején váratlanul felborul, és miközben a gyász nehéz, törékeny, olykor mulatságos szakaszain megy át, váratlan kötelékek szövődnek körülötte.",
+"checked": true,
+"sources": {
+"CriticsTop10": 38,
+"Slant": 23,
+"Far Out": 24
+}
+},
+{
+"rank": 58,
+"title": "The Beloved",
+"score": 16.6,
+"plot": "Egy ünnepelt, de sötét múltú rendező szerepet ad a színésznő lányának, a közös forgatás pedig feltépi a régi sebeket.",
+"original_title": "El ser querido",
+"directors": [
+"Rodrigo Sorogoyen"
+],
+"writers": [
+"Isabel Peña",
+"Rodrigo Sorogoyen"
+],
+"cast": [
+{
+"as": "Esteban Martínez",
+"name": "Javier Bardem"
+},
+{
+"as": "Emilia",
+"name": "Victoria Luengo"
+},
+{
+"as": "Bárbara",
+"name": "Melina Matthews"
+},
+{
+"as": "Malena",
+"name": "Malena Villa"
+},
+{
+"as": "Bilal",
+"name": "Mourad Ouani"
+},
+{
+"as": "Pepa",
+"name": "Pepa Gracia"
+},
+{
+"as": "Raúl",
+"name": "Raúl Prieto"
+},
+{
+"as": "Pablo",
+"name": "Pablo Gómez-Pando"
+}
+],
+"genres": [
+"Dráma"
+],
+"countries": [
+"ES",
+"FR"
+],
+"runtime": 136,
+"release": "2026-05-16",
+"tmdb_id": 1074074,
+"imdb_id": "tt33451014",
+"poster": "/LdKLipXCdKHNXxUxn8l7UTdnXJ.jpg",
+"backdrop": "/cOVksdufHNF6OHuH7D3yBSxSBbL.jpg",
+"overview": "Esteban Martínez elismert filmrendező, akit filmjei és erőszakkal, kicsapongással teli múltja tett legendává. Új filmjében szerepet ajánl lányának, Emiliának, azzal az ürüggyel, hogy segít a megrekedt színészkarrierjén, ám a közös forgatás újra felszakítja a be nem gyógyult sebeket.",
+"checked": true,
+"sources": {
+"Sight and Sound": 35,
+"Cineforum": 2,
+"MYmovies": 3,
+"FilmTV (közösségi)": 1,
+"Filmvilág blog": 2
+}
+},
+{
+"rank": 59,
+"title": "Miroirs No. 3",
+"score": 15.5,
+"plot": "Egy zongorista lány túléli a balesetet, amelyben a barátja meghal, és egy idegen család fogadja be. Idővel gyanús lesz neki a kedvességük.",
+"original_title": "Miroirs No. 3",
+"directors": [
+"Christian Petzold"
+],
+"writers": [
+"Christian Petzold"
+],
+"cast": [
+{
+"as": "Laura",
+"name": "Paula Beer"
+},
+{
+"as": "Betty",
+"name": "Barbara Auer"
+},
+{
+"as": "Richard",
+"name": "Matthias Brandt"
+},
+{
+"as": "Max",
+"name": "Enno Trebs"
+},
+{
+"as": "Jakob",
+"name": "Philip Froissant"
+},
+{
+"as": "Debbi",
+"name": "Victoire Laly"
+},
+{
+"as": "Roger",
+"name": "Marcel Heupermann"
+},
+{
+"as": "Emergency Physician",
+"name": "Hendrik Heutmann"
+}
+],
+"genres": [
+"Dráma",
+"Rejtély"
+],
+"countries": [
+"DE"
+],
+"runtime": 86,
+"release": "2025-08-27",
+"tmdb_id": 1178602,
+"imdb_id": "tt32247943",
+"poster": "/mFJgt1wZ38PfzXY93NLvvQ3K138.jpg",
+"backdrop": "/sBmk1aaiepcBfC3l5NpEsdEoawP.jpg",
+"overview": "Egy autóbaleset megöli Laura, a zongorahallgató barátját, őt pedig Betty veszi magához, aki szemtanúja volt a balesetnek. A család körében Laura vigaszt talál, de idővel kezdi megkérdőjelezni a szándékaikat.",
+"checked": true,
+"sources": {
+"CriticsTop10": 46,
+"Slant": null,
+"The Guardian": 41
+}
+},
+{
+"rank": 60,
+"title": "Rose",
+"score": 15.4,
+"plot": "A 17. században egy nő férfiként harcolta végig a háborút, és férfiként akar letelepedni egy szigorú falusi közösségben.",
+"original_title": "Rose",
+"directors": [
+"Markus Schleinzer"
+],
+"writers": [
+"Markus Schleinzer",
+"Alexander Brom"
+],
+"cast": [
+{
+"as": "Rose",
+"name": "Sandra Hüller"
+},
+{
+"as": "Suzanna",
+"name": "Caro Braun"
+},
+{
+"as": "The Narrator (voice)",
+"name": "Marisa Growaldt"
+},
+{
+"as": "The Bailiff",
+"name": "Robert Gwisdek"
+},
+{
+"as": "The Large-Scale Farmer",
+"name": "Godehard Giese"
+},
+{
+"as": "His Wife",
+"name": "Maria Dragus"
+},
+{
+"as": "His Deceased Wife",
+"name": "Larisa Faber"
+},
+{
+"as": "His Daughter",
+"name": "Annalisa Hohl"
+}
+],
+"genres": [
+"Dráma"
+],
+"countries": [
+"AT",
+"DE"
+],
+"runtime": 94,
+"release": "2026-04-17",
+"tmdb_id": 1176962,
+"imdb_id": "tt25399154",
+"poster": "/flnb7COkqD4dZNZiCacNkai22vz.jpg",
+"backdrop": "/1KUzZMCBOtInUFoGUEJJsQyQKVi.jpg",
+"overview": "A 17. század elején járunk. Rose férfiként harcolt a háborúban, és a békés hátországba visszatérve is férfiként szeretné folytatni életét. A brabanti csatatér poklából hazatérve mindössze egyetlen vágya van: hogy mindenáron jó polgár lehessen, és a közösség hasznos tagjaként éljen. A társadalmi normák és a személyes identitás közötti feszültség azonban egyre élesebben rajzolódik ki, miközben Rose megpróbál beilleszkedni egy olyan világba, amely merev szabályok szerint működik, és kevéssé tűri az eltérést.",
+"checked": true,
+"sources": {
+"CriticsTop10": 67,
+"Sight and Sound": 50,
+"The Guardian": 20,
+"Far Out": 40
+}
+},
+{
+"rank": 61,
+"title": "Dao",
+"score": 15.0,
+"plot": "Egy franciaországi esküvő és egy bissau-guineai megemlékezés fonódik össze egy szétszóródott család történetében.",
+"original_title": "Dao",
+"directors": [
+"Alain Gomis"
+],
+"writers": [
+"Alain Gomis"
+],
+"cast": [
+{
+"as": "Gloria",
+"name": "Katy Correa"
+},
+{
+"as": "Nour",
+"name": "D’Johé Kouadio"
+},
+{
+"as": "Slimane",
+"name": "Samir Guesmi"
+},
+{
+"as": "James",
+"name": "Mike Etienne"
+},
+{
+"as": "Pierre",
+"name": "Nicolas Gomis"
+},
+{
+"as": "Jean",
+"name": "Fara Baco Gomis"
+},
+{
+"as": "Diminga",
+"name": "Poundo Gomis"
+},
+{
+"as": "",
+"name": "Thomas Ngijol"
+}
+],
+"genres": [
+"Dráma"
+],
+"countries": [
+"FR",
+"GW",
+"SN"
+],
+"runtime": 184,
+"release": "2026-04-29",
+"tmdb_id": 1135582,
+"imdb_id": "tt32358921",
+"poster": "/4wiscRFdQwiWhdOEK9mwCbccdgc.jpg",
+"backdrop": "/1bcX2146IaCIMwfrBUUymaUo1Km.jpg",
+"overview": "Egy család egy olyan örökség szálait szövi tovább, amely világok között utazik, tele örömmel és fájdalommal, emlékezettel és átadással. Egy franciaországi esküvő és egy bissau-guineai megemlékezés két ünnepe a testeken és az időn át fonódik össze, és újjászületéshez vezet.",
+"checked": true,
+"sources": {
+"Sight and Sound": 24,
+"Cahiers du Cinéma": 2,
+"Les Inrockuptibles": 6
+}
+},
+{
+"rank": 62,
+"title": "Castration Movie Chapter iii",
+"score": 14.9,
+"plot": "Izzy mindent megtesz, hogy megakadályozza a párja nemi átmenetét. Louise Weard epizodikus underground sorozatának harmadik fejezete.",
+"original_title": "Castration Movie Chapter iii. Junior Ghosts—Premorphic Drift; a fragmentary passage",
+"directors": [
+"Louise Weard"
+],
+"cast": [
+{
+"as": "Trent/Tiffany",
+"name": "Henri Gillespi"
+},
+{
+"as": "Izzy",
+"name": "Avalon Fast"
+},
+{
+"as": "Thomasin",
+"name": "Dionne Copland"
+},
+{
+"as": "Michaela",
+"name": "Louise Weard"
+},
+{
+"as": "Tweedle",
+"name": "Sepi Mashiahof"
+},
+{
+"as": "Kane",
+"name": "Jane Schoenbrun"
+},
+{
+"as": "Born Angels Survivor",
+"name": "Carley Aggromito"
+},
+{
+"as": "Born Angels Victim",
+"name": "Rebecca Chalon"
+}
+],
+"genres": [
+"Vígjáték",
+"Dráma"
+],
+"countries": [
+"CA"
+],
+"runtime": 127,
+"release": "2026-08-28",
+"tmdb_id": 1636410,
+"imdb_id": "tt40123429",
+"poster": "/yrtTSMW3qP84MEMQiYI8GJkTOAE.jpg",
+"backdrop": "/3n1YILG3Dlz8RkwrpntCfHDvHwM.jpg",
+"overview": "Izzy minden erejével azon van, hogy megakadályozza párját az átalakulásban.",
+"checked": true,
+"sources": {
+"CriticsTop10": 64,
+"Sight and Sound": 34,
+"Far Out": 43
+}
+},
+{
+"rank": 63,
+"title": "My Undesirable Friends: Part II – Exile",
+"score": 14.4,
+"plot": "Orosz független újságírók az ukrajnai invázió után emigrációba kényszerülnek, és szétszórva próbálják folytatni a munkájukat.",
+"original_title": "My Undesirable Friends: Part II - Exile",
+"directors": [
+"Julia Loktev"
+],
+"writers": [
+"Julia Loktev"
+],
+"cast": [
+{
+"as": "Self",
+"name": "Anna Nemzer"
+},
+{
+"as": "Self",
+"name": "Valeria Ratnikova"
+},
+{
+"as": "Self",
+"name": "Ksenia Mironova"
+},
+{
+"as": "Self",
+"name": "Alesya Marokhovskaya"
+},
+{
+"as": "Self",
+"name": "Irina Dolinina"
+},
+{
+"as": "Self",
+"name": "Peter Ruzavin"
+},
+{
+"as": "Self",
+"name": "Nataliya Gumenyuk"
+},
+{
+"as": "Self",
+"name": "Elena Kostyuchenko"
+}
+],
+"genres": [
+"Dokumentum"
+],
+"countries": [
+"US"
+],
+"runtime": 355,
+"release": "2026-10-09",
+"tmdb_id": 1594307,
+"imdb_id": "tt39317981",
+"poster": "/zt2bViOzNGvq4C8al6ub7x87433.jpg",
+"backdrop": "/5ZYB2wWVfQmSvpxY43bnPYNB0Lj.jpg",
+"overview": "Orosz független újságírók az ukrajnai invázió után elmenekülnek az országból, és a száműzetésben próbálnak életet építeni. Szétszóródva, különböző országokban is folytatják a küzdelmet az igazságért. Az első rész moszkvai életüket mutatta be a Putyin-rezsim növekvő nyomása alatt, a második a kényszerű kitelepülésüket követi.",
+"checked": true,
+"sources": {
+"CriticsTop10": 70,
+"Sight and Sound": 29,
+"Far Out": 23
+}
+},
+{
+"rank": 64,
+"title": "Dune: Part Three",
+"score": 14.0,
+"plot": "Két évtizeddel a trónra lépése után Paul Atreides már rettegett császár, akit összeesküvés és a saját tettei fenyegetnek.",
+"title_hu": "Dűne: Harmadik rész",
+"original_title": "Dune: Part Three",
+"directors": [
+"Denis Villeneuve"
+],
+"writers": [
+"Denis Villeneuve",
+"Brian K. Vaughan"
+],
+"cast": [
+{
+"as": "Paul Atreides",
+"name": "Timothée Chalamet"
+},
+{
+"as": "Chani",
+"name": "Zendaya"
+},
+{
+"as": "Hayt / Duncan Idaho",
+"name": "Jason Momoa"
+},
+{
+"as": "Empress Irulan",
+"name": "Florence Pugh"
+},
+{
+"as": "Alia Atreides",
+"name": "Anya Taylor-Joy"
+},
+{
+"as": "Scytale",
+"name": "Robert Pattinson"
+},
+{
+"as": "Guild Navigator (voice)",
+"name": "Dave Whitehead"
+},
+{
+"as": "Ghanima",
+"name": "Ida Brooke"
+}
+],
+"genres": [
+"Sci-Fi",
+"Dráma",
+"Akció"
+],
+"countries": [
+"US",
+"AE"
+],
+"runtime": 150,
+"release": "2026-12-15",
+"hu_release": "2026. dec. 17. (már fut)",
+"tmdb_id": 1170608,
+"imdb_id": "tt31378509",
+"poster": "/t6zqt1VyI70ls4Wvh7lYbySlAJc.jpg",
+"backdrop": "/Ab0xvjvnZIbqKUItfX08jf1qH17.jpg",
+"overview": "Két évtized telt el azóta, hogy Paul Atreides megszerezte a birodalom trónját. Mindenre elszánt császár lett belőle, de amikor felbukkan egy régi szövetségese és a birodalomnak egy egészen új, rémisztő veszéllyel kell megküzdenie, ő is kénytelen szembenézni az eddigi tetteivel. Retteg, hogy összedől a birodalom. Felbukkan rég elveszettnek hitt szerelme. Egy titokzatos összeesküvés szippantja magába és valahol a homályban lázadás készülődik. Paul kénytelen megtanulni, hogy mi a hatalom ára.",
+"checked": true,
+"sources": {
+"CriticsTop10": 80,
+"Consequence": 18,
+"AFI (Amerikai Filmintézet)": null,
+"Den of Geek": 11,
+"Time Out": 40
+}
+},
+{
+"rank": 65,
+"title": "The Samurai and the Prisoner",
+"score": 13.9,
+"plot": "Egy ostromlott várban rejtélyes gyilkosságok történnek, a lázadó várúr pedig a börtönében ülő zseniális stratégától kér segítséget.",
+"original_title": "黒牢城",
+"directors": [
+"Kiyoshi Kurosawa"
+],
+"writers": [
+"Kiyoshi Kurosawa"
+],
+"cast": [
+{
+"as": "Araki Murashige",
+"name": "Masahiro Motoki"
+},
+{
+"as": "Kuroda Kanbei",
+"name": "Masaki Suda"
+},
+{
+"as": "Chiyoho",
+"name": "Yuriko Yoshitaka"
+},
+{
+"as": "Araki Kyuzaemon",
+"name": "Munetaka Aoki"
+},
+{
+"as": "Inui Sukesaburo",
+"name": "Ryota Miyadate"
+},
+{
+"as": "Saika Sagehari",
+"name": "Tasuku Emoto"
+},
+{
+"as": "Koori Juemon",
+"name": "Joe Odagiri"
+},
+{
+"as": "Akioka Shironosuke",
+"name": "Yusuke Santamaria"
+}
+],
+"genres": [
+"Dráma",
+"Történelmi",
+"Rejtély"
+],
+"countries": [
+"JP"
+],
+"runtime": 147,
+"release": "2026-06-19",
+"tmdb_id": 1620313,
+"imdb_id": "tt39602215",
+"poster": "/q0CWp4udY4AxuxlmebuIRNT3lyW.jpg",
+"backdrop": "/dk1EJbIBFKByf1ZyoAIm0GNRnl4.jpg",
+"overview": "Amikor Murasige úr fellázad a zsarnoki Oda ellen, saját kastélyának falai között találja magát ostrom alatt. Rejtélyes bűntények rázzák meg az udvart, miközben Oda serege közeledik, és az övéi között áruló lappang. Murasige kénytelen kényes szövetségre lépni Kanbeival, a tömlöcben fogva tartott zseniális és veszélyes stratégával.",
+"checked": true,
+"sources": {
+"CriticsTop10": 51,
+"Slant": 25,
+"Far Out": 49
+}
+},
+{
+"rank": 66,
+"title": "A. Rimbaud",
+"score": 12.7,
+"plot": "Arthur Rimbaud élete a charleville-i iskolapadtól a költői hírnéven át az utolsó afrikai évekig.",
+"original_title": "A. Rimbaud",
+"directors": [
+"Patrick Wang"
+],
+"writers": [
+"Patrick Wang"
+],
+"cast": [
+{
+"as": "Arthur Rimbaud",
+"name": "Blake Draper"
+}
+],
+"genres": [
+"Dráma",
+"Történelmi"
+],
+"countries": [
+"US",
+"CA"
+],
+"runtime": 175,
+"release": "2026-05-12",
+"tmdb_id": 1365834,
+"imdb_id": "tt33708076",
+"poster": "/lurwA6e2BExdp0uNrvV1XwyKMsr.jpg",
+"backdrop": "/2RkzOZno4pOY4MVyOajnXWFLS4c.jpg",
+"overview": "A film Arthur Rimbaud francia író életét követi a charleville-i iskolás évektől az afrikai utolsó évekig.",
+"checked": true,
+"sources": {
+"CriticsTop10": 55,
+"Slant": 12
+}
+},
+{
+"rank": 67,
+"title": "Filipiñana",
+"score": 12.2,
+"plot": "Egy 17 éves lány egy Manila melletti elit golfklubban dolgozik, és egy elveszett ütő nyomán a hely erőszakos múltjára bukkan.",
+"original_title": "Filipiñana",
+"directors": [
+"Rafael Manuel"
+],
+"writers": [
+"Rafael Manuel"
+],
+"cast": [
+{
+"as": "Isabel",
+"name": "Jorrybell Agoto"
+},
+{
+"as": "Clara",
+"name": "Carmen Castellanos"
+},
+{
+"as": "Dr. Palanca",
+"name": "Teroy Guzman"
+},
+{
+"as": "Renato",
+"name": "Carlos Siguion-Reyna"
+},
+{
+"as": "Ina / Clara's Caddie",
+"name": "Isabel Sicat"
+},
+{
+"as": "Janine",
+"name": "Nour Hooshmand"
+},
+{
+"as": "Charlie",
+"name": "Elle Velasco"
+},
+{
+"as": "Beth / Renato's Caddie",
+"name": "Angeli Bayani"
+}
+],
+"genres": [
+"Dráma",
+"Rejtély"
+],
+"countries": [
+"PH",
+"GB",
+"SG",
+"FR",
+"NL"
+],
+"runtime": 100,
+"release": "2026-08-26",
+"tmdb_id": 1417935,
+"imdb_id": "tt29512008",
+"poster": "/pe0MudvC8VOoTtAMCTIfHqrRo8o.jpg",
+"backdrop": "/7lgpPrmD2XYABOw8Cu3kyUn4usR.jpg",
+"overview": "Egy 17 éves ilokano lány egy Manila melletti elit golfklubban dolgozik. Amikor egy elveszett golfütőt próbál visszavinni a klub elnökének, felfedezi munkahelye, hazája és saját múltja erőszakos igazságait.",
+"checked": true,
+"sources": {
+"CriticsTop10": 53,
+"Slant": null
+}
+},
+{
+"rank": 68,
+"title": "Our Land",
+"score": 11.9,
+"plot": "Egy argentin őslakos közösség vezetőjét megölik, amikor a földjüket védi. A per nyomán a földfoglalás évszázados története is kirajzolódik.",
+"original_title": "Nuestra tierra",
+"directors": [
+"Lucrecia Martel"
+],
+"genres": [
+"Dokumentum"
+],
+"countries": [
+"AR"
+],
+"release": "2025",
+"tmdb_id": 661603,
+"poster": "/thI7o4uWwRp9Z6wBG9DoPDrKLbn.jpg",
+"checked": true,
+"sources": {
+"CriticsTop10": 54,
+"The Guardian": 33
+}
+},
+{
+"rank": 69,
+"title": "A Man of His Time",
+"score": 11.8,
+"plot": "1940-ben Henri Marre pénztelenül érkezik Vichybe, és mindent megtesz, hogy hasznos legyen az új rendszernek.",
+"original_title": "Notre salut",
+"directors": [
+"Emmanuel Marre"
+],
+"writers": [
+"Emmanuel Marre"
+],
+"cast": [
+{
+"as": "Henri Marre",
+"name": "Swann Arlaud"
+},
+{
+"as": "Paulette Henri",
+"name": "Sandrine Blancke"
+},
+{
+"as": "Gasque",
+"name": "Mathieu Perotto"
+},
+{
+"as": "Harpo",
+"name": "Harpo Guit"
+},
+{
+"as": "Corinne",
+"name": "Mathilde Abd El Kader"
+},
+{
+"as": "Maux",
+"name": "Jean-Baptiste Marre"
+},
+{
+"as": "Citoyen",
+"name": "Bruno Borsu"
+},
+{
+"as": "Arlette",
+"name": "Claudine Barthel Fournier"
+}
+],
+"genres": [
+"Történelmi",
+"Dráma"
+],
+"countries": [
+"FR",
+"BE"
+],
+"runtime": 155,
+"release": "2026-09-30",
+"tmdb_id": 1318864,
+"imdb_id": "tt41593304",
+"poster": "/6nhUrNotsIM2c9ByoAeveh2N5WK.jpg",
+"backdrop": "/iQMFLm9Te2IuJTr08RdBLKTGw8n.jpg",
+"overview": "1940 szeptemberében a 49 éves Henri Marre egyedül érkezik Vichybe, pénztelenül, a családjától elszakadva, saját kiadású kiáltványával a kezében. Azt állítja, Franciaország megmentésében akar segíteni, ezért mindent megtesz, hogy hasznos maradjon az új rend gépezetében. Közben talán a saját összeomlása elől menekül.",
+"checked": true,
+"sources": {
+"Cahiers du Cinéma": 1,
+"Les Inrockuptibles": 1,
+"Critikat": 6
+}
+},
+{
+"rank": 70,
+"title": "Silent Friend",
+"score": 11.5,
+"plot": "Egy botanikus kert öreg fája három korszakban figyeli az embereket, akik a növényekhez próbálnak közelebb kerülni.",
+"title_hu": "Csendes barát",
+"original_title": "Silent Friend",
+"directors": [
+"Ildikó Enyedi"
+],
+"writers": [
+"Ildikó Enyedi"
+],
+"cast": [
+{
+"as": "Tony",
+"name": "Tony Leung Chiu-wai"
+},
+{
+"as": "Grete",
+"name": "Luna Wedler"
+},
+{
+"as": "Hannes",
+"name": "Enzo Brumm"
+},
+{
+"as": "Anton",
+"name": "Sylvester Groth"
+},
+{
+"as": "Herr Fuchs",
+"name": "Martin Wuttke"
+},
+{
+"as": "Thomas",
+"name": "Johannes Hegemann"
+},
+{
+"as": "Prof. Winterhalter",
+"name": "Rainer Bock"
+},
+{
+"as": "Alice Sauvage",
+"name": "Léa Seydoux"
+}
+],
+"genres": [
+"Dráma"
+],
+"countries": [
+"FR",
+"DE",
+"HU",
+"CN",
+"BE"
+],
+"runtime": 147,
+"release": "2026-01-15",
+"tmdb_id": 1168719,
+"imdb_id": "tt27811632",
+"poster": "/3qSBrgRaFVMEVUofHHsNPCvJ0mD.jpg",
+"backdrop": "/iOIc1rD53iF5D5y5pVGEs8uUTVc.jpg",
+"overview": "Egy idős fa áll egy botanikus kert közepén. Magányos, ahogy a kert többi lakója is – sok ezer kilométerre eredeti élőhelyüktől, hogy megcsodálhassuk, megfigyelhessük őket. Ahogy mi őket, úgy ők is megfigyelnek minket. Tanúi rövid, kusza, zajos es zaklatott életünknek. A film három történetet mesél el, ember és növény három tétova találkozását, amikor ez a kétfajta, radikálisan különböző érzékelés egy pillanatra igazán összekapcsolódik. Emberi hőseink, akárcsak a kert növényei, kívülállók, magányos lelkek. És épp úgy vágynak a kapcsolódásra, ahogy ők.",
+"checked": true,
+"sources": {
+"CriticsTop10": 73,
+"Cineforum": 8,
+"Pesti Nap": null
+}
+},
+{
+"rank": 71,
+"title": "Tony",
+"score": 11.2,
+"plot": "A 19 éves Anthony Bourdain egy nyáron véletlenül egy tengerparti étterem konyháján köt ki, és ez eldönti az életét.",
+"title_hu": "Tony – Egy séf születése",
+"original_title": "Tony",
+"directors": [
+"Matt Johnson"
+],
+"writers": [
+"Matt Johnson",
+"Matthew Miller",
+"Todd Bartels",
+"Lou Howe"
+],
+"cast": [
+{
+"as": "Anthony 'Tony' Bourdain",
+"name": "Dominic Sessa"
+},
+{
+"as": "'Chef' José Vatel",
+"name": "Antonio Banderas"
+},
+{
+"as": "Nancy Putkoski",
+"name": "Emilia Jones"
+},
+{
+"as": "Stavros",
+"name": "Stavros Halkias"
+},
+{
+"as": "Sal",
+"name": "Leo Woodall"
+},
+{
+"as": "Mary",
+"name": "Monica Raymund"
+},
+{
+"as": "Tyrone",
+"name": "Michael Jibrin"
+},
+{
+"as": "Pierre Bourdain",
+"name": "Rich Sommer"
+}
+],
+"genres": [
+"Dráma",
+"Vígjáték"
+],
+"countries": [
+"US",
+"CA"
+],
+"runtime": 107,
+"release": "2026-08-07",
+"tmdb_id": 1329016,
+"imdb_id": "tt33095251",
+"poster": "/jgZVoxt5r0j0HFRrMWBsYvfi8oY.jpg",
+"backdrop": "/uQvz6NdyhoWE6dMurFn0BriLIv9.jpg",
+"overview": "A film Anthony Bourdain, a világhírű séflegenda korai éveit mutatja be, amikor a massachusettsi Provincetownban dolgozott. A 19 éves Bourdain véletlenül csöppent bele egy étterem konyhájának kaotikus világába, az itt töltött nyár pedig örökre megváltoztatta az életét és meghatározóvá vált jövője szempontjából.",
+"checked": true,
+"sources": {
+"CriticsTop10": 65,
+"Consequence": 23,
+"Far Out": 39
+}
+},
+{
+"rank": 72,
+"title": "Send Help",
+"score": 11.2,
+"plot": "Egy alkalmazott és lekezelő főnöke egyedül éli túl a repülőgép-szerencsétlenséget egy lakatlan szigeten, ahol fordul a kocka.",
+"title_hu": "Segítség!",
+"original_title": "Send Help",
+"directors": [
+"Sam Raimi"
+],
+"writers": [
+"Damian Shannon",
+"Mark Swift"
+],
+"cast": [
+{
+"as": "Linda Liddle",
+"name": "Rachel McAdams"
+},
+{
+"as": "Bradley Preston",
+"name": "Dylan O'Brien"
+},
+{
+"as": "Zuri",
+"name": "Edyll Ismail"
+},
+{
+"as": "Donovan",
+"name": "Xavier Samuel"
+},
+{
+"as": "Franklin",
+"name": "Dennis Haysbert"
+},
+{
+"as": "Chase",
+"name": "Chris Pang"
+},
+{
+"as": "Boat Captain",
+"name": "Thaneth Warakulnukroh"
+},
+{
+"as": "River",
+"name": "Emma Raimi"
+}
+],
+"genres": [
+"Horror",
+"Thriller",
+"Vígjáték"
+],
+"countries": [
+"US"
+],
+"runtime": 113,
+"release": "2026-01-22",
+"tmdb_id": 1198994,
+"imdb_id": "tt8036976",
+"poster": "/jKROZwT4XhFTOgWStPCshtf2bfr.jpg",
+"backdrop": "/bpp58yHuQmpt6xwggI63mVRw7po.jpg",
+"overview": "Két munkatárs egy lakatlan szigeten ragad, miután repülőgépük lezuhan. Félre kell tenniük korábbi sérelmeiket és együtt kell dolgozniuk a túlélés érdekében, ám végül nyugtalanító és sötét humorú szellemi párbajjá fajul a kérdés, hogy melyikük lesz az, aki elevenen megússza.",
+"checked": true,
+"sources": {
+"CriticsTop10": 58,
+"Slant": null
+}
+},
+{
+"rank": 73,
+"title": "Kontinental '25",
+"score": 11.0,
+"plot": "Kolozsváron egy végrehajtó kilakoltat egy hajléktalan férfit, aki öngyilkos lesz. A nő ezután mindenkinél felmentést keres.",
+"original_title": "Kontinental '25",
+"directors": [
+"Radu Jude"
+],
+"writers": [
+"Radu Jude"
+],
+"cast": [
+{
+"as": "Orsolya",
+"name": "Eszter Tompa"
+},
+{
+"as": "Ion",
+"name": "Gabriel Spahiu"
+},
+{
+"as": "Fred",
+"name": "Adonis Tanța"
+},
+{
+"as": "Dorina",
+"name": "Oana Mardare"
+},
+{
+"as": "Priest Șerban",
+"name": "Șerban Pavlu"
+},
+{
+"as": "Orsolya’s Mother",
+"name": "Annamária Biluska"
+},
+{
+"as": "Irina",
+"name": "Ilinca Manolache"
+},
+{
+"as": "",
+"name": "Marius Damian"
+}
+],
+"genres": [
+"Vígjáték",
+"Dráma"
+],
+"countries": [
+"RO",
+"BR",
+"CH",
+"GB",
+"LU"
+],
+"runtime": 109,
+"release": "2025-06-20",
+"tmdb_id": 1410189,
+"imdb_id": "tt35492581",
+"poster": "/9NMekIITIoYAHmyYA0iPEQYNZ7e.jpg",
+"backdrop": "/1FOSov1BN00fJAWl3fF91Bihykr.jpg",
+"overview": "Kolozsvár, 2025. Egy román hajléktalan öngyilkosságot követ el, miközben egy magyar végrehajtó (Orsolya – Tompa Eszter) próbálja rávenni, hogy hagyja el a jogosulatlanul használt pincét, aminek a helyére egy új luxushotelt akarnak építeni. Orsolya összeomlik, lelkiismeretfurdalástól hajtva járja a várost. Újra és újra előadja történetét kollégáinak, barátainak és ismerőseinek. A helyenként abszurd találkozókból egy feszültségekkel teli társadalom képe rajzolódik ki, ahol mindenki az önigazolást keresi.",
+"checked": true,
+"sources": {
+"CriticsTop10": 59,
+"Slant": null
+}
+},
+{
+"rank": 74,
+"title": "Two Prosecutors",
+"score": 10.8,
+"plot": "1937-ben egy fiatal szovjet ügyész egy rab levelét követve a titkosrendőrség visszaéléseire bukkan, és maga is célponttá válik.",
+"title_hu": "Két ügyész",
+"original_title": "Два прокурора",
+"directors": [
+"Sergei Loznitsa"
+],
+"writers": [
+"Sergei Loznitsa"
+],
+"cast": [
+{
+"as": "Kornev",
+"name": "Aleksandr Kuznetsov"
+},
+{
+"as": "Stepniak / Pegleg",
+"name": "Aleksandr Filippenko"
+},
+{
+"as": "Vyshynsky",
+"name": "Anatoliy Belyy"
+},
+{
+"as": "Duty Assistant",
+"name": "Andris Keišs"
+},
+{
+"as": "Prison Director",
+"name": "Vytautas Kaniušonis"
+},
+{
+"as": "Chatterbox",
+"name": "Valentin Novopolskij"
+},
+{
+"as": "Old Prisoner",
+"name": "Ivgeny Terletsky"
+},
+{
+"as": "Corridor Guard",
+"name": "Orests Paško"
+}
+],
+"genres": [
+"Dráma",
+"Rejtély",
+"Thriller",
+"Történelmi"
+],
+"countries": [
+"FR",
+"DE",
+"NL",
+"LV",
+"RO",
+"LT"
+],
+"runtime": 118,
+"release": "2025-10-03",
+"tmdb_id": 1257406,
+"imdb_id": "tt35521200",
+"poster": "/mRmj340uKGQqwZWMkP8Ztkt0SuY.jpg",
+"backdrop": "/3bFyBL1gFghrWH3FG0wNwZc1BGp.jpg",
+"overview": "1937, Szovjetunió. Egy frissen kinevezett ügyész rátalál egy meg nem semmisített levélre, amelyben egy rab a titkosrendőrség korrupcióját leplezi le. Az ügyész megkeresi a levél gulágon raboskodó szerzőjét, az igazság kutatása során azonban egyre nagyobb veszélyben lesz immár az ő élete is.",
+"checked": true,
+"sources": {
+"Sight and Sound": 41,
+"The Guardian": 5,
+"Time Out": 33
+}
+},
+{
+"rank": 75,
+"title": "The Furious",
+"score": 10.3,
+"plot": "Egy apa a korrupt rendőrség helyett maga indul az elrabolt lánya után, egy újságíróval az oldalán. Kőkemény harcművészeti akció.",
+"original_title": "火遮眼",
+"directors": [
+"Kenji Tanigaki"
+],
+"writers": [
+"Shum Kwan-Sin",
+"Frank Hui",
+"Mak Tin-shu",
+"Lei Zhilong"
+],
+"cast": [
+{
+"as": "Wang Wei",
+"name": "Xie Miao"
+},
+{
+"as": "Navin",
+"name": "Joe Taslim"
+},
+{
+"as": "Rainy",
+"name": "Yang Enyou"
+},
+{
+"as": "Tak",
+"name": "Yayan Ruhian"
+},
+{
+"as": "Matia",
+"name": "JeeJa Yanin"
+},
+{
+"as": "Ho",
+"name": "Brian Le"
+},
+{
+"as": "Pak Lung",
+"name": "Joey Iwanaga"
+},
+{
+"as": "Mr. Song",
+"name": "Sahajak Boonthanakit"
+}
+],
+"genres": [
+"Akció",
+"Bűnügyi",
+"Thriller"
+],
+"countries": [
+"HK",
+"CN",
+"US"
+],
+"runtime": 113,
+"release": "2026-06-10",
+"tmdb_id": 1280738,
+"imdb_id": "tt33311069",
+"poster": "/k334z7zxOJlJvOsOwyRF6HClCvi.jpg",
+"backdrop": "/1AVF2fAevpfi2HP6AEpptG1kg8R.jpg",
+"overview": "Miután Wang Wei lányát elrabolja egy bűnszervezet, és a korrupt rendőrségtől sem kap segítséget, Wei maga indul a keresésére. Egyetlen szövetségese Navin, a megállíthatatlan újságíró, akinek felesége rejtélyes körülmények között tűnt el. A düh és a bosszú hajtotta, valószínűtlen páros kíméletlen harcba kezd az emberrablókkal ebben a robbanásveszélyes harcművészeti összecsapásban.",
+"checked": true,
+"sources": {
+"CriticsTop10": 75,
+"The Guardian": 48,
+"Time Out": 34,
+"Far Out": 32
+}
+},
+{
+"rank": 76,
+"title": "The Day She Returns",
+"score": 10.1,
+"plot": "Egy színésznő a válása után visszatér a szakmába, interjút interjúra ad, de lassan nem tudja, mit is mondott valójában.",
+"original_title": "그녀가 돌아온 날",
+"directors": [
+"Hong Sang-soo"
+],
+"writers": [
+"Hong Sang-soo"
+],
+"cast": [
+{
+"as": "Bae Jeongsu",
+"name": "Song Seon-mi"
+},
+{
+"as": "Kim Young",
+"name": "Cho Yun-hee"
+},
+{
+"as": "Park Junhee",
+"name": "Park Mi-so"
+},
+{
+"as": "Interviewer 1",
+"name": "Kim Sun-jin"
+},
+{
+"as": "Interviewer 2",
+"name": "O Yoon-soo"
+},
+{
+"as": "Interviewer 3",
+"name": "Kang So-yi"
+},
+{
+"as": "Director",
+"name": "Ha Seong-guk"
+},
+{
+"as": "Helper",
+"name": "Shin Seok-ho"
+}
+],
+"genres": [
+"Dráma"
+],
+"countries": [
+"KR"
+],
+"runtime": 85,
+"release": "2026-05-06",
+"tmdb_id": 1498915,
+"imdb_id": "tt39368030",
+"poster": "/pzAR32SOHwYT9OebuPh7jiSWapf.jpg",
+"backdrop": "/rxqC1iE9Io09mlU0NIWJiLRaoRd.jpg",
+"overview": "Bae Jeongsu színésznő a házassága és válása után visszatér a pályára egy független film szerepével. A bemutató előtt sorra adja az interjúkat, később azonban a színészóráján rájön, hogy nem emlékszik pontosan, mit mondott.",
+"checked": true,
+"sources": {
+"CriticsTop10": 69,
+"Slant": null,
+"Far Out": 20
+}
+},
+{
+"rank": 77,
+"title": "The Rivals of Amziah King",
+"score": 9.5,
+"plot": "Egy karizmatikus oklahomai zenész és méztermelő újra összekerül a nevelt lányával, a riválisai viszont mindenüket el akarják venni.",
+"title_hu": "A mézkirály",
+"original_title": "The Rivals of Amziah King",
+"directors": [
+"Andrew Patterson"
+],
+"writers": [
+"Andrew Patterson"
+],
+"cast": [
+{
+"as": "Amziah King",
+"name": "Matthew McConaughey"
+},
+{
+"as": "Dob McCoy",
+"name": "Kurt Russell"
+},
+{
+"as": "Kateri",
+"name": "Angelina LookingGlass"
+},
+{
+"as": "Oat",
+"name": "Cole Sprouse"
+},
+{
+"as": "Chimmy",
+"name": "Scott Shepherd"
+},
+{
+"as": "Rippy",
+"name": "Rob Morgan"
+},
+{
+"as": "Colemar",
+"name": "Tony Revolori"
+},
+{
+"as": "Remick",
+"name": "Jake Horowitz"
+}
+],
+"genres": [
+"Dráma",
+"Bűnügyi"
+],
+"countries": [
+"GB",
+"US"
+],
+"runtime": 131,
+"release": "2026-08-13",
+"tmdb_id": 1124142,
+"imdb_id": "tt27706593",
+"poster": "/dPX9wNuonCIlnyNgKl79Z9Lw2YB.jpg",
+"backdrop": "/nBSlvQrDX60rmngwcxMeMq33I9m.jpg",
+"overview": "Az oklahomai vidék mélyén él Amziah King, egy karizmatikus és rendkívül tehetséges zenész, aki egy különcökből álló bluegrass zenekar tagja, miközben a környék legjelentősebb méztermelő üzemét is irányítja. Amikor Amziah elhidegült nevelt lánya váratlanul visszatér, a férfi azonnal megragadja az alkalmat, hogy újra közel kerüljenek egymáshoz és családi vállalkozást alapítsanak. De a mézipar kegyetlen világ, és Amziah riválisai azzal fenyegetőznek, hogy tönkreteszik mindazt, amit a férfi felépített.",
+"checked": true,
+"sources": {
+"CriticsTop10": 68,
+"Consequence": 25
+}
+},
+{
+"rank": 78,
+"title": "Everybody Digs Bill Evans",
+"score": 8.9,
+"plot": "Bill Evans 1961-ben felveszi élete lemezeit, tíz nappal később a basszusgitárosa meghal, ő pedig elnémul a gyászban.",
+"original_title": "Everybody Digs Bill Evans",
+"directors": [
+"Grant Gee"
+],
+"writers": [
+"Mark O'Halloran"
+],
+"cast": [
+{
+"as": "Bill Evans",
+"name": "Anders Danielsen Lie"
+},
+{
+"as": "Harry",
+"name": "Bill Pullman"
+},
+{
+"as": "Mary",
+"name": "Laurie Metcalf"
+},
+{
+"as": "Harry Evans Junior",
+"name": "Barry Ward"
+},
+{
+"as": "Ellaine Schultz",
+"name": "Valene Kane"
+},
+{
+"as": "Pat Evans",
+"name": "Katie McGrath"
+},
+{
+"as": "Scott LaFaro",
+"name": "Will Sach"
+},
+{
+"as": "Paul Motian",
+"name": "Boz Martin-Jones"
+}
+],
+"genres": [
+"Dráma",
+"Zenei"
+],
+"countries": [
+"IE",
+"GB"
+],
+"runtime": 102,
+"release": "2026-09-11",
+"tmdb_id": 1378791,
+"imdb_id": "tt34347792",
+"poster": "/zXZel9xntywX8PV7GgeP5fRYH33.jpg",
+"backdrop": "/tI0XbH8FhvVXLz8UDzEbr7ud4Ma.jpg",
+"overview": "1961 júniusában Bill Evans, a legendás dzsesszzongorista, megtalálja a hangját, és megalakítja tökéletes triját Scott LaFaro basszusgitárossal. A Village Vanguardban egyetlen este rögzítik két minden idők legjobb dzsesszlemeze közül. Tíz nappal később LaFaro autóbalesetben meghal, Evans pedig a gyásztól megbénulva abbahagyja a játékot.",
+"checked": true,
+"sources": {
+"Sight and Sound": 30,
+"Little White Lies": 28
+}
+},
+{
+"rank": 79,
+"title": "Drinking and Driving",
+"score": 8.6,
+"plot": "Két húszas barátnő egy kisvárosban sodródik munka, autók és ittas éjszakák között, míg egy nyári ismeretség megváltoztatja a kapcsolatukat.",
+"original_title": "Drinking and Driving",
+"directors": [
+"Jillian Frank",
+"Avalon Fast"
+],
+"writers": [
+"Jillian Frank",
+"Avalon Fast"
+],
+"cast": [
+{
+"as": "Iris",
+"name": "Jillian Frank"
+},
+{
+"as": "Palmer",
+"name": "Avalon Fast"
+},
+{
+"as": "Levi",
+"name": "Ethan Hawksworth"
+},
+{
+"as": "Phoenix",
+"name": "Henri Gillespi"
+},
+{
+"as": "Hailey",
+"name": "Payton Berg"
+},
+{
+"as": "",
+"name": "Sophie Bawks-Smith"
+}
+],
+"genres": [
+"Dráma",
+"Vígjáték"
+],
+"countries": [
+"CA"
+],
+"runtime": 105,
+"release": "2026-06-14",
+"tmdb_id": 1423316,
+"imdb_id": "tt40475200",
+"poster": "/yHsuEK8MdSRO1MMbJvllYgI8idI.jpg",
+"backdrop": "/8RpHcEaNlDVKYpQUkLGQYJncfto.jpg",
+"overview": "A húszas évei elején járó Iris és Palmer sosem hagyta el szülővárosát: ugyanabban az étteremben dolgoznak, egy ágyban alszanak, és mindketten szoktak ittasan vezetni. Összefutnak a régi ismerőssel, LeviveI, és unokatestvérével, Phoenixszel, majd autókban, kertekben és idegen hálószobákban töltik a nyarat. Amikor Levi elmesél Irisnek egy álmot, megváltozik köztük a viszony.",
+"checked": true,
+"sources": {
+"CriticsTop10": 60
+}
+},
+{
+"rank": 80,
+"title": "Ray Gunn",
+"score": 8.5,
+"plot": "Egy retrofuturisztikus városban egy magánnyomozó gyilkossági ügyben keresgél, amelybe földönkívüliek és egy sztár is belekeveredik.",
+"original_title": "Ray Gunn",
+"directors": [
+"Brad Bird"
+],
+"writers": [
+"Brad Bird",
+"Matthew Robbins"
+],
+"cast": [
+{
+"as": "Ray Gunn (voice)",
+"name": "Sam Rockwell"
+},
+{
+"as": "Venus Nova (voice)",
+"name": "Scarlett Johansson"
+},
+{
+"as": "Eye-Ra Kadok (voice)",
+"name": "Tom Waits"
+},
+{
+"as": "Arnold Dom (voice)",
+"name": "Bobby Cannavale"
+},
+{
+"as": "Barry Vogel (voice)",
+"name": "Alan Tudyk"
+},
+{
+"as": "Francis Xavier (voice)",
+"name": "Matt Berry"
+},
+{
+"as": "Roz Dexler (voice)",
+"name": "Michelle Rodriguez"
+},
+{
+"as": "Sam Stelfreeze (voice)",
+"name": "Michael Chernus"
+}
+],
+"genres": [
+"Animációs",
+"Sci-Fi",
+"Bűnügyi",
+"Rejtély"
+],
+"countries": [
+"US",
+"ES"
+],
+"runtime": 123,
+"release": "2026-12-02",
+"hu_release": "2026. dec. 18. (Netflix)",
+"tmdb_id": 940009,
+"imdb_id": "tt18270542",
+"poster": "/rpP29aOKpHy1FhX8OZQdUICEs2j.jpg",
+"backdrop": "/un5fEbM3dDqe4V5i0z7VjKX6kmA.jpg",
+"overview": "A retrofuturisztikus Metropiában Raymond Gunn magánnyomozó egy olyan ügybe keveredik, melyben földönkívüliek, egy gyilkosság és egy Venus Nova nevű multimédiás sztár is érintett.",
+"checked": true,
+"sources": {
+"The Guardian": 25,
+"Little White Lies": 19,
+"Critikat": 11
+}
+},
+{
+"rank": 81,
+"title": "The Stranger",
+"score": 8.1,
+"plot": "Meursault közönyösen veszi az anyja halálát, majd lelő egy férfit a tengerparton. A bíróságot mintha az előbbi jobban zavarná.",
+"title_hu": "Az idegen",
+"original_title": "L'Étranger",
+"directors": [
+"François Ozon"
+],
+"writers": [
+"François Ozon"
+],
+"cast": [
+{
+"as": "Meursault",
+"name": "Benjamin Voisin"
+},
+{
+"as": "Marie Cardona",
+"name": "Rebecca Marder"
+},
+{
+"as": "Raymond Sintès",
+"name": "Pierre Lottin"
+},
+{
+"as": "Salamano",
+"name": "Denis Lavant"
+},
+{
+"as": "Chaplain",
+"name": "Swann Arlaud"
+},
+{
+"as": "Judge",
+"name": "Christophe Malavoy"
+},
+{
+"as": "Prosecutor",
+"name": "Nicolas Vaude"
+},
+{
+"as": "Examining Magistrate",
+"name": "Jean-Charles Clichet"
+}
+],
+"genres": [
+"Dráma",
+"Bűnügyi"
+],
+"countries": [
+"FR",
+"BE"
+],
+"runtime": 122,
+"release": "2025-10-29",
+"tmdb_id": 1429348,
+"imdb_id": "tt36243564",
+"poster": "/7Ncdm6c7VgTXzoov1f1HRX9n6fe.jpg",
+"backdrop": "/aTjFGxR7K32HPxrdvJOVeXX1UCe.jpg",
+"overview": "Az algíri francia hivatalnok, Meursault (Benjamin Voisin – ’85 nyara, Elveszett illúziók) hétköznapjait anyja halála sem kavarja fel. A teljesen közönyös Meursault nem sokkal a temetés után a tengerparton lelő egy arabot, akivel korábban összetűzésbe került. A közvéleményt megosztja, melyik a nagyobb bűn: a gyilkosság, vagy az, hogy a férfi nem gyászolta el látványosan az édesanyját.",
+"checked": true,
+"sources": {
+"The Guardian": 13,
+"Time Out": 21,
+"Cinematografo": null
+}
+},
+{
+"rank": 82,
+"title": "With Hasan in Gaza",
+"score": 7.9,
+"plot": "Három újra megtalált, 2001-es videókazetta egy gázai utazásról, amelyen a rendező egy régi börtöntársát keresi.",
+"original_title": "Mit Hasan in Gaza",
+"directors": [
+"Kamal Aljafari"
+],
+"writers": [
+"Kamal Aljafari"
+],
+"genres": [
+"Dokumentum",
+"Háborús"
+],
+"countries": [
+"DE"
+],
+"runtime": 106,
+"release": "2026-03-26",
+"tmdb_id": 1510306,
+"imdb_id": "tt37538502",
+"poster": "/wjMb0HRrxkU21aygJO7qR5W9rgA.jpg",
+"backdrop": "/mmMVvxTU5d2DMjH6NpgN9skJMZl.jpg",
+"overview": "Három, 2001-ben Gázában forgatott MiniDV-kazettát találtak meg nemrég. Egy 1989-es börtöntárs keresése váratlan útra vitte a készítőt Gáza északi részéből délre Hasannal, a helyi kalauzzal, akinek a sorsa ismeretlen.",
+"checked": true,
+"sources": {
+"CriticsTop10": 63
+}
+},
+{
+"rank": 83,
+"title": "Spider-Man: Brand New Day",
+"score": 7.7,
+"plot": "Peter Parkert senki sem ismeri már, így főállású Pókemberként él, amíg a teste változni nem kezd, és új bűnhullám nem söpör végig a városon.",
+"title_hu": "Pókember: Vadonatúj nap",
+"original_title": "Spider-Man: Brand New Day",
+"directors": [
+"Destin Daniel Cretton"
+],
+"writers": [
+"Erik Sommers",
+"Chris McKenna"
+],
+"cast": [
+{
+"as": "Peter Parker / Spider-Man",
+"name": "Tom Holland"
+},
+{
+"as": "Jean Grey",
+"name": "Sadie Sink"
+},
+{
+"as": "William 'Bill' Metzger",
+"name": "Tramell Tillman"
+},
+{
+"as": "MJ",
+"name": "Zendaya"
+},
+{
+"as": "Ned Leeds",
+"name": "Jacob Batalon"
+},
+{
+"as": "Frank Castle / Punisher",
+"name": "Jon Bernthal"
+},
+{
+"as": "Bruce Banner / Hulk",
+"name": "Mark Ruffalo"
+},
+{
+"as": "Yelena Belova / Black Widow",
+"name": "Florence Pugh"
+}
+],
+"genres": [
+"Sci-Fi",
+"Akció",
+"Kaland"
+],
+"countries": [
+"US"
+],
+"runtime": 150,
+"release": "2026-07-29",
+"tmdb_id": 969681,
+"imdb_id": "tt22084616",
+"poster": "/aR7dj3resD5OEcmVANyHqtraLBW.jpg",
+"backdrop": "/subj7knTn4DeS6KS7qI66EQKe9i.jpg",
+"overview": "Négy év telt el. A Nincs hazaút végén Pókember a magányt választotta. Önként, a világ érdekében kitörölte magát az emberek emlékezetéből és ezzel lemondott a szerelméről meg a jó barátjáról is. Magányos felnőttéletet él. New York már nem ismeri a nevét, csak élvezi áldásos működését: hiszen ő folytatja a bűn üldözését és már nincs semmi más dolga, főállású Pókember lett.  Mégis egyre többször van rá szükség. A rá nehezedő nyomás különös változásokat indít be a testében és végül odáig fajul, hogy már a létezését fenyegeti. Éppen akkor, amikor egészen újfajta bűncselekmények kezdenek terjedni a városban és neki élete legnagyobb ki hívásával kellene szembenéznie.",
+"checked": true,
+"sources": {
+"CriticsTop10": 85,
+"Consequence": 17,
+"Den of Geek": 21
+}
+},
+{
+"rank": 84,
+"title": "Two Seasons, Two Strangers",
+"score": 7.6,
+"plot": "Nyáron két fiatal találkozik a tengerparton, télen egy forgatókönyvíró egy behavazott falu vendégházába téved.",
+"original_title": "旅と日々",
+"directors": [
+"Sho Miyake"
+],
+"writers": [
+"Sho Miyake"
+],
+"cast": [
+{
+"as": "Lee",
+"name": "Shim Eun-kyung"
+},
+{
+"as": "Nagisa",
+"name": "Yuumi Kawai"
+},
+{
+"as": "Natsuo",
+"name": "Mansaku Takada"
+},
+{
+"as": "",
+"name": "Takaya Shibata"
+},
+{
+"as": "",
+"name": "Yutaro Nakamura"
+},
+{
+"as": "",
+"name": "Bella Mei"
+},
+{
+"as": "Isogai",
+"name": "Yoichiro Saito"
+},
+{
+"as": "Ayukawa",
+"name": "Shinichiro Matsuura"
+}
+],
+"genres": [
+"Dráma"
+],
+"countries": [
+"JP"
+],
+"runtime": 89,
+"release": "2025-11-07",
+"tmdb_id": 1462735,
+"imdb_id": "tt37538491",
+"poster": "/d5kqa17dP6UqBBctkXJOsbhHjnm.jpg",
+"backdrop": "/aJM7KIdC5mNPjqKp8NdwvzyHceS.jpg",
+"overview": "Nyáron Nagisa és Natsuo a tengerparton találkozik, tekintetük üres, szavaik esetlenek, aztán együtt gázolnak be az esőverte óceánba. Télen Li, a forgatókönyvíró egy hóborította faluba utazik, ahol egy Benzo vezette vendégházra talál.",
+"checked": true,
+"sources": {
+"CriticsTop10": 75,
+"Slant": null
+}
+},
+{
+"rank": 85,
+"title": "Thanks for Coming",
+"score": 7.6,
+"plot": "A kilencvenen túli Alain Cavalier videónaplóban búcsúzik a filmezéstől, torokszorítóan és derűsen.",
+"original_title": "Merci d'être venu",
+"directors": [
+"Alain Cavalier"
+],
+"writers": [
+"Alain Cavalier"
+],
+"cast": [
+{
+"as": "Self",
+"name": "Alain Cavalier"
+},
+{
+"as": "Self",
+"name": "Françoise Widhoff"
+},
+{
+"as": "Self",
+"name": "Vincent Lindon"
+},
+{
+"as": "Self",
+"name": "Nine d'Urso"
+},
+{
+"as": "Self",
+"name": "Emmanuèle Bernheim"
+},
+{
+"as": "Self",
+"name": "Suzanne Angevin"
+},
+{
+"as": "Self",
+"name": "Vania Jaikin Miyazaki"
+},
+{
+"as": "Self",
+"name": "Corinne Angevin"
+}
+],
+"genres": [
+"Dokumentum"
+],
+"countries": [
+"FR"
+],
+"runtime": 86,
+"release": "2026-11-25",
+"tmdb_id": 1670563,
+"imdb_id": "tt41829928",
+"poster": "/IfFdFMprWquDfJok7WqTJ7Y1an.jpg",
+"backdrop": "/uxUwpYPlFSidyaF7g4NyZvpoksE.jpg",
+"overview": "Alain Cavalier, a mindig kamerával járó filmes, szenvedéllyel filmezi tovább az életet, és közben önmagáról, főleg másokról tanul. Ahogy öregszik, érzi, hogy lassul, veszít lendületéből és könnyedségéből, ezért torokszorongva, de nevetve videónaplót vezet a mozitól való búcsújáról. Ez lesz az utolsó filmje.",
+"checked": true,
+"sources": {
+"Les Inrockuptibles": 10,
+"Critikat": 2
+}
+},
+{
+"rank": 86,
+"title": "A Day in the Life of Jo: Chapter Phaedra",
+"score": 7.6,
+"plot": "Egy melankolikus 15 éves lány egyetlen napja: vers, zene, összezördülés az anyjával és folyton váltó hangulatok.",
+"original_title": "Μία μέρα στη ζωή της Τζο: Κεφάλαιο Φαίδρα",
+"directors": [
+"Jacqueline Lentzou"
+],
+"writers": [
+"Jacqueline Lentzou"
+],
+"cast": [
+{
+"as": "Jo",
+"name": "Evita Andriopoulou"
+},
+{
+"as": "Eleni",
+"name": "Eleni Vergeti"
+},
+{
+"as": "Phaedra",
+"name": "Anastasia Gouliamou"
+},
+{
+"as": "Jo's Father",
+"name": "Ektoras Lygizos"
+},
+{
+"as": "Petros",
+"name": "Stefanos Sourrapas"
+},
+{
+"as": "Young Police Officer",
+"name": "Victor Benouzilio"
+},
+{
+"as": "Music Teacher",
+"name": "Thodoris Oikonomou"
+},
+{
+"as": "Mechanic",
+"name": "Stergios Mikroutsikos"
+}
+],
+"genres": [
+"Dráma"
+],
+"countries": [
+"GR",
+"FR",
+"DE"
+],
+"runtime": 88,
+"release": "2026-09-08",
+"tmdb_id": 1510542,
+"imdb_id": "tt43704171",
+"poster": "/cGLHtBbfBoKlnq6U2aeog8d24UY.jpg",
+"backdrop": "/kK8aZ2JAzbZUCCzENrlgUzcVH4w.jpg",
+"overview": "A 15 éves Jo melankolikus és vad, a zenei ízlése miatt szégyenlős, Phaedra éteri dala mégis mélyen megérinti. Verset ír, bocsánatkérő rózsát vág a rosszkedvű anyjának, de az éjszakai álmára nem emlékszik. A váltakozó hangulatok egy napja.",
+"checked": true,
+"sources": {
+"Sight and Sound": 32,
+"Far Out": 29
+}
+},
+{
+"rank": 87,
+"title": "Wicker",
+"score": 7.5,
+"plot": "A falu által kigúnyolt halásznő vesszőből fonat magának férjet. Olyan jól sikerül, hogy az egész közösség felbolydul tőle.",
+"title_hu": "A vesszőből font férj",
+"original_title": "Wicker",
+"directors": [
+"Eleanor Wilson",
+"Alex Huston Fischer"
+],
+"writers": [
+"Alex Huston Fischer",
+"Eleanor Wilson"
+],
+"cast": [
+{
+"as": "The Fisherwoman / Voice of the Wicker Woman (voice)",
+"name": "Olivia Colman"
+},
+{
+"as": "The Wicker Husband",
+"name": "Alexander Skarsgård"
+},
+{
+"as": "The Basketmaker",
+"name": "Peter Dinklage"
+},
+{
+"as": "The Tailor's Wife",
+"name": "Elizabeth Debicki"
+},
+{
+"as": "The Bottlewasher's Wife",
+"name": "Marli Siu"
+},
+{
+"as": "The Tailor",
+"name": "Nabhaan Rizwan"
+},
+{
+"as": "The Doctor",
+"name": "Richard E. Grant"
+},
+{
+"as": "The Butcher",
+"name": "Phil Daniels"
+}
+],
+"genres": [
+"Romantikus",
+"Fantasy",
+"Vígjáték"
+],
+"countries": [
+"GB",
+"US"
+],
+"runtime": 105,
+"release": "2026-10-21",
+"hu_release": "2027. jan. 7.",
+"tmdb_id": 1195803,
+"imdb_id": "tt29611136",
+"poster": "/1ULVqROaPRGEuuyuOFolnRWvYS7.jpg",
+"backdrop": "/9vVJCgiUJXbUSFOz1P4QOxHYnUU.jpg",
+"overview": "Egy tengerparti falu szélén élő halásznőt magányos élete és a közösség állandó gúnyolódása egyre inkább elkeserít. Megunva a környezetében élők szűklátókörűségét, felkéri a helyi kosárfonót, hogy készítsen neki egy férjet vesszőből. Amikor a különös teremtmény életre kel, és minden tekintetben felülmúlja a nő várakozásait, érkezése felbolygatja a falu életét: féltékenységet, vágyat és káoszt szít egy olyan közösségben, amelynek megszokott rendje hirtelen alapjaiban kérdőjeleződik meg.",
+"checked": true,
+"sources": {
+"CriticsTop10": 65
+}
+},
+{
+"rank": 88,
+"title": "The Diary of a Chambermaid",
+"score": 7.5,
+"plot": "Egy román cselédlány Bordeaux-ban más gyerekét neveli, esténként A szobalány naplóját próbálja, és a saját lánya hiányzik neki.",
+"title_hu": "Egy szobalány naplója",
+"original_title": "Le Journal d'une femme de chambre",
+"directors": [
+"Radu Jude"
+],
+"writers": [
+"Radu Jude"
+],
+"cast": [
+{
+"as": "Gianina",
+"name": "Ana Dumitrașcu"
+},
+{
+"as": "Marguerite Donnadieu",
+"name": "Mélanie Thierry"
+},
+{
+"as": "Kalil",
+"name": "Arnaud Baudoin"
+},
+{
+"as": "Madame Anne",
+"name": "Marie Rivière"
+},
+{
+"as": "Louen",
+"name": "Louen Bouteiller"
+},
+{
+"as": "Pierre Donnadieu",
+"name": "Vincent Macaigne"
+},
+{
+"as": "Ilinca",
+"name": "Ilinca Manolache"
+},
+{
+"as": "Maria",
+"name": "Sofia Dragoman"
+}
+],
+"genres": [
+"Dráma",
+"Vígjáték"
+],
+"countries": [
+"FR",
+"RO"
+],
+"runtime": 94,
+"release": "2026-10-23",
+"tmdb_id": 1472813,
+"imdb_id": "tt38785098",
+"poster": "/4s2tTxThQlcgbbMpcWsbmVvlcYG.jpg",
+"backdrop": "/dLY9SSDLgvWek6QwrDPWwUbz4fQ.jpg",
+"overview": "Gianina, a fiatal román nő háztartási alkalmazottként dolgozik egy bordeaux-i polgári családnál, ahol nap mint nap munkaadói kisfiáról, Louenről gondoskodik. Esténként egy amatőr színtársulat próbáira jár, ahol Octave Mirbeau A szobalány naplója című művének adaptációjában egy cselédlány szerepét próbálja, miközben saját élete egyre fájdalmasabban tükröződik vissza a színpadi történetben. Lánya Romániában nő fel tőle távol, az anyai hiány pedig lassan mély sebbé válik benne, ám a karácsony közeledtével felcsillan a viszontlátás reménye.",
+"checked": true,
+"sources": {
+"Sight and Sound": 49,
+"Filmvilág blog": 14
+}
+},
+{
+"rank": 89,
+"title": "Her Private Hell",
+"score": 7.3,
+"plot": "Neonfényes, hallucinációszerű thriller Nicolas Winding Refntől, csillogással, szexszel és erőszakkal.",
+"title_hu": "Neonpokol",
+"original_title": "Her Private Hell",
+"directors": [
+"Nicolas Winding Refn"
+],
+"writers": [
+"Nicolas Winding Refn",
+"Esti Giordani"
+],
+"cast": [
+{
+"as": "Elle",
+"name": "Sophie Thatcher"
+},
+{
+"as": "Private K",
+"name": "Charles Melton"
+},
+{
+"as": "Dominique",
+"name": "Havana Rose Liu"
+},
+{
+"as": "Hunter",
+"name": "Kristine Froseth"
+},
+{
+"as": "Ms. T",
+"name": "Shioli Kutsuna"
+},
+{
+"as": "Ms. S",
+"name": "Aoi Yamada"
+},
+{
+"as": "Johnny Thunders",
+"name": "Dougray Scott"
+},
+{
+"as": "Nico",
+"name": "Diego Calva"
+}
+],
+"genres": [
+"Horror",
+"Thriller",
+"Sci-Fi"
+],
+"countries": [
+"US",
+"DK",
+"GB"
+],
+"runtime": 109,
+"release": "2026-07-23",
+"tmdb_id": 1469342,
+"imdb_id": "tt36629665",
+"poster": "/nhqE4wfXyKfAX9z2RUTf38p2xeu.jpg",
+"backdrop": "/hS4FcOM5y71FurkBQgDLTBxmWZh.jpg",
+"overview": "Egy hipnotikus, őrült thriller, amely bővelkedik csillogásban, szexben és erőszakban.",
+"checked": true,
+"sources": {
+"CriticsTop10": 87,
+"Slant": null,
+"Little White Lies": 30
+}
+},
+{
+"rank": 90,
+"title": "Bouchra",
+"score": 6.7,
+"plot": "Egy New Yorkban élő marokkói filmes, itt éppen sakál, az anyjával folytatott telefonbeszélgetésekből próbálja megírni az első filmjét.",
+"original_title": "Bouchra",
+"directors": [
+"Orian Barki",
+"Meriem Bennani"
+],
+"writers": [
+"Orian Barki",
+"Meriem Bennani",
+"Ayla Mrabet"
+],
+"cast": [
+{
+"as": "Bouchra (voice)",
+"name": "Meriem Bennani"
+},
+{
+"as": "Yani (voice)",
+"name": "Orian Barki"
+},
+{
+"as": "Nabila (voice)",
+"name": "Fayçal Azizi"
+},
+{
+"as": "Nikki (voice)",
+"name": "Ariana Faye Allensworth"
+},
+{
+"as": "Abdellatif (voice)",
+"name": "Hassan Hamdani"
+},
+{
+"as": "Aïcha (voice)",
+"name": "Yto Barrada"
+},
+{
+"as": "Aïcha (voice)",
+"name": "Dounia Berrada"
+},
+{
+"as": "Yamna (voice)",
+"name": "Bouchra Benzekri"
+}
+],
+"genres": [
+"Animációs",
+"Dráma",
+"Vígjáték"
+],
+"countries": [
+"US",
+"IT"
+],
+"runtime": 83,
+"release": "2026-06-03",
+"tmdb_id": 1517206,
+"imdb_id": "tt36543744",
+"poster": "/vphG0OWe7kL0P5xzQJiGNwKZ4EU.jpg",
+"backdrop": "/zWK4BJMWFqlTQqa6S5Ta2kWJ8jE.jpg",
+"overview": "Bouchra, a New Yorkban élő queer marokkói sakál első filmjén alkotói válsággal küzd. Casablancai édesanyjával nehéz, de esedékes telefonbeszélgetései kezdik befolyásolni a projektet. Miközben a művészélet bizonytalanságával, kulturális identitása szakadásával és szerelmi kapcsolataival birkózik, érzelmi számvetése válik az önkifejezés útjává.",
+"checked": true,
+"sources": {
+"CriticsTop10": 85,
+"Les Inrockuptibles": 17
+}
+},
+{
+"rank": 91,
+"title": "My Father's Shadow",
+"score": 6.7,
+"plot": "1993-ban két nigériai kisfiú egy napot tölt Lagosban a ritkán látott apjával, miközben a választási válság elszabadul.",
+"original_title": "My Father's Shadow",
+"directors": [
+"Akinola Davies Jr."
+],
+"writers": [
+"Wale Davies",
+"Akinola Davies Jr."
+],
+"cast": [
+{
+"as": "Folarin",
+"name": "Ṣọpẹ́ Dìrísù"
+},
+{
+"as": "Olaremi",
+"name": "Chibuike Marvellous Egbo"
+},
+{
+"as": "Akinola",
+"name": "Godwin Egbo"
+},
+{
+"as": "Young Remi",
+"name": "Akereli David"
+},
+{
+"as": "Young Akin",
+"name": "Owa Orire Jeremiah"
+},
+{
+"as": "Bola",
+"name": "Efon Wini"
+},
+{
+"as": "Corridor",
+"name": "Olarotimi Fakunle"
+},
+{
+"as": "Emeka",
+"name": "Greg 'Teddybear' Ojeufa"
+}
+],
+"genres": [
+"Dráma"
+],
+"countries": [
+"NG",
+"GB",
+"IE"
+],
+"runtime": 93,
+"release": "2025-09-19",
+"tmdb_id": 1432605,
+"imdb_id": "tt35695538",
+"poster": "/pwxgAsfKviP8pt6LHbU97N0UV9l.jpg",
+"backdrop": "/AbxSu97NHWg3zXAPwoFnFzIo2VA.jpg",
+"overview": "Két fiatal testvér az 1993-as nigériai választási válság idején elidegenedett apjukkal felfedezi Lagos városát, és szemtanúi lesznek mind a város nagyságának, mind apjuk mindennapi küzdelmeinek, miközben politikai zavargások fenyegetik hazautazásukat.",
+"checked": true,
+"sources": {
+"The Guardian": 22,
+"BBC Culture": 22,
+"Time Out": 45
+}
+},
+{
+"rank": 92,
+"title": "The Only Living Pickpocket in New York",
+"score": 6.7,
+"plot": "Egy öregedő New York-i zsebtolvaj rossz embertől lop, és versenyt fut az idővel, hogy visszaszerezze a már eladott zsákmányt.",
+"title_hu": "Az utolsó New York-i zsebtolvaj",
+"original_title": "The Only Living Pickpocket in New York",
+"directors": [
+"Noah Segan"
+],
+"writers": [
+"Noah Segan"
+],
+"cast": [
+{
+"as": "Harry",
+"name": "John Turturro"
+},
+{
+"as": "Dylan",
+"name": "Will Price"
+},
+{
+"as": "Ben",
+"name": "Steve Buscemi"
+},
+{
+"as": "Detective Warren",
+"name": "Giancarlo Esposito"
+},
+{
+"as": "Moira, The Boss",
+"name": "Jamie Lee Curtis"
+},
+{
+"as": "Kelly",
+"name": "Tatiana Maslany"
+},
+{
+"as": "Rosie",
+"name": "Karina Arroyave"
+},
+{
+"as": "Eve",
+"name": "Victoria Moroles"
+}
+],
+"genres": [
+"Dráma",
+"Thriller",
+"Bűnügyi"
+],
+"countries": [
+"US"
+],
+"runtime": 89,
+"release": "2026-10-16",
+"tmdb_id": 1458099,
+"imdb_id": "tt36482679",
+"poster": "/zNh3rksFBTAGC426LBTwQlhehdB.jpg",
+"backdrop": "/oahXjJ0UxnkJthITntGMrXVXQsJ.jpg",
+"overview": "Harry Lehman, az öregedő New York-i zsebtolvaj egy olyan városban próbálja fenntartani régi mesterségét, amely már rég túllépett rajta: a készpénzzel teli pénztárcák helyét könnyen letiltható bankkártyák vették át, ő pedig egyre nehezebben boldogul, miközben beteg feleségéről, Rosie-ról is gondoskodnia kell. Egy balul sikerült lopás után azonban véletlenül egy értékes USB-kulcsot zsákmányol és ad tovább, amivel magára haragít egy bosszúvágyó bűnözőcsaládot. Harrynek versenyt kell futnia az idővel, hogy visszaszerezze és visszajuttassa a zsákmányt, miközben a régi alvilági szabályok, a megváltozott város és saját múltjának terhei egyszerre szorítják sarokba.",
+"checked": true,
+"sources": {
+"CriticsTop10": 75,
+"Far Out": 21
+}
+},
+{
+"rank": 93,
+"title": "Magellan",
+"score": 6.3,
+"plot": "Magellán megkerülné a világot, de a hódítás és a hit megszállottja lesz, míg a Fülöp-szigeteken az ellenállásba nem ütközik.",
+"original_title": "Magalhães",
+"directors": [
+"Lav Diaz"
+],
+"writers": [
+"Lav Diaz"
+],
+"cast": [
+{
+"as": "Fernão de Magalhães",
+"name": "Gael García Bernal"
+},
+{
+"as": "Enrique de Malacca",
+"name": "Amado Arjay Babon"
+},
+{
+"as": "Rajah Humabon",
+"name": "Ronnie Lazaro"
+},
+{
+"as": "María Caldera Beatriz Barbosa",
+"name": "Ângela Ramos"
+},
+{
+"as": "Duarte Barbosa",
+"name": "Dario Yazbek Bernal"
+},
+{
+"as": "Francisco Serrão",
+"name": "Tomás Alves"
+},
+{
+"as": "Rajah Kulambo",
+"name": "Bong Cabrera"
+},
+{
+"as": "Reyna Juana",
+"name": "Hazel Orencio"
+}
+],
+"genres": [
+"Történelmi",
+"Kaland",
+"Dráma"
+],
+"countries": [
+"PH",
+"PT",
+"ES",
+"FR",
+"TW"
+],
+"runtime": 160,
+"release": "2025-09-10",
+"tmdb_id": 975335,
+"imdb_id": "tt36456563",
+"poster": "/iS6da0E4m3RyXRxNmQPzEGvofte.jpg",
+"backdrop": "/8nv5MUtEBMX4DDkrFkDhkppRxuD.jpg",
+"checked": true,
+"sources": {
+"CriticsTop10": 71
+}
+},
+{
+"rank": 94,
+"title": "Bitter Christmas",
+"score": 6.1,
+"plot": "Egy reklámrendező az anyja halála után Lanzarotéra menekül, a sorsa pedig összefonódik azzal, aki éppen megírja.",
+"title_hu": "Keserű karácsony",
+"original_title": "Amarga Navidad",
+"directors": [
+"Pedro Almodóvar"
+],
+"writers": [
+"Pedro Almodóvar"
+],
+"cast": [
+{
+"as": "Elsa Rosado",
+"name": "Bárbara Lennie"
+},
+{
+"as": "Raúl Durán",
+"name": "Leonardo Sbaraglia"
+},
+{
+"as": "Mónica",
+"name": "Aitana Sánchez-Gijón"
+},
+{
+"as": "Patricia",
+"name": "Victoria Luengo"
+},
+{
+"as": "Bonifacio",
+"name": "Patrick Criado"
+},
+{
+"as": "Natalia",
+"name": "Milena Smit"
+},
+{
+"as": "Santi",
+"name": "Quim Gutiérrez"
+},
+{
+"as": "Gabriela",
+"name": "Rossy de Palma"
+}
+],
+"genres": [
+"Dráma",
+"Vígjáték"
+],
+"countries": [
+"ES"
+],
+"runtime": 111,
+"release": "2026-03-20",
+"tmdb_id": 1088548,
+"imdb_id": "tt28088049",
+"poster": "/ji29dXqoeIsQiVnXAkzI4nzxMjr.jpg",
+"backdrop": "/vkaujALtN1SZGr4M54selGTImVY.jpg",
+"overview": "Miután édesanyja decemberben meghal, a reklámigazgatóként dolgozó Elsa a munkába menekül, hogy megbirkózzon a veszteséggel. Amikor egy pánikroham pihenésre kényszeríti, úgy dönt, barátnőjével, Patriciával Lanzarotéra utazik. A két nő története párhuzamosan fut egy forgatókönyvíró és egy filmrendező sorsával, feltárva, hogyan fonódik össze elválaszthatatlanul az élet és a fikció, olykor fájdalmas módon.",
+"checked": true,
+"sources": {
+"CriticsTop10": 83,
+"Time Out": 25
+}
+},
+{
+"rank": 95,
+"title": "Life of Jorge Luis Borges",
+"score": 6.1,
+"plot": "Öt és fél órás filmesszé Borgesről: iratok, könyvek és helyszínek nyomában egy rejtőzködő élet titkaiért.",
+"original_title": "Biografía de Jorge Luis Borges",
+"directors": [
+"Mariano Llinás"
+],
+"cast": [
+{
+"as": "Montequín",
+"name": "Ernesto Montequín"
+},
+{
+"as": "Helft",
+"name": "Nicolás Helft"
+},
+{
+"as": "",
+"name": "Laura Paredes"
+},
+{
+"as": "",
+"name": "Milva Leonardi"
+},
+{
+"as": "",
+"name": "Pablo Dacal"
+},
+{
+"as": "",
+"name": "Fernando Martín Peña"
+},
+{
+"as": "",
+"name": "Mariano Llinás"
+}
+],
+"genres": [
+"Dokumentum"
+],
+"countries": [
+"AR"
+],
+"runtime": 330,
+"release": "2026-11-08",
+"tmdb_id": 1736494,
+"imdb_id": "tt43704443",
+"poster": "/iKCuDrDTeZL0EzkZsIoSaHiuMxN.jpg",
+"backdrop": "/njAKIRAbuteJmFR4Spi4eZreIpF.jpg",
+"overview": "Borges életrajza a hátrahagyott iratok, az olvasott könyvek és a bejárt helyek alapos feltárására épül, és egy különleges életet próbál megfejteni. Borges rejtett, föld alatti harcosként élt, akinek ügye az irodalom volt, királyságként és tájként elképzelve. A film ennek a titkos zarándoknak állít emléket.",
+"checked": true,
+"sources": {
+"Sight and Sound": 36
+}
+},
+{
+"rank": 96,
+"title": "Tuner",
+"score": 6.1,
+"plot": "Egy különleges hallású zongorahangoló rájön, hogy széfeket is ki tud nyitni, és egy betörőbanda csapdájába kerül.",
+"title_hu": "A zongorahangoló",
+"original_title": "Tuner",
+"directors": [
+"Daniel Roher"
+],
+"writers": [
+"Daniel Roher",
+"Robert Ramsey"
+],
+"cast": [
+{
+"as": "Niki White",
+"name": "Leo Woodall"
+},
+{
+"as": "Harry Horowitz",
+"name": "Dustin Hoffman"
+},
+{
+"as": "Uri",
+"name": "Lior Raz"
+},
+{
+"as": "Ruthie",
+"name": "Havana Rose Liu"
+},
+{
+"as": "Marla",
+"name": "Tovah Feldshuh"
+},
+{
+"as": "Yoni",
+"name": "Gil Cohen"
+},
+{
+"as": "Benny",
+"name": "Nissan Sakira"
+},
+{
+"as": "Mansion Homeowner",
+"name": "Alisen Richmond-Peck"
+}
+],
+"genres": [
+"Bűnügyi",
+"Romantikus",
+"Zenei"
+],
+"countries": [
+"CA",
+"US"
+],
+"runtime": 108,
+"release": "2026-05-21",
+"tmdb_id": 1340206,
+"imdb_id": "tt33296751",
+"poster": "/qHAgrKdslbNQHd0el3ewvIZPMqK.jpg",
+"backdrop": "/y04gpYp8rJoUud6vf8okqHIdP4V.jpg",
+"overview": "Egy tehetséges zongorahangolóról kiderül, hogy egyedülállóan pontos hangolási tehetsége a legbiztonságosabbnak vélt széfek feltörésére is képessé teszi. Niki, hogy ki tudja fizetni - barátja és mentora - Harry kórházi költségeit, kénytelen is használni ezen képességét és csatlakozik egy betörő bandához. Hamar rájön azonban, hogy csapdába esett és nem szállhat ki, mert különben szerelme, Ruthie életét kockáztatja.",
+"checked": true,
+"sources": {
+"CriticsTop10": 87,
+"The Guardian": 39,
+"Far Out": 22
+}
+},
+{
+"rank": 97,
+"title": "The Misconceived",
+"score": 5.6,
+"plot": "Egy bukott filmes egyedülálló apaként lakásfelújításból él. Kísérleti, 3D-ben renderelt vígjáték az alkotók munkakörülményeiről.",
+"original_title": "The Misconceived",
+"directors": [
+"James N. Kienitz Wilkins"
+],
+"writers": [
+"James N. Kienitz Wilkins",
+"Robin Schavoir"
+],
+"cast": [
+{
+"as": "",
+"name": "Jesse Wakeman"
+},
+{
+"as": "",
+"name": "John Magary"
+},
+{
+"as": "",
+"name": "Callie Hernandez"
+},
+{
+"as": "",
+"name": "Jess Barbagallo"
+},
+{
+"as": "",
+"name": "Rachel Lin"
+},
+{
+"as": "",
+"name": "J. Dixon Byrne"
+},
+{
+"as": "",
+"name": "Theodore Bouloukos"
+}
+],
+"genres": [
+"Animációs",
+"Vígjáték",
+"Dráma"
+],
+"countries": [
+"US"
+],
+"runtime": 88,
+"release": "2026-05-08",
+"tmdb_id": 1580569,
+"imdb_id": "tt38916424",
+"poster": "/7IlvWgKYmkyNC7Wa9yrLxN9wYvF.jpg",
+"backdrop": "/eRXrUR2Ax7OYm6LRjaJkWrUEdgX.jpg",
+"overview": "Egy sikertelen filmesből lett egyedülálló apa megélhetésért küzd, miközben próbál önmaga maradni. James N. Kienitz Wilkins kísérleti, 3D-ben renderelt lakásfelújítós vígjátéka egyben maró értekezés a mai alkotók munkakörülményeiről.",
+"checked": true,
+"sources": {
+"CriticsTop10": 74
+}
+},
+{
+"rank": 98,
+"title": "Pillion",
+"score": 5.4,
+"plot": "A félszeg Colin egy magabiztos motoros alárendeltje lesz, és a szokatlan kapcsolatban lassan rájön, mire van szüksége.",
+"title_hu": "A szerelem fáj",
+"original_title": "Pillion",
+"directors": [
+"Harry Lighton"
+],
+"writers": [
+"Harry Lighton"
+],
+"cast": [
+{
+"as": "Colin",
+"name": "Harry Melling"
+},
+{
+"as": "Ray",
+"name": "Alexander Skarsgård"
+},
+{
+"as": "Peggy",
+"name": "Lesley Sharp"
+},
+{
+"as": "Pete",
+"name": "Douglas Hodge"
+},
+{
+"as": "Kevin",
+"name": "Jake Shears"
+},
+{
+"as": "Steve",
+"name": "Mat Hill"
+},
+{
+"as": "Don",
+"name": "Nick Figgis"
+},
+{
+"as": "Don's Wife",
+"name": "Zoe Engerer"
+}
+],
+"genres": [
+"Romantikus",
+"Dráma",
+"Vígjáték"
+],
+"countries": [
+"GB",
+"IE",
+"NL"
+],
+"runtime": 107,
+"release": "2025-11-28",
+"tmdb_id": 1287141,
+"imdb_id": "tt32321317",
+"poster": "/8M5qYwR0VVtsAsg2zZmuk92OBoA.jpg",
+"backdrop": "/vM6UBr6rNZkU5pihzMZfcHAbWsf.jpg",
+"overview": "Colin, a félénk férfi találkozik Rayjel, a magabiztos motorosbanda-vezérrel, aki beavatja őt egy alárendelt kapcsolatba. Ez kihívás elé állítja Colin hétköznapi életét, és szokatlan dinamikájuk révén személyes fejlődésre készteti.",
+"checked": true,
+"sources": {
+"CriticsTop10": 75
+}
+},
+{
+"rank": 99,
+"title": "What Does That Nature Say to You",
+"score": 5.1,
+"plot": "Egy fiatal költő először jár a barátnője szüleinél, és a hosszú, italos nap végére mindenki többet árul el magáról a kelleténél.",
+"original_title": "그 자연이 네게 뭐라고 하니",
+"directors": [
+"Hong Sang-soo"
+],
+"writers": [
+"Hong Sang-soo"
+],
+"cast": [
+{
+"as": "Ha Donghwa",
+"name": "Ha Seong-guk"
+},
+{
+"as": "Kim Oryeong",
+"name": "Kwon Hae-hyo"
+},
+{
+"as": "Choi Sunhee",
+"name": "Cho Yun-hee"
+},
+{
+"as": "Kim Junhee",
+"name": "Kang So-yi"
+},
+{
+"as": "Kim Neunghee",
+"name": "Park Mi-so"
+}
+],
+"genres": [
+"Dráma"
+],
+"countries": [
+"KR"
+],
+"runtime": 109,
+"release": "2025-05-14",
+"tmdb_id": 1418849,
+"imdb_id": "tt35499025",
+"poster": "/ajneL70wrATLhrXaYEuXHz9aep9.jpg",
+"backdrop": "/fZ6cXVESqUp2mq9NkYykrjz3EEG.jpg",
+"overview": "Egy fiatal költő a barátnőjét a szülei háza elé viszi, és elképedve látja, mekkora az épület. Találkozik a lány apjával, anyjával és húgával, és együtt töltenek egy hosszú napot beszélgetéssel, étellel és itallal.",
+"checked": true,
+"sources": {
+"CriticsTop10": 87,
+"Slant": null
+}
+},
+{
+"rank": 100,
+"title": "Coward",
+"score": 5.1,
+"plot": "Két belga katona az első világháború lövészárkaiban egymásban és a színjátszásban talál menedéket.",
+"original_title": "Les Braves",
+"directors": [
+"Lukas Dhont"
+],
+"writers": [
+"Lukas Dhont",
+"Angelo Tijssens"
+],
+"cast": [
+{
+"as": "Pierre",
+"name": "Emmanuel Macchia"
+},
+{
+"as": "Francis",
+"name": "Valentin Campagne"
+},
+{
+"as": "Jozef Stevens",
+"name": "Jef Jacobs"
+},
+{
+"as": "Jacobs",
+"name": "Willem De Schryver"
+},
+{
+"as": "Blanckaert",
+"name": "Liam Jacqmin"
+},
+{
+"as": "Gustaaf Cooreman",
+"name": "Mistral Guidotti"
+},
+{
+"as": "Jozef",
+"name": "Jonas Wertz"
+},
+{
+"as": "Thomas",
+"name": "Boris Bouchat"
+}
+],
+"genres": [
+"Dráma",
+"Romantikus",
+"Háborús"
+],
+"countries": [
+"BE",
+"FR",
+"NL",
+"GB"
+],
+"runtime": 127,
+"release": "2026-10-21",
+"tmdb_id": 1437981,
+"imdb_id": "tt39328391",
+"poster": "/qy5ytiCeyR9uW5HsLDOFaOQ8yEr.jpg",
+"backdrop": "/m8s442rSiRc6tXxmxeqs7UWTP2D.jpg",
+"overview": "Két első világháborús katona brutalitás közepette, de gyengéd bensőségességgel kötődik egymáshoz. A belga lövészárkok árnyékában a szerelemben és a művészetben találnak törékeny menedéket.",
+"checked": true,
+"sources": {
+"CriticsTop10": 94,
+"Slant": null,
+"Far Out": 8
+}
+}
+],
+"sources": [
+{
+"name": "CriticsTop10",
+"country": "US",
+"weight": 6,
+"url": "https://criticstop10.com/best-movies-of-2026/"
+},
+{
+"name": "IndieWire-szavazás",
+"country": "US",
+"weight": 2,
+"url": "https://www.indiewire.com/features/best-of/best-movies-of-2026-critics-poll-best-films-performances-1235235627/"
+},
+{
+"name": "Slant",
+"country": "US",
+"weight": 1,
+"url": "https://www.slantmagazine.com/film/the-25-best-films-of-2026/"
+},
+{
+"name": "Consequence",
+"country": "US",
+"weight": 1,
+"url": "https://consequence.net/list/25-best-movies-of-2026/"
+},
+{
+"name": "AFI (Amerikai Filmintézet)",
+"country": "US",
+"weight": 1,
+"url": "https://mozi1.hu/hirek/2026/12/ezek-2026-legjobb-filmjei-az-amerikai-filmintezet-szerint"
+},
+{
+"name": "Den of Geek",
+"country": "US",
+"weight": 0.5,
+"url": "https://www.denofgeek.com/movies/best-movies-of-2026/"
+},
+{
+"name": "Sight and Sound",
+"country": "UK",
+"weight": 3,
+"url": "https://www.yearendlists.com/2026/sight-sound-poll-the-50-best-films-of-2026"
+},
+{
+"name": "The Guardian",
+"country": "UK",
+"weight": 1,
+"url": "https://www.yearendlists.com/2026/guardian-the-50-best-movies-of-2026-in-the-us"
+},
+{
+"name": "BBC Culture",
+"country": "UK",
+"weight": 1,
+"url": "https://www.yearendlists.com/2026/bbc-culture-the-26-best-films-of-2026"
+},
+{
+"name": "Time Out",
+"country": "UK",
+"weight": 1,
+"url": "https://www.timeout.com/film/the-best-movies-of-2026"
+},
+{
+"name": "Little White Lies",
+"country": "UK",
+"weight": 1,
+"url": "https://www.yearendlists.com/2026/little-white-lies-the-30-best-films-of-2026"
+},
+{
+"name": "Far Out",
+"country": "UK",
+"weight": 0.5,
+"url": "https://www.yearendlists.com/2026/far-out-the-50-best-movies-of-2026"
+},
+{
+"name": "Mark Kermode",
+"country": "UK",
+"weight": 0.5,
+"url": "https://www.yearendlists.com/2026/mark-kermode-top-10-best-films-of-2026"
+},
+{
+"name": "The Skinny",
+"country": "SCO",
+"weight": 1,
+"url": "https://www.theskinny.co.uk/film/opinion/best-films-of-2026-the-skinny"
+},
+{
+"name": "Cahiers du Cinéma",
+"country": "FR",
+"weight": 1,
+"url": "https://www.yearendlists.com/2026/cahiers-du-cinema-top-10-films-of-2026"
+},
+{
+"name": "Les Inrockuptibles",
+"country": "FR",
+"weight": 1,
+"url": "https://www.yearendlists.com/2026/les-inrocks-our-top-films-of-2026"
+},
+{
+"name": "Critikat",
+"country": "FR",
+"weight": 1,
+"url": "https://www.critikat.com/panorama/editoriaux/top-10-5-de-lannee-2026/"
+},
+{
+"name": "Cineforum",
+"country": "IT",
+"weight": 1,
+"url": "https://cineforum.it/focus/Classifiche/I-migliori-film-del-2026"
+},
+{
+"name": "Cinematografo",
+"country": "IT",
+"weight": 1,
+"url": "https://www.cinematografo.it/riflettori/i-migliori-film-del-2026-cu2uw2uc"
+},
+{
+"name": "MYmovies",
+"country": "IT",
+"weight": 1,
+"url": "https://www.mymovies.it/cinemanews/2026/197762/"
+},
+{
+"name": "Quarta Parete",
+"country": "IT",
+"weight": 0.5,
+"url": "https://www.4pareteita.it/2026/12/25/migliori-film-2026/"
+},
+{
+"name": "FilmTV (közösségi)",
+"country": "IT",
+"weight": 0.5,
+"url": "https://www.filmtv.it/film/migliori/anno-2026/"
+},
+{
+"name": "Filmvilág blog",
+"country": "HU",
+"weight": 1,
+"url": "https://filmvilag.blog.hu/2026/07/16/2026_legjobb_filmjei_eddig"
+},
+{
+"name": "Pesti Nap",
+"country": "HU",
+"weight": 1,
+"url": "https://pestinap.hu/kultura/2026/11/24/101-film-amit-latnod-kell-meg-iden-2026-legjobb-filmjei/"
+}
+]
+}

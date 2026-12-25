@@ -28,6 +28,7 @@ import {
   List as ListIcon,
   HardDrive,
   BookOpen,
+  Trophy,
 } from 'lucide-react';
 import { BASIC_GENRES, DEMO_MOVIES, JELLYFIN_SORT_OPTIONS } from './data/demoLibrary';
 import {
@@ -76,6 +77,8 @@ import SeriesPage from './components/SeriesPage';
 import BooksPage from './components/BooksPage';
 import { readLibrary, writeLibrary, readCached, writeCached } from './services/libraryCache';
 import SpecsPage from './components/SpecsPage';
+import ToplistsPage from './components/ToplistsPage';
+import ToplistBuilder from './components/ToplistBuilder';
 import { loadCrew, fetchMissingCrew } from './services/crewData';
 import ServerConnectModal from './components/ServerConnectModal';
 import {
@@ -1954,10 +1957,19 @@ export default function App() {
             onLoadSpecs={loadSpecs}
             onSelectMovie={setDetailMovie}
             isLive={connection.mode === 'live'}
-            syncPanel={syncPanel}
+            syncPanel={
+              <>
+                {syncPanel}
+                <ToplistBuilder user={sbUser} showToast={showToast} />
+              </>
+            }
             onDeleteMovie={setDeleteTarget}
             onBulkDelete={setBulkTargets}
           />
+        )}
+
+        {movieMode && activeTab === 'toplists' && (
+          <ToplistsPage movies={movies} user={sbUser} onTogglePlayed={togglePlayedStable} onSelectMovie={setDetailMovie} showToast={showToast} />
         )}
 
         {movieMode && activeTab === 'watchlist' && (
@@ -2071,13 +2083,14 @@ export default function App() {
 
       {movieMode && (
       <nav className="fixed bottom-0 inset-x-0 z-40 h-[4.5rem] box-content pb-[env(safe-area-inset-bottom)] bg-slate-950/95 backdrop-blur-xl border-t border-slate-800/90">
-        <div className="max-w-2xl mx-auto h-full px-2 py-1.5 grid grid-cols-5 gap-1">
+        <div className="max-w-2xl mx-auto h-full px-2 py-1.5 grid grid-cols-6 gap-1">
           {[
             { id: 'library', label: 'Könyvtár', icon: Film, count: movies.length },
             { id: 'advanced', label: 'Advanced', icon: Sparkles, count: null },
             { id: 'lists', label: 'Listáim', icon: FolderHeart, count: customLists.length },
             { id: 'watchlist', label: 'Watchlist', icon: Bookmark, count: watchlist.length },
-            { id: 'specs', label: 'Specs', icon: HardDrive, count: null },
+            { id: 'toplists', label: 'Toplisták', icon: Trophy, count: null },
+            { id: 'specs', label: 'Spec & Settings', icon: HardDrive, count: null },
           ].map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -2106,7 +2119,7 @@ export default function App() {
                     </span>
                   )}
                 </div>
-                <span className="text-[11px] font-semibold mt-1">{item.label}</span>
+                <span className="text-[10px] sm:text-[11px] font-semibold mt-1 leading-tight text-center">{item.label}</span>
               </button>
             );
           })}

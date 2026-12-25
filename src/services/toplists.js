@@ -1,0 +1,51 @@
+import { supabase } from './supabaseClient';
+import { invoke } from './tagSearch';
+
+// A kézzel összeállított évek a public/toplists/{év}.json fájlokban vannak (index.json: az évek listája),
+// a gombbal készítettek a Supabase dm_toplists táblájában. Ha egy év mindkettőben megvan, a fájl nyer.
+const file = (name) => fetch(`/toplists/${name}.json`).then((r) => (r.ok ? r.json() : Promise.reject(new Error('A toplista nem tölthető be.'))));
+let indexPromise = null;
+const fileYears = () => (indexPromise ??= file('index').catch((e) => { indexPromise = null; throw e; }));
+
+export async function loadYears() {
+  const [files, { data }] = await Promise.all([fileYears(), supabase.from('dm_toplists').select('year')]);
+  return [...new Set([...files, ...(data || []).map((r) => r.year)])].sort((a, b) => b - a);
+}
+
+export async function loadToplist(year) {
+  if ((await fileYears()).includes(year)) return file(year);
+  const { data, error } = await supabase.from('dm_toplists').select('year, films, sources').eq('year', year).single();
+  if (error) throw new Error('A toplista betöltése nem sikerült: ' + error.message);
+  return data;
+}
+
+// Melyik évet készítené el a gomb: a félbemaradt évet folytatja, különben a legutóbbi utánit kezdi.
+export async function nextBuild() {
+  const [year] = await loadYears();
+  if (!(await fileYears()).includes(year)) {
+    const { films } = await loadToplist(year);
+    if (films.some((f) => !f.checked)) return { year, resume: true };
+  }
+  return { year: year + 1, resume: false };
+}
+
+export async function buildToplist({ year, resume }, onProgress) {
+  let left = resume ? Infinity : (await invoke('dometeka-toplist', { action: 'build', year })).remaining;
+  while (left > 0) {
+    const { remaining } = await invoke('dometeka-toplist', { action: 'enrich', year });
+    if (remaining >= left) throw new Error('A filmadatok pótlása elakadt, próbáld újra később.');
+    left = remaining;
+    onProgress(100 - remaining);
+  }
+}
+
+// A könyvtáron kívüli látott filmek (public.dm_user_data.seen_films).
+export async function loadSeen() {
+  const { data, error } = await supabase.from('dm_user_data').select('seen_films').maybeSingle();
+  if (error) throw new Error('A látott filmek betöltése nem sikerült: ' + error.message);
+  return data?.seen_films || [];
+}
+export async function saveSeen(userId, seen) {
+  const { error } = await supabase.from('dm_user_data').upsert({ user_id: userId, seen_films: seen }, { onConflict: 'user_id' });
+  if (error) throw new Error('A látott filmek mentése nem sikerült: ' + error.message);
+}

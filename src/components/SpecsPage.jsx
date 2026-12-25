@@ -261,6 +261,7 @@ export default function SpecsPage({ movies, specsMap, specsStatus, onLoadSpecs, 
 
   return (
     <div className="space-y-4">
+      <h1 className="text-xl font-bold text-white">Spec & Settings</h1>
       {syncPanel}
 
       <div className="flex items-center justify-between gap-2">

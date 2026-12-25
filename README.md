@@ -35,7 +35,7 @@ Egyetlen felhasználó (Döme) használja.
   hívással; forrásmegjelölés kötelező, az Advanced fül alján van), TMDb fél súllyal (átlag + szavazatszám a `dm_tmdb_crew`-ból; a Jellyfin CommunityRating
   is TMDb-érték), Letterboxd ×2 (szavazatszámmal), Rotten Tomatoes ÷10 (fél súllyal, darabszám nélkül). Forrásonként
   súly = alapsúly × n/(n+k); az eredmény a semleges 6.5 felé húzódik, így a kevés szavazatú szélső értékek nem kerülnek előre.
-- Specs fül (alsó menü): a teljes könyvtár fájladatai (Jellyfin MediaSources, lapozva), szűrés felbontásra, HDR-re,
+- Spec & Settings fül (alsó menü, régen Specs): a teljes könyvtár fájladatai (Jellyfin MediaSources, lapozva), szűrés felbontásra, HDR-re,
   kódekre, hangra; cserére jelölés kiírt szabályokkal (`REPLACE_RULES`, `src/services/techSpecs.js`); duplikációkeresés
   (egy tétel több fájllal, illetve külön tételek azonos TMDb/IMDb-azonosítóval vagy címmel+évvel). Az adatok az IndexedDB-ben
   gyorsítótárazva, naponta frissülnek. Itt van a Jellyfin-kapcsolat, a könyvtár újratöltése és az okoskereső-szinkron is.
@@ -44,6 +44,12 @@ Egyetlen felhasználó (Döme) használja.
 ## Funkciók röviden
 
 - **Filmek / Sorozatok kapcsoló** (fejléc, a logó mellett): csak akkor jelenik meg, ha a Jellyfinben van sorozat. A sorozat-nézet egyszerű: keresés, rendezés (név, év, hozzáadás, epizódszám), évadonkénti epizódlista címmel, leírással, szereplőkkel; epizódonként és évadonként állítható a látott-állapot, epizódonként feliratot is lehet keresni. A Sorozatok gomb (és a lista melletti frissítés gomb) új fájlokat keres a szerveren, újratölti a listát, és a hiányos sorozatok adatait a Jellyfinen át pótolja (TMDb). Listák, specifikációk és értékelések itt nincsenek.
+- **Toplisták** (alsó menü): évenkénti top 100 a kritikusi év végi listákból, 100-tól 1-ig, évválasztóval, látottsági aránnyal és
+  „Fent van a Dömetékában” jelzéssel; a címre kattintva adatlap. Könyvtári filmnél a látottság a Jellyfinből jön (és oda íródik),
+  a többinél a `dm_user_data.seen_films` oszlopba. Kézzel összeállított évek: `public/toplists/{év}.json` + `index.json`;
+  gombbal készítettek: `dm_toplists` tábla. A „Következő év toplistájának elkészítése” gomb (Spec & Settings) a `dometeka-toplist`
+  Edge Functiont hívja (CriticsTop10 + yearendlists.com kiadói; olasz, skót és magyar forrást nem olvas), a TMDb-adatokat 20-asával pótolja.
+  Pontozás: `supabase/functions/dometeka-toplist/logic.js`.
 - **Nyerőgép** (fejléc, kockaikon): három pörgő plakáthenger, „tartom” gombokkal; alapból a még nem látott filmekből választ.
 - **Statisztika** (fejléc): darabszám, látott arány, játékidő, műfaj/évtized/rendező/színész eloszlás, a Specs-ből lemezterület és felbontások.
 - **Hasonló a könyvtáradból** (adatlap): közös rendező, operatőr, műfaj, színészek alapján.
