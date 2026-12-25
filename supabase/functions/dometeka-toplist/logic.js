@@ -68,10 +68,15 @@ export function rankFilms(sources, limit = 100) {
   for (const s of sources) total[s.country] = (total[s.country] || 0) + s.weight;
   const used = Object.keys(total).reduce((a, c) => a + (COUNTRY_WEIGHT[c] || 0), 0);
   const films = new Map();
+  // Ugyanaz a film alcímmel és anélkül, vagy évszámmal a cím végén: „X (2025)”, „X: Alcím” és „X” egy tétel.
+  const clean = (t) => t.replace(/\s*\((?:19|20)\d\d\)$/, '');
+  const all = new Set(sources.flatMap((s) => s.items.map((i) => norm(clean(i.title)))));
+  const keyOf = (t) => { const short = norm(t.split(':')[0]); return t.includes(':') && all.has(short) ? short : norm(t); };
   for (const s of sources) {
     const once = new Set();
-    for (const { rank, title } of s.items) {
-      const k = norm(title);
+    for (const { rank, title: raw } of s.items) {
+      const title = clean(raw);
+      const k = keyOf(title);
       if (!k || once.has(k)) continue;
       once.add(k);
       const f = films.get(k) || { title, score: 0, sources: {} };

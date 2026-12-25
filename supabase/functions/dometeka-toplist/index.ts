@@ -40,7 +40,7 @@ async function collect(year: number, log: Log) {
   const ct = parseCriticsTop10(await page(ctUrl, log));
   if (ct.length >= 20) sources.push({ name: 'CriticsTop10', country: 'US', weight: 6, url: ctUrl, items: ct });
   const slugs = new Set<string>();
-  for (let p = 1; p <= 12; p++) {
+  for (let p = 1; p <= 20; p++) {
     const found = parseListLinks(await page(`https://www.yearendlists.com/category/${year}-movies${p > 1 ? `/page/${p}` : ''}`, log), year);
     const fresh = found.filter((s) => !slugs.has(s));
     if (!fresh.length) break;

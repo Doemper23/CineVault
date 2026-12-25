@@ -25,6 +25,11 @@ test('pontozás: hiányzó ország nem húz le, ismétlődő cím egyszer szám�
   assert.deepEqual(r[0].sources, { A: 3, B: 1 });
   assert.equal(r[1].score, 76.9); // 100 × 40/52
   assert.equal(rankFilms([{ name: 'A', country: 'US', weight: 1, items: [{ rank: 1, title: 'X' }] }])[0].score, 100);
+  const same = rankFilms([
+    { name: 'A', country: 'US', weight: 1, items: [{ rank: 1, title: 'Gun (2025)' }, { rank: 2, title: 'Dead Man: A Mystery' }, { rank: 3, title: 'Avatar: Fire' }] },
+    { name: 'B', country: 'UK', weight: 1, items: [{ rank: 1, title: 'Gun' }, { rank: 2, title: 'Dead Man' }] },
+  ]);
+  assert.deepEqual(same.map((f) => f.title), ['Gun', 'Dead Man: A Mystery', 'Avatar: Fire']);
 });
 
 test('TMDb-választás: pontos cím, közeli év', () => {
