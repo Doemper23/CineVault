@@ -4,7 +4,7 @@
 // Egyszeri kulccsal (a sor job mezője) is hívható, hogy adatbázisból indítva is fusson; a kulcsot utána törölni kell.
 // Titkos változók: TMDB_API_KEY (kötelező), ANTHROPIC_API_KEY (a hiányzó magyar leírások fordításához, elhagyható).
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { PUBLISHERS, parseCriticsTop10, parseListLinks, parseYearEndList, pickTmdb, rankFilms } from './logic.js';
+import { PUBLISHERS, parseCriticsTop10, parseListLinks, parseYearEndList, rankFilms, sameDirector, tmdbCandidates, mergeSame } from './logic.js';
 
 const BATCH = 20;
 const CORS = {
@@ -35,7 +35,7 @@ async function page(url: string, log: Log, retry = true): Promise<string> {
 }
 
 async function collect(year: number, log: Log) {
-  const sources: { name: string; country: string; weight: number; url: string; items: { rank: number; title: string }[] }[] = [];
+  const sources: { name: string; country: string; weight: number; url: string; items: { rank: number; title: string; director?: string }[] }[] = [];
   const ctUrl = `https://criticstop10.com/best-movies-of-${year}/`;
   const ct = parseCriticsTop10(await page(ctUrl, log));
   if (ct.length >= 20) sources.push({ name: 'CriticsTop10', country: 'US', weight: 6, url: ctUrl, items: ct });
@@ -56,23 +56,39 @@ async function collect(year: number, log: Log) {
   return sources;
 }
 
-async function tmdb(path: string, params: Record<string, string>) {
+async function tmdb(path: string, params: Record<string, string>, retry = 3) {
   const key = Deno.env.get('TMDB_API_KEY') ?? '';
   const token = key.startsWith('eyJ');
   const r = await fetch(`https://api.themoviedb.org/3${path}?${new URLSearchParams(token ? params : { ...params, api_key: key })}`, {
     headers: token ? { Authorization: `Bearer ${key}` } : {}, signal: AbortSignal.timeout(15000),
   });
   if (r.status === 404) return null;
+  if (r.status === 429 && retry) { await wait(3000); return tmdb(path, params, retry - 1); }
   if (!r.ok) throw new Error(`TMDb ${r.status}`);
   return r.json();
 }
 
-async function enrich(f: Film, year: number): Promise<Film> {
-  let id = Number(f.tmdb_id) || 0;
-  if (!id) {
-    const d = await tmdb('/search/movie', { query: f.title, include_adult: 'false' });
-    id = pickTmdb(d?.results, f.title, year)?.id ?? 0;
+// Ismert rendezőnél csak az ő filmje jó (gyakori címeknél a népszerűbb film téves lenne); inkább üres adatlap, mint rossz film.
+async function findTmdb(f: Film, year: number): Promise<number> {
+  const search = async (extra: Record<string, string>) => (await tmdb('/search/movie', { query: f.title, include_adult: 'false', ...extra }))?.results ?? [];
+  const first = await search({});
+  const director = String(f.director ?? '');
+  if (!director) return tmdbCandidates(first, f.title, year).find((c) => c.near)?.id ?? 0;
+  const tried = new Set<number>();
+  for (const results of [first, await search({ year: String(year) }), await search({ year: String(year - 1) })]) {
+    for (const { id } of tmdbCandidates(results, f.title, year).slice(0, 8)) {
+      if (tried.has(id)) continue;
+      tried.add(id);
+      const c = await tmdb(`/movie/${id}/credits`, { language: 'en-US' });
+      if (sameDirector(director, (c?.crew ?? []).filter((x: { job: string }) => x.job === 'Director').map((x: { name: string }) => x.name))) return id;
+    }
   }
+  const exact = tmdbCandidates(first, f.title, year).filter((c) => c.exact);
+  return exact.length === 1 && exact[0].near ? exact[0].id : 0;
+}
+
+async function enrich(f: Film, year: number): Promise<Film> {
+  const id = Number(f.tmdb_id) || await findTmdb(f, year);
   if (!id) return { ...f, tmdb_id: null, checked: true };
   // A stábot külön, angolul kérjük: magyarul a TMDb a nem latin betűs neveket eredeti írással adja.
   const [d, credits] = await Promise.all([
@@ -168,7 +184,8 @@ Deno.serve(async (req: Request) => {
       for (let i = 0; i < todo.length; i += 5) done.push(...(await Promise.all(todo.slice(i, i + 5).map((f) => enrich(f, year)))));
       await translate(done);
       const byRank = new Map(done.map((f) => [f.rank, f]));
-      const next = films.map((f) => byRank.get(f.rank) ?? f);
+      let next = films.map((f) => byRank.get(f.rank) ?? f);
+      if (done.length && next.every((f) => f.checked)) next = mergeSame(next) as Film[];
       const { error } = await db.from('dm_toplists').update({ films: next, updated_at: new Date().toISOString() }).eq('year', year);
       if (error) throw error;
       return json(200, { ok: true, year, remaining: next.filter((f) => !f.checked).length });

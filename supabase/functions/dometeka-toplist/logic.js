@@ -57,7 +57,7 @@ export function parseYearEndList(html) {
     const title = plain(inner.match(/class="entry-title"[^>]*>([\s\S]*?)<\/span>/)?.[1] ?? inner);
     if (!title || seen.has(id)) continue;
     seen.add(id);
-    out.push({ rank: out.length + 1, title });
+    out.push({ rank: out.length + 1, title, director: plain(inner.match(/class="book-author"[^>]*>([\s\S]*?)<\/div>/)?.[1]) });
   }
   return out;
 }
@@ -74,13 +74,14 @@ export function rankFilms(sources, limit = 100) {
   const keyOf = (t) => { const short = norm(t.split(':')[0]); return t.includes(':') && all.has(short) ? short : norm(t); };
   for (const s of sources) {
     const once = new Set();
-    for (const { rank, title: raw } of s.items) {
+    for (const { rank, title: raw, director } of s.items) {
       const title = clean(raw);
       const k = keyOf(title);
       if (!k || once.has(k)) continue;
       once.add(k);
       const f = films.get(k) || { title, score: 0, sources: {} };
       f.score += Math.max(0, 101 - rank) * (s.weight / total[s.country]) * (COUNTRY_WEIGHT[s.country] / used);
+      if (director) f.director ||= director;
       f.sources[s.name] = rank;
       films.set(k, f);
     }
@@ -89,14 +90,32 @@ export function rankFilms(sources, limit = 100) {
     .map((f, i) => ({ rank: i + 1, ...f, score: Math.round(f.score * 10) / 10 }));
 }
 
-// A TMDb-találatok közül a legjobb: pontos cím előnyben, az évtől legfeljebb 2 évre.
-export function pickTmdb(results, title, year) {
+// TMDb-jelöltek sorrendben: pontos cím, az évhez legközelebbi, népszerűbb.
+export function tmdbCandidates(results, title, year) {
   const t = norm(title);
-  const fits = (results || []).filter((r) => {
+  const key = (r) => {
     const y = Number(String(r.release_date || '').slice(0, 4));
-    return !y || Math.abs(y - year) <= 2;
-  });
-  const exact = fits.filter((r) => norm(r.title) === t || norm(r.original_title) === t);
-  // shortcut: azonos című filmeknél a népszerűbb nyer; ha téveszt, a tmdb_id kézzel javítható
-  return (exact.length ? exact : fits).sort((a, b) => (exact.length ? (b.popularity || 0) - (a.popularity || 0) : 0))[0] || null;
+    return [norm(r.title) === t || norm(r.original_title) === t ? 0 : 1, y ? Math.max(0, Math.abs(y - year) - 1) : 99, -(r.popularity || 0)];
+  };
+  return [...new Map((results || []).map((r) => [r.id, r])).values()].map((r) => ({ id: r.id, k: key(r) }))
+    .sort((a, b) => a.k[0] - b.k[0] || a.k[1] - b.k[1] || a.k[2] - b.k[2])
+    .map(({ id, k }) => ({ id, exact: k[0] === 0, near: k[1] <= 1 }));
+}
+
+// Ugyanaz a rendező? A nevek átírása eltérhet (Jia Zhang-ke / Jia Zhangke), ezért egy közös névrész elég.
+export function sameDirector(hint, names) {
+  const parts = (s) => norm(s).split(' ').filter((w) => w.length > 2);
+  const h = new Set(parts(hint));
+  return (names || []).some((n) => parts(n).some((w) => h.has(w)));
+}
+
+// Az eltérő címen kétszer szereplő filmek összevonása TMDb-azonosító alapján, újraszámozással.
+export function mergeSame(films) {
+  const out = new Map();
+  for (const f of films) {
+    const k = f.tmdb_id || `x${f.rank}`;
+    const p = out.get(k);
+    out.set(k, p ? { ...p, score: Math.round((p.score + f.score) * 10) / 10, sources: { ...f.sources, ...p.sources } } : f);
+  }
+  return [...out.values()].sort((a, b) => b.score - a.score || a.rank - b.rank).map((f, i) => ({ ...f, rank: i + 1 }));
 }

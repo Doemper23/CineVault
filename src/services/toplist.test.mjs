@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { norm, parseCriticsTop10, parseListLinks, parseYearEndList, pickTmdb, rankFilms } from '../../supabase/functions/dometeka-toplist/logic.js';
+import { norm, parseCriticsTop10, parseListLinks, parseYearEndList, rankFilms, sameDirector, tmdbCandidates, mergeSame } from '../../supabase/functions/dometeka-toplist/logic.js';
 import { isSeen, libraryIndex, findInLibrary, seenKey } from './toplistLogic.js';
 
 test('CriticsTop10-táblázat', () => {
@@ -12,7 +12,7 @@ test('yearendlists: sorrend, ismétlődő kép-hivatkozás és Trending nélkül
   const html = '<a href="/visuals/a-1"><img></a><ol><li><a href="/visuals/a-1">A&#39;s</a></li><li><a href="/visuals/b-2">B</a></li></ol><h3>Trending Works</h3><a href="/visuals/c-3">C</a>';
   assert.deepEqual(parseYearEndList(html).map((x) => x.title), ["A's", 'B']);
   const real = '<a class="entry-work" href="/visuals/s-1"><div><span class="entry-title">Sirāt</span></div><div class="book-author">Oliver Laxe</div></a>';
-  assert.equal(parseYearEndList(real)[0].title, 'Sirāt');
+  assert.deepEqual(parseYearEndList(real), [{ rank: 1, title: 'Sirāt', director: 'Oliver Laxe' }]);
   assert.deepEqual(parseListLinks('<a href="/2026/slant-x">1</a><a href="https://e.com/2026/slant-x">2</a><a href="/2025/y">', 2026), ['slant-x']);
 });
 
@@ -34,8 +34,14 @@ test('pontozás: hiányzó ország nem húz le, ismétlődő cím egyszer szám�
 
 test('TMDb-választás: pontos cím, közeli év', () => {
   const res = [{ id: 1, title: 'Rose', release_date: '1979-01-01', popularity: 99 }, { id: 2, title: 'Rose Red', release_date: '2026-01-01' }, { id: 3, title: 'Rose', release_date: '2026-02-01', popularity: 1 }];
-  assert.equal(pickTmdb(res, 'Rose', 2026).id, 3);
-  assert.equal(pickTmdb([], 'Rose', 2026), null);
+  assert.equal(tmdbCandidates(res, 'Rose', 2026)[0].id, 3);
+  assert.deepEqual(tmdbCandidates([], 'Rose', 2026), []);
+  assert.equal(tmdbCandidates([{ id: 1, title: 'Rose', release_date: '1990-01-01' }], 'Rose', 2026)[0].near, false);
+  assert.ok(sameDirector('Jia Zhang-ke', ['Jia Zhangke']) && sameDirector('Jean-Pierre & Luc Dardenne', ['Luc Dardenne']));
+  assert.ok(!sameDirector('Garrett Bradley', ['Cary Joji Fukunaga']) && !sameDirector('X', []));
+  const m = mergeSame([{ rank: 1, score: 9, tmdb_id: 1, sources: { A: 1 } }, { rank: 2, score: 6, tmdb_id: 2, sources: { A: 2 } }, { rank: 3, score: 5, tmdb_id: 2, sources: { B: 1 } }, { rank: 4, score: 1, tmdb_id: null, sources: {} }, { rank: 5, score: 1, tmdb_id: null, sources: {} }]);
+  assert.deepEqual(m.map((f) => [f.rank, f.tmdb_id, f.score]), [[1, 2, 11], [2, 1, 9], [3, null, 1], [4, null, 1]]);
+  assert.deepEqual(m[0].sources, { A: 2, B: 1 });
   assert.equal(norm('Sirāt'), 'sirat');
 });
 
