@@ -131,7 +131,7 @@ export default function ToplistsPage({ movies, user, onTogglePlayed, onSelectMov
               onClick={() => setBestFirst((v) => !v)}
               className="ml-auto shrink-0 inline-flex items-center gap-1.5 rounded-full bg-slate-900 border border-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-200"
             >
-              <ArrowDownUp className="w-3.5 h-3.5" /> {bestFirst ? '1 → 100' : '100 → 1'}
+              <ArrowDownUp className="w-3.5 h-3.5" /> {bestFirst ? `1 → ${rows.length}` : `${rows.length} → 1`}
             </button>
           </div>
 
