@@ -574,7 +574,7 @@ function SeriesDetail({ series, conn, onClose, onUnplayedChange, showToast, onOp
 
   return (
     <div
-      className="!mt-0 fixed inset-x-0 top-[calc(4rem+env(safe-area-inset-top))] bottom-0 z-[39] bg-slate-950 sm:bg-black/70 sm:p-5 sm:flex sm:items-start sm:justify-center"
+      className="!mt-0 fixed inset-x-0 top-[calc(4rem+var(--safe-top))] bottom-0 z-[39] bg-slate-950 sm:bg-black/70 sm:p-5 sm:flex sm:items-start sm:justify-center"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
       <div className="relative h-full sm:h-auto sm:max-h-full w-full sm:max-w-3xl flex flex-col overflow-hidden bg-slate-950 sm:rounded-2xl sm:border sm:border-slate-800" role="dialog" aria-modal="true" aria-label={series.name}>

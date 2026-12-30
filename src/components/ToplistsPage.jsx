@@ -106,7 +106,7 @@ export default function ToplistsPage({ movies, user, onTogglePlayed, onSelectMov
   return (
     <div className="space-y-4">
       {/* Az app fejléce alá tapad. Elmosott háttér nem lehet: az évválasztó teljes képernyős fedőrétege elromlana tőle. */}
-      <div className="sticky top-[calc(4rem+1px+env(safe-area-inset-top))] z-20 -mx-4 -mt-4 px-4 pt-2 pb-2.5 space-y-1.5 bg-slate-950 border-b border-slate-800/90">
+      <div className="sticky top-[calc(4rem+1px+var(--safe-top))] z-20 -mx-4 -mt-4 px-4 pt-2 pb-2.5 space-y-1.5 bg-slate-950 border-b border-slate-800/90">
         <div className="flex items-center gap-1">
           <h2 className="text-lg font-bold text-white">Toplisták</h2>
           <YearPicker years={years} year={year} onChange={setYear} />

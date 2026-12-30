@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Az iOS 26 a kezdőképernyős appban elmossa az állapotsor alatti ~20 pontot is, ezért a fejléc ennyivel lejjebb kezdődik.
+   Ha az ikon már a „default” állapotsorral készült (index.html), az eltolás 0, és nincs elmosás. */
+:root {
+  --safe-top: calc(env(safe-area-inset-top) * 1.4);
+}
+
 @layer base {
   body {
     background-color: #020617;

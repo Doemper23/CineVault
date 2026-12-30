@@ -32,13 +32,13 @@ export default function ToplistFilmModal({ film, year, seen, libraryMovie, onTog
 
   const links = [
     film.imdb_id && ['IMDb', `https://www.imdb.com/title/${film.imdb_id}/`],
-    film.tmdb_id && ['Letterboxd', `https://letterboxd.com/tmdb/${film.tmdb_id}/`],
-    film.tmdb_id && ['TMDb', `https://www.themoviedb.org/movie/${film.tmdb_id}`],
+    film.tmdb_id && !film.tv && ['Letterboxd', `https://letterboxd.com/tmdb/${film.tmdb_id}/`],
+    film.tmdb_id && ['TMDb', `https://www.themoviedb.org/${film.tv ? 'tv' : 'movie'}/${film.tmdb_id}`],
   ].filter(Boolean);
   const places = Object.entries(film.sources || {}).sort((a, b) => (a[1] ?? 999) - (b[1] ?? 999));
 
   return (
-    <div onClick={onClose} className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
+    <div onClick={onClose} className="!mt-0 fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
       <div
         role="dialog"
         aria-modal="true"
@@ -69,7 +69,7 @@ export default function ToplistFilmModal({ film, year, seen, libraryMovie, onTog
               <img src={`${IMG}/w342${film.poster}`} alt={`${film.title} plakátja`} className="w-28 shrink-0 self-start rounded-lg border border-slate-800" />
             )}
             <div className="min-w-0">
-              <p className="text-sm font-bold text-brand-300">{film.rank}. hely</p>
+              {film.rank && <p className="text-sm font-bold text-brand-300">{film.rank}. hely</p>}
               <h2 id="toplist-film-title" className="text-2xl font-extrabold text-white leading-tight">{film.title_hu || film.title}</h2>
               {film.title_hu && film.title_hu !== film.title && <p className="text-sm text-slate-400 italic">{film.title}</p>}
               <p className="mt-1 text-sm text-slate-300">
@@ -79,7 +79,8 @@ export default function ToplistFilmModal({ film, year, seen, libraryMovie, onTog
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 text-sm font-semibold">
+          {/* A Tékában az adatlap csak olvasható: nincs onToggleSeen. */}
+          {onToggleSeen && <div className="grid grid-cols-2 gap-2 text-sm font-semibold">
             <button
               type="button"
               onClick={onToggleSeen}
@@ -95,7 +96,7 @@ export default function ToplistFilmModal({ film, year, seen, libraryMovie, onTog
             ) : (
               <span className="inline-flex items-center justify-center rounded-xl py-2.5 border border-slate-800 text-xs text-slate-400">Nincs a Dömetékában</span>
             )}
-          </div>
+          </div>}
 
           {(film.overview || film.plot || film.plot_en) && <p className="text-sm text-slate-200 leading-relaxed">{film.overview || film.plot || film.plot_en}</p>}
 

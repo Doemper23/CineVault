@@ -29,6 +29,7 @@ import {
   HardDrive,
   BookOpen,
   Trophy,
+  Videotape,
 } from 'lucide-react';
 import { BASIC_GENRES, DEMO_MOVIES, JELLYFIN_SORT_OPTIONS } from './data/demoLibrary';
 import {
@@ -78,9 +79,11 @@ import BooksPage from './components/BooksPage';
 import { readLibrary, writeLibrary, readCached, writeCached } from './services/libraryCache';
 import { loadBooks } from './services/booksData';
 import { preloadToplists } from './services/toplists';
+import { preloadTeka } from './services/teka';
 import { hideSplash } from './services/splash';
 import SpecsPage from './components/SpecsPage';
 import ToplistsPage from './components/ToplistsPage';
+import TekaPage from './components/TekaPage';
 import ToplistBuilder from './components/ToplistBuilder';
 import { loadCrew, fetchMissingCrew } from './services/crewData';
 import ServerConnectModal from './components/ServerConnectModal';
@@ -301,7 +304,7 @@ export default function App() {
     setExtrasReady(false);
     if (!sbUser) return undefined;
     let alive = true;
-    Promise.allSettled([loadBooks().then((l) => alive && setBooks((prev) => prev ?? l)), preloadToplists(sbUser.id)]).then(() => alive && setExtrasReady(true));
+    Promise.allSettled([loadBooks().then((l) => alive && setBooks((prev) => prev ?? l)), preloadToplists(sbUser.id), preloadTeka()]).then(() => alive && setExtrasReady(true));
     return () => {
       alive = false;
     };
@@ -1445,7 +1448,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-      <header className="fixed top-0 inset-x-0 z-40 h-16 box-content pt-[env(safe-area-inset-top)] bg-slate-950 border-b border-slate-800/90">
+      <header className="fixed top-0 inset-x-0 z-40 h-16 box-content pt-[var(--safe-top)] bg-slate-950 border-b border-slate-800/90">
         <div className="max-w-7xl mx-auto h-full px-4 flex items-center justify-between gap-3">
           <div
             onClick={() => setActiveTab('library')}
@@ -1607,12 +1610,12 @@ export default function App() {
       )}
 
       {toast && (
-        <div className="fixed top-[calc(5rem+env(safe-area-inset-top))] right-4 z-50 rounded-xl bg-slate-900 border border-brand-500/50 px-4 py-2.5 text-xs font-medium text-brand-200 shadow-2xl">
+        <div className="fixed top-[calc(5rem+var(--safe-top))] right-4 z-50 rounded-xl bg-slate-900 border border-brand-500/50 px-4 py-2.5 text-xs font-medium text-brand-200 shadow-2xl">
           {toast}
         </div>
       )}
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 pt-[calc(5rem+env(safe-area-inset-top))] pb-[calc(6rem+env(safe-area-inset-bottom))]">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 pt-[calc(5rem+var(--safe-top))] pb-[calc(6rem+env(safe-area-inset-bottom))]">
         {booksMode && <BooksPage key={sbUser.id} books={books} setBooks={setBooks} showToast={showToast} />}
         {seriesMode && <SeriesPage conn={connection} showToast={showToast} onOpenSubtitles={setSubtitleMovie} refreshNonce={seriesRefreshNonce} />}
         {movieMode && activeTab === 'library' && (
@@ -2008,6 +2011,8 @@ export default function App() {
           <ToplistsPage movies={movies} user={sbUser} onTogglePlayed={togglePlayedStable} onSelectMovie={setDetailMovie} showToast={showToast} />
         )}
 
+        {movieMode && activeTab === 'teka' && <TekaPage movies={movies} user={sbUser} showToast={showToast} />}
+
         {movieMode && activeTab === 'watchlist' && (
           <div className="space-y-4">
             {storageBanner}
@@ -2119,12 +2124,13 @@ export default function App() {
 
       {movieMode && (
       <nav className="fixed bottom-0 inset-x-0 z-40 h-[4.5rem] box-content pb-[env(safe-area-inset-bottom)] bg-slate-950/95 backdrop-blur-xl border-t border-slate-800/90">
-        <div className="max-w-2xl mx-auto h-full px-2 py-1.5 grid grid-cols-5 gap-1">
+        <div className="max-w-2xl mx-auto h-full px-2 py-1.5 grid grid-cols-6 gap-1">
           {[
             { id: 'library', label: 'Könyvtár', icon: Film, count: movies.length },
             { id: 'lists', label: 'Listáim', icon: FolderHeart, count: customLists.length },
             { id: 'watchlist', label: 'Watchlist', icon: Bookmark, count: watchlist.length },
             { id: 'toplists', label: 'Toplisták', icon: Trophy, count: null },
+            { id: 'teka', label: 'Téka', icon: Videotape, count: null },
             { id: 'specs', label: 'Spec & Settings', icon: HardDrive, count: null },
           ].map((item) => {
             const Icon = item.icon;
