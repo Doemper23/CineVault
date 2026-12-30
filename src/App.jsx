@@ -1445,13 +1445,13 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-      <header className="fixed top-0 inset-x-0 z-40 h-16 box-content pt-[env(safe-area-inset-top)] bg-slate-950/90 backdrop-blur-xl border-b border-slate-800/90">
+      <header className="fixed top-0 inset-x-0 z-40 h-16 box-content pt-[env(safe-area-inset-top)] bg-slate-950 border-b border-slate-800/90">
         <div className="max-w-7xl mx-auto h-full px-4 flex items-center justify-between gap-3">
           <div
             onClick={() => setActiveTab('library')}
             className="flex items-center gap-2.5 cursor-pointer"
           >
-            <img src="/icon.svg" alt="" className="w-9 h-9 rounded-xl shadow-lg shadow-violet-500/30" />
+            <img src="/icon.svg" alt="" className="w-9 h-9 rounded-xl" />
             <div className="max-[399px]:hidden">
               <h1 className="whitespace-nowrap text-base sm:text-lg font-extrabold tracking-tight text-white leading-none">
                 <span className="bg-gradient-to-r from-blue-400 to-violet-400 bg-clip-text text-transparent">Dömetéka</span>
@@ -1617,7 +1617,7 @@ export default function App() {
         {seriesMode && <SeriesPage conn={connection} showToast={showToast} onOpenSubtitles={setSubtitleMovie} refreshNonce={seriesRefreshNonce} />}
         {movieMode && activeTab === 'library' && (
           <div className="space-y-4">
-            <div className="flex flex-col sm:flex-row gap-2.5">
+            <div className="flex flex-col sm:flex-row gap-2">
               <div className="relative flex-1">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
@@ -1625,7 +1625,7 @@ export default function App() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Keresés cím, rendező, író, színész vagy év alapján..."
-                  className="w-full rounded-xl bg-slate-900 border border-slate-800 pl-10 pr-9 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:border-brand-500 focus:outline-none"
+                  className="w-full rounded-xl bg-slate-900 border border-slate-800 pl-10 pr-9 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-brand-500 focus:outline-none"
                 />
                 {searchQuery && (
                   <button
@@ -1638,11 +1638,11 @@ export default function App() {
                 )}
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setIsSortModalOpen(true)}
-                  className="inline-flex items-center gap-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 px-3.5 py-2.5 text-xs sm:text-sm font-medium text-slate-200 transition"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 px-3 py-2 text-xs font-medium text-slate-200 transition"
                 >
                   <ArrowUpDown className="w-4 h-4 text-brand-400" />
                   <span>{currentSortLabel}</span>
@@ -1666,7 +1666,7 @@ export default function App() {
                       title={label}
                       aria-label={label}
                       aria-pressed={viewMode === id}
-                      className={`rounded-lg p-2 transition ${
+                      className={`rounded-lg p-1.5 transition ${
                         viewMode === id ? 'bg-slate-700 text-white' : 'text-slate-400 hover:text-slate-200'
                       }`}
                     >
@@ -1678,7 +1678,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setActiveTab('advanced')}
-                  className="inline-flex items-center gap-2 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-indigo-300 transition"
+                  className="inline-flex items-center gap-2 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 px-3 py-2 text-xs font-semibold text-indigo-300 transition"
                 >
                   <SlidersHorizontal className="w-4 h-4" />
                   <span>Advanced</span>
@@ -1686,7 +1686,7 @@ export default function App() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
               {BASIC_GENRES.map((genre) => {
                 const active = selectedGenre === genre.id;
                 return (
@@ -1694,7 +1694,7 @@ export default function App() {
                     key={genre.id}
                     type="button"
                     onClick={() => setSelectedGenre(genre.id)}
-                    className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                    className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition ${
                       active
                         ? 'bg-gradient-to-r from-blue-500 to-violet-600 text-white shadow-sm'
                         : 'bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700'
@@ -2119,10 +2119,9 @@ export default function App() {
 
       {movieMode && (
       <nav className="fixed bottom-0 inset-x-0 z-40 h-[4.5rem] box-content pb-[env(safe-area-inset-bottom)] bg-slate-950/95 backdrop-blur-xl border-t border-slate-800/90">
-        <div className="max-w-2xl mx-auto h-full px-2 py-1.5 grid grid-cols-6 gap-1">
+        <div className="max-w-2xl mx-auto h-full px-2 py-1.5 grid grid-cols-5 gap-1">
           {[
             { id: 'library', label: 'Könyvtár', icon: Film, count: movies.length },
-            { id: 'advanced', label: 'Advanced', icon: Sparkles, count: null },
             { id: 'lists', label: 'Listáim', icon: FolderHeart, count: customLists.length },
             { id: 'watchlist', label: 'Watchlist', icon: Bookmark, count: watchlist.length },
             { id: 'toplists', label: 'Toplisták', icon: Trophy, count: null },

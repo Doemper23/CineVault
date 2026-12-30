@@ -30,7 +30,7 @@ export const BASIC_GENRES = [
 ];
 
 export const JELLYFIN_SORT_OPTIONS = [
-  { id: 'SortName', label: 'Név', defaultDir: 'asc' },
+  { id: 'SortName', label: 'Név (A–Z)', short: 'A–Z', defaultDir: 'asc' },
   { id: 'Random', label: 'Véletlenszerű', defaultDir: 'asc' },
   { id: 'ImdbRating', label: 'IMDb értékelés', short: 'IMDb', defaultDir: 'desc' },
   { id: 'LetterboxdRating', label: 'Letterboxd értékelés', short: 'Letterboxd', defaultDir: 'desc' },

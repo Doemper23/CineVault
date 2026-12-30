@@ -21,7 +21,7 @@ export default function ToplistsPage({ movies, user, onTogglePlayed, onSelectMov
   const [error, setError] = useState('');
   const [seenFilms, setSeenFilms] = useState(null); // null: még nincs betöltve, ilyenkor nem menthető
   const [filter, setFilter] = useState('all');
-  const [bestFirst, setBestFirst] = useState(false);
+  const [order, setOrder] = useState('worst'); // worst: 100 → 1 (a régi alap), best: 1 → 100, abc: cím szerint
   const [openRank, setOpenRank] = useState(null);
   const [deciding, setDeciding] = useState(false);
 
@@ -66,7 +66,9 @@ export default function ToplistsPage({ movies, user, onTogglePlayed, onSelectMov
   const seenCount = rows.filter((r) => r.seen).length;
   const libCount = rows.filter((r) => r.lib).length;
   const shown = rows.filter(FILTERS.find((f) => f[0] === filter)[2]);
-  if (!bestFirst) shown.reverse();
+  const titleOf = (r) => r.film.title_hu || r.film.title;
+  if (order === 'worst') shown.reverse();
+  else if (order === 'abc') shown.sort((a, b) => titleOf(a).localeCompare(titleOf(b), 'hu'));
   const open = rows.find((r) => r.film.rank === openRank);
 
   const toggleSeen = async ({ film, lib }) => {
@@ -104,7 +106,7 @@ export default function ToplistsPage({ movies, user, onTogglePlayed, onSelectMov
   return (
     <div className="space-y-4">
       {/* Az app fejléce alá tapad. Elmosott háttér nem lehet: az évválasztó teljes képernyős fedőrétege elromlana tőle. */}
-      <div className="sticky top-[calc(4rem+1px+env(safe-area-inset-top))] z-20 -mx-4 -mt-4 px-4 py-3 space-y-3 bg-slate-950 border-b border-slate-800/90">
+      <div className="sticky top-[calc(4rem+1px+env(safe-area-inset-top))] z-20 -mx-4 -mt-4 px-4 py-2 space-y-2 bg-slate-950 border-b border-slate-800/90">
         <div className="flex items-center gap-1 flex-wrap">
           <h2 className="text-lg font-bold text-white">Toplisták</h2>
           <YearPicker years={years} year={year} onChange={setYear} />
@@ -127,26 +129,29 @@ export default function ToplistsPage({ movies, user, onTogglePlayed, onSelectMov
           )}
         </div>
         {list && (
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <div className="flex items-center gap-2">
+            <div className="flex flex-1 min-w-0 items-center gap-2 overflow-x-auto no-scrollbar">
             {FILTERS.map(([id, label]) => (
               <button
                 key={id}
                 type="button"
                 onClick={() => setFilter(id)}
                 aria-pressed={filter === id}
-                className={`shrink-0 rounded-full px-3.5 py-2 text-xs font-semibold ${
+                className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${
                   filter === id ? 'bg-gradient-to-r from-blue-500 to-violet-600 text-white' : 'bg-slate-900 text-slate-300 border border-slate-800'
                 }`}
               >
                 {label}
               </button>
             ))}
+            </div>
             <button
               type="button"
-              onClick={() => setBestFirst((v) => !v)}
-              className="ml-auto shrink-0 inline-flex items-center gap-1.5 rounded-full bg-slate-900 border border-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-200"
+              onClick={() => setOrder((o) => ({ worst: 'best', best: 'abc', abc: 'worst' })[o])}
+              aria-label="Rendezés váltása"
+              className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-slate-900 border border-slate-800 px-3 py-1 text-xs font-semibold text-slate-200"
             >
-              <ArrowDownUp className="w-3.5 h-3.5" /> {bestFirst ? `1 → ${rows.length}` : `${rows.length} → 1`}
+              <ArrowDownUp className="w-3.5 h-3.5" /> {{ best: `1 → ${rows.length}`, worst: `${rows.length} → 1`, abc: 'A → Z' }[order]}
             </button>
           </div>
         )}
@@ -170,7 +175,7 @@ export default function ToplistsPage({ movies, user, onTogglePlayed, onSelectMov
             {shown.map((r) => {
               const { film, lib, seen } = r;
               return (
-                <li key={film.rank} className="flex gap-3 rounded-2xl bg-slate-900/80 border border-slate-800 p-2.5 [content-visibility:auto] [contain-intrinsic-size:auto_132px]">
+                <li key={film.rank} onClick={() => setOpenRank(film.rank)} className="cursor-pointer flex gap-3 rounded-2xl bg-slate-900/80 border border-slate-800 p-2.5 [content-visibility:auto] [contain-intrinsic-size:auto_132px]">
                   <span className="w-9 shrink-0 self-center text-center text-xl font-extrabold text-brand-300">{film.rank}</span>
                   <button type="button" tabIndex={-1} aria-hidden="true" onClick={() => setOpenRank(film.rank)} className="w-[4.5rem] shrink-0">
                     <span className="flex items-center justify-center aspect-[2/3] rounded-lg overflow-hidden bg-slate-950 border border-slate-800 text-[10px] font-bold text-slate-300 p-1">
@@ -181,16 +186,18 @@ export default function ToplistsPage({ movies, user, onTogglePlayed, onSelectMov
                     <button type="button" onClick={() => setOpenRank(film.rank)} className="block w-full text-left text-base font-bold text-white leading-snug hover:text-brand-300">
                       {film.title_hu || film.title} <span className="text-sm font-normal text-slate-400">({filmYear(film, year)})</span>
                     </button>
-                    <p className="text-xs text-slate-400 truncate">
-                      {[film.title_hu && film.title_hu !== film.title && film.title, film.directors?.join(', ')].filter(Boolean).join(' · ')}
-                    </p>
+                    {film.title_hu && film.title_hu !== film.title && <p className="text-xs text-slate-400 truncate">{film.title}</p>}
+                    {film.directors?.length > 0 && <p className="text-xs text-slate-300">{film.directors.join(', ')}</p>}
                     {film.basis === 'C' && <p className="text-xs text-sky-300">Közönségkedvenc · {film.imdb_rating.toFixed(1).replace('.', ',')}</p>}
                     <p className="mt-1 text-xs text-slate-300 leading-relaxed line-clamp-5">{film.plot || film.plot_en}</p>
                   </div>
                   <div className="shrink-0 flex flex-col items-center gap-1">
                     <button
                       type="button"
-                      onClick={() => toggleSeen(r)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleSeen(r);
+                      }}
                       aria-pressed={seen}
                       aria-label={`${film.title}: láttam`}
                       title={seen ? 'Láttam' : 'Még nem láttam'}
@@ -201,7 +208,10 @@ export default function ToplistsPage({ movies, user, onTogglePlayed, onSelectMov
                     {lib && (
                       <button
                         type="button"
-                        onClick={() => onSelectMovie(lib)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onSelectMovie(lib);
+                        }}
                         aria-label={`${film.title}: fent van, megnyitás a könyvtárban`}
                         title="Fent van a Dömetékában"
                         className="inline-flex items-center justify-center w-11 h-11 transition-transform hover:-rotate-12 active:scale-90 motion-reduce:transform-none"
