@@ -125,7 +125,7 @@ export default function TekaStore({ films, onClose }) {
       {covers && !film && <p className="absolute right-[max(1rem,env(safe-area-inset-right))] top-[calc(1.4rem+var(--safe-top))] text-xs text-white/70">Borítók: {covers}</p>}
       {store && hint && !film && (
         <p className="pointer-events-none absolute inset-x-6 top-[calc(4.75rem+var(--safe-top))] mx-auto max-w-sm rounded-2xl bg-black/60 px-4 py-2.5 text-center text-sm text-white">
-          {touch() ? 'Húzással nézel körül, a körrel vagy a padlóra bökve jársz. Bökj egy kazettára!' : 'Nézelődés: egérhúzás. Járás: WASD, nyilak vagy kattintás a padlóra. Kattints egy kazettára!'}
+          {touch() ? 'Bal ujjal a körrel jársz, a jobb ujjad húzásával nézel körül. Bökj egy kazettára!' : 'Nézelődés: egérhúzás. Járás: WASD, nyilak vagy kattintás a padlóra. Kattints egy kazettára!'}
           {store.left > 0 && ` ${store.left} film nem fért fel a polcokra.`}
         </p>
       )}

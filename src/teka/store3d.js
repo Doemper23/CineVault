@@ -558,6 +558,7 @@ export async function createStore(host, films, { onHold, onProgress, onLost }) {
     const hits = ray.intersectObjects(scene.children, false);
     const first = hits.find((h) => h.object.material !== glass && h.object.material.blending !== THREE.AdditiveBlending);
     if (first?.object === tapes && first.distance < 5.5) return take(first.instanceId);
+    if (e.pointerType !== 'mouse') return; // érintésnél csak a bal oldali kör visz, a jobb ujj csak néz
     const p = new THREE.Vector3();
     if (first?.object === tapes) walkTo = new THREE.Vector2(items[first.instanceId].pos.x + items[first.instanceId].nrm.x * 0.95, items[first.instanceId].pos.z + items[first.instanceId].nrm.z * 0.95);
     else if (first?.object.name === 'carpet' && ray.ray.intersectPlane(floor, p)) walkTo = new THREE.Vector2(p.x, p.z);
@@ -579,7 +580,8 @@ export async function createStore(host, films, { onHold, onProgress, onLost }) {
       held.targetYaw += dx * 0.011;
       held.targetPitch = THREE.MathUtils.clamp(held.targetPitch + dy * 0.008, -1.3, 1.3);
     } else {
-      const k = 0.0042 * (e.pointerType === 'mouse' ? 0.8 : 1);
+      // ujjal egérszerűen: jobbra húzva jobbra, felfelé húzva felfelé néz; egérrel a képet húzzuk
+      const k = e.pointerType === 'mouse' ? 0.0034 : -0.006;
       yaw += dx * k;
       pitch = THREE.MathUtils.clamp(pitch + dy * k, -1.15, 1.0);
     }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { layoutShelves, sortTeka, tekaKeys, themeOf } from './tekaLogic.js';
+import { layoutShelves, shelfOrder, sortTeka, tekaKeys, themeOf } from './tekaLogic.js';
 import { toFilm } from '../../supabase/functions/dometeka-films/logic.js';
 
 test('a Téka a jelölt és a Jellyfinben látott filmek uniója', () => {
@@ -37,6 +37,19 @@ test('polcbeosztás: minden film egyszer, saját helyen, a témák nem keveredne
   assert.ok([...perRow.values()].every((r) => r.length <= 8)); // ennyi kazetta fér el egymás mellett
   const full = layoutShelves(films, units.slice(0, 20)); // 960 hely
   assert.equal(full.places.length + full.left, 2300);
+});
+
+test('az összetartozó filmek egymás mellett állnak, a többség témájánál', () => {
+  const f = (title, release, collection, tmdb_id, genre_ids = [28]) => ({ title, release, collection, tmdb_id, genre_ids });
+  const films = [
+    f('Thor 2', '2013', 131296, 1), f('Bosszúállók', '2012', 86311, 2, [878, 28]), f('Zorro', '1998', null, 3), f('Thor', '2011', 131296, 4, [14]),
+    f('Vasember', '2008', 131292, 5), f('Hulk', '2008-06', null, 1724), f('Vasember 2', '2010', 131292, 6), f('Alfa', '2018', null, 7), f('Z folytatás', '2001', 99, 8), f('B első', '2000', 99, 9),
+  ];
+  const order = shelfOrder(films);
+  assert.deepEqual(order.action.map((x) => x.title), ['Alfa', 'B első', 'Z folytatás', 'Vasember', 'Vasember 2', 'Hulk', 'Thor', 'Thor 2', 'Bosszúállók', 'Zorro']);
+  assert.equal(Object.values(order).flat().length, films.length);
+  const batman = [f('Batman', '1989', 120794, 10), f('Rajz 1', '2011', null, 382322, [16]), f('Rajz 2', '2016', null, 69735, [16])];
+  assert.equal(shelfOrder(batman).action.length, 3);
 });
 
 test('TMDb-válaszból adatlap, angol tartalékkal', () => {

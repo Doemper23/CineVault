@@ -1,4 +1,5 @@
 // A Téka tiszta logikája: mely filmek vannak benne, sorrend, témák, és a 3D bolt polcbeosztása.
+import { franchiseOf } from './franchises.js';
 
 // Látott filmek: a fiókban jelöltek (Letterboxd-import, Toplisták) és a Jellyfinben látottak.
 export function tekaKeys(seen, movies) {
@@ -51,12 +52,34 @@ export function themeOf(f) {
   return first[ids[0]] || 'drama';
 }
 
+const byRelease = (a, b) => (a.release || '9').localeCompare(b.release || '9') || byTitle(a, b);
+const groupBy = (films, keyOf) => {
+  const m = new Map();
+  for (const f of films) m.set(keyOf(f), [...(m.get(keyOf(f)) || []), f]);
+  return [...m.values()].map((g) => g.sort(byRelease));
+};
+// Témánként a filmek polcsorrendje. Az összetartozók egy tömbben állnak, a többségük témájánál, az első rész címe szerint
+// besorolva; a tömbön belül sorozatonként (Vasember 1–3, Thor 1–4…), megjelenés szerint.
+export function shelfOrder(films) {
+  const out = Object.fromEntries(THEMES.map(([id]) => [id, []]));
+  const blocks = groupBy(films, (f) => franchiseOf(f) || f).sort((a, b) => byTitle(a[0], b[0]));
+  for (const block of blocks) {
+    // a rajzfilmes mellékszálak nem visznek élőszereplős sorozatot az Animációhoz; döntetlennél a legkorábbi film témája dönt
+    const drawn = themeOf(block[0]) === 'animation';
+    const votes = groupBy(block.filter((f) => drawn || themeOf(f) !== 'animation'), themeOf).sort((a, b) => b.length - a.length);
+    const series = groupBy(block, (f) => f.collection || f).sort((a, b) => byRelease(a[0], b[0]));
+    out[themeOf(votes[0][0])].push(...series.flat());
+  }
+  return out;
+}
+
 // Polcbeosztás: minden téma egymás melletti egész polcelemeket kap, akkora ráhagyással, amekkora a teremben elfér.
 // units: [{ cap }] sorrendben, soronként SLOTS hellyel. Vissza: { themes: polcelemenként a téma (vagy null),
 // places: [{ film, unit, row, x }] (row: felülről, x: a sor mentén 0..1), left: ennyi nem fért fel }.
 export const SLOTS = 8;
 export function layoutShelves(films, units) {
-  const groups = THEMES.map(([id]) => ({ id, films: films.filter((f) => themeOf(f) === id).sort(byTitle) })).filter((g) => g.films.length);
+  const order = shelfOrder(films);
+  const groups = THEMES.map(([id]) => ({ id, films: order[id] })).filter((g) => g.films.length);
   const assign = (fill) => {
     const spans = [];
     let u = 0;

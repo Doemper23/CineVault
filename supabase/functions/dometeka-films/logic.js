@@ -29,6 +29,7 @@ export function toFilm(key, hu, en) {
     overview: hu.overview || en.overview || '',
     tagline: hu.tagline || '',
     imdb_id: hu.imdb_id || '',
+    collection: hu.belongs_to_collection?.id || null, // a folytatások a Tékában egymás mellé kerülnek
     poster: hu.poster_path || en.poster_path || '',
     backdrop: hu.backdrop_path || en.backdrop_path || '',
   };

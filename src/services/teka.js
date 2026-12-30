@@ -17,7 +17,8 @@ const chunks = (list, n) => Array.from({ length: Math.ceil(list.length / n) }, (
 // onFilms(films): minden megérkezett adag után az eddigi összes. Vissza: hány filmhez nem sikerült adatot szerezni.
 export async function loadTeka(keys, onFilms, isAlive = () => true) {
   await preloadTeka();
-  const missing = () => keys.filter((k) => !mem[k]);
+  // a régebben mentett adatlapokból még hiányzik a gyűjtemény: azok egyszer újra letöltődnek
+  const missing = () => keys.filter((k) => mem[k]?.collection === undefined);
   const add = (films) => {
     mem = { ...mem, ...films };
     if (isAlive()) onFilms(mem);
@@ -46,5 +47,5 @@ export async function loadTeka(keys, onFilms, isAlive = () => true) {
   );
   await writeCached(CACHE, mem);
   if (failure) throw failure;
-  return isAlive() ? missing().length : 0;
+  return isAlive() ? keys.filter((k) => !mem[k]).length : 0;
 }
