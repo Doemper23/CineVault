@@ -106,8 +106,8 @@ export default function ToplistsPage({ movies, user, onTogglePlayed, onSelectMov
   return (
     <div className="space-y-4">
       {/* Az app fejléce alá tapad. Elmosott háttér nem lehet: az évválasztó teljes képernyős fedőrétege elromlana tőle. */}
-      <div className="sticky top-[calc(4rem+1px+env(safe-area-inset-top))] z-20 -mx-4 -mt-4 px-4 py-2 space-y-2 bg-slate-950 border-b border-slate-800/90">
-        <div className="flex items-center gap-1 flex-wrap">
+      <div className="sticky top-[calc(4rem+1px+env(safe-area-inset-top))] z-20 -mx-4 -mt-4 px-4 pt-2 pb-2.5 space-y-1.5 bg-slate-950 border-b border-slate-800/90">
+        <div className="flex items-center gap-1">
           <h2 className="text-lg font-bold text-white">Toplisták</h2>
           <YearPicker years={years} year={year} onChange={setYear} />
           {list && (
@@ -122,22 +122,17 @@ export default function ToplistsPage({ movies, user, onTogglePlayed, onSelectMov
               </span>
             </p>
           )}
-          {list && (
-            <div className="basis-full h-1 rounded-full bg-slate-800 overflow-hidden" role="progressbar" aria-label="Látottság" aria-valuenow={seenCount} aria-valuemin={0} aria-valuemax={rows.length}>
-              <div className="h-full bg-gradient-to-r from-blue-500 to-violet-600 transition-all" style={{ width: `${(seenCount / rows.length) * 100}%` }} />
-            </div>
-          )}
         </div>
         {list && (
           <div className="flex items-center gap-2">
-            <div className="flex flex-1 min-w-0 items-center gap-2 overflow-x-auto no-scrollbar">
+            <div className="flex flex-1 min-w-0 items-center gap-1.5 overflow-x-auto no-scrollbar">
             {FILTERS.map(([id, label]) => (
               <button
                 key={id}
                 type="button"
                 onClick={() => setFilter(id)}
                 aria-pressed={filter === id}
-                className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${
+                className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                   filter === id ? 'bg-gradient-to-r from-blue-500 to-violet-600 text-white' : 'bg-slate-900 text-slate-300 border border-slate-800'
                 }`}
               >
@@ -149,10 +144,15 @@ export default function ToplistsPage({ movies, user, onTogglePlayed, onSelectMov
               type="button"
               onClick={() => setOrder((o) => ({ worst: 'best', best: 'abc', abc: 'worst' })[o])}
               aria-label="Rendezés váltása"
-              className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-slate-900 border border-slate-800 px-3 py-1 text-xs font-semibold text-slate-200"
+              className="shrink-0 inline-flex items-center gap-1 rounded-full bg-slate-900 border border-slate-800 px-2.5 py-0.5 text-xs font-semibold text-slate-200"
             >
               <ArrowDownUp className="w-3.5 h-3.5" /> {{ best: `1 → ${rows.length}`, worst: `${rows.length} → 1`, abc: 'A → Z' }[order]}
             </button>
+          </div>
+        )}
+        {list && (
+          <div className="absolute inset-x-0 bottom-0 h-0.5 bg-slate-800 overflow-hidden" role="progressbar" aria-label="Látottság" aria-valuenow={seenCount} aria-valuemin={0} aria-valuemax={rows.length}>
+            <div className="h-full bg-gradient-to-r from-blue-500 to-violet-600 transition-all" style={{ width: `${(seenCount / rows.length) * 100}%` }} />
           </div>
         )}
       </div>
