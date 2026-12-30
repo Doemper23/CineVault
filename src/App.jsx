@@ -766,7 +766,7 @@ export default function App() {
   const loadSpecs = async (force) => {
     if (connection.mode !== 'live' || specsBusyRef.current) return;
     const uid = connection.userId;
-    const cacheKey = `specs:${uid}`;
+    const cacheKey = `specs2:${uid}`;
     let fresh = false;
     if (specsLoadedFor.current !== uid) {
       const cached = await readCached(cacheKey);
@@ -787,7 +787,7 @@ export default function App() {
         baseUrl: connection.baseUrl,
         accessToken: connection.accessToken,
         userId: uid,
-        onProgress: (n, total) => setSpecsStatus({ busy: true, text: `Fájladatok: ${n} / ${total}`, error: '' }),
+        onProgress: (n, total, label = 'Fájladatok') => setSpecsStatus({ busy: true, text: `${label}: ${n} / ${total}`, error: '' }),
       });
       const entries = list.map((x) => [x.id, x.specs]);
       setSpecsMap(new Map(entries));

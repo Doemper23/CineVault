@@ -185,6 +185,12 @@ export function codecGroup(codecKey) {
 export const formatSize = (bytes) => gb(bytes);
 export const formatBitrate = (bps) => mbps(bps);
 
+// A „nincs kép” többnyire azt jelenti, hogy a Jellyfin nem tudta elemezni a fájlt, nem azt, hogy tényleg nincs benne.
+function noVideoReason(src, streams) {
+  if (/\.iso$/i.test(src.Path || '') || /^(iso|bluray|dvd)$/i.test(src.VideoType || '')) return 'lemezkép (ISO/BDMV), a Jellyfin nem elemzi';
+  return streams.length ? 'csak hang vagy felirat van benne, kép nincs' : 'a Jellyfin nem tudta elemezni: hiányos, sérült vagy még másolódik';
+}
+
 function normalizeSource(src) {
   const streams = src.MediaStreams || [];
   const v = streams.find((s) => s.Type === 'Video');
@@ -224,6 +230,8 @@ function normalizeSource(src) {
 
   const fileName = src.Path ? String(src.Path).split(/[\\/]/).pop() : null;
   const out = {
+    id: src.Id || null,
+    minutes: src.RunTimeTicks ? Math.round(src.RunTimeTicks / 600000000) : 0,
     name: src.Name || null,
     path: src.Path || null,
     fileName,
@@ -256,7 +264,7 @@ function normalizeSource(src) {
       maxChannels: Math.max(0, ...streams.filter((x) => x.Type === 'Audio').map((x) => x.Channels || 0)),
     },
   };
-  out.replaceReasons = v ? replaceReasons(out) : ['nincs videósáv'];
+  out.replaceReasons = v ? replaceReasons(out) : [noVideoReason(src, streams)];
   return out;
 }
 
@@ -286,6 +294,30 @@ export async function fetchSeriesAudio({ baseUrl, accessToken, userId, seriesId 
   if (!res.ok) throw new Error(`A hangsávok nem tölthetők be (${res.status})`);
   const data = await res.json();
   return new Map((data.Items || []).map((e) => [e.Id, normalizeSpecs(e).best?.audio || []]));
+}
+
+// Ahol nincs videósáv, a lejátszási adatok lekérése új elemzésre bírja a Jellyfint; ha ettől meglesz a kép, azt használjuk.
+const hasVideo = (src) => (src.MediaStreams || []).some((s) => s.Type === 'Video');
+async function probeUnread(items, { baseUrl, accessToken, userId, onProgress }) {
+  // shortcut: betöltésenként legfeljebb 60 fájl, hogy sok hibás fájlnál se tartson percekig
+  const queue = items.flatMap((it) => (it.MediaSources || []).map((src, i) => ({ it, src, i }))).filter((x) => !hasVideo(x.src)).slice(0, 60);
+  const total = queue.length;
+  let done = 0;
+  await Promise.all(
+    Array.from({ length: 3 }, async () => {
+      for (let x = queue.shift(); x; x = queue.shift()) {
+        try {
+          const res = await fetch(`${baseUrl}/Items/${encodeURIComponent(x.src.Id || x.it.Id)}/PlaybackInfo?userId=${encodeURIComponent(userId)}`, { headers: headers(accessToken), signal: AbortSignal.timeout(30000) });
+          const list = res.ok ? (await res.json()).MediaSources || [] : [];
+          const found = list.find((s) => s.Id === x.src.Id) || (x.it.MediaSources.length === 1 ? list[0] : null);
+          if (found && hasVideo(found)) x.it.MediaSources[x.i] = { ...x.src, ...found };
+        } catch {
+          /* marad a jelzés: nem olvasható */
+        }
+        onProgress?.(++done, total, 'Olvashatatlan fájlok újraelemzése');
+      }
+    })
+  );
 }
 
 // A teljes könyvtár fájladatai lapozva, néhány párhuzamos kéréssel. Visszaad: [{ id, specs }].
@@ -318,6 +350,7 @@ export async function fetchLibrarySpecs({ baseUrl, accessToken, userId, onProgre
     for (const p of pages) items.push(...(p.Items || []));
     onProgress?.(items.length, total);
   }
+  await probeUnread(items, { baseUrl, accessToken, userId, onProgress });
   return items.map((it) => {
     const specs = normalizeSpecs(it);
     primeTechSpecs(userId, it.Id, specs);
