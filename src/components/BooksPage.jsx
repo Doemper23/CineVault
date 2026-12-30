@@ -119,8 +119,7 @@ function CorrectionsSheet({ items, onApply, onClose }) {
   );
 }
 
-export default function BooksPage({ showToast }) {
-  const [books, setBooks] = useState(null);
+export default function BooksPage({ books, setBooks, showToast }) {
   const [error, setError] = useState('');
   const [view, setView] = useState({ q: '', kind: '', language: '', genre: '', status: '', sort: 'author', desc: false });
   const [editing, setEditing] = useState(null);
@@ -129,7 +128,8 @@ export default function BooksPage({ showToast }) {
 
   const load = () => {
     setError('');
-    loadBooks().then(setBooks, (e) => setError(e.message));
+    // Ha a frissítés közben módosult valami, a régebbi válasz nem írja felül.
+    loadBooks().then((fresh) => setBooks((prev) => (prev === books ? fresh : prev)), (e) => setError(e.message));
   };
   useEffect(load, []);
   const [sync, setSync] = useState(null); // az adatbázis-frissítés állása: { done, total }

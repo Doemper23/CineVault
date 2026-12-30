@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowDownUp, Eye } from 'lucide-react';
-import { discardToplist, loadSeen, loadToplist, loadYears, publishToplist, saveSeen } from '../services/toplists';
+import { discardToplist, loadSeen, loadToplist, loadYears, publishToplist, readSeen, readToplist, readYears, saveSeen } from '../services/toplists';
 import { IMG, filmYear, findInLibrary, isSeen, libraryIndex, seenKey } from '../services/toplistLogic';
 import Ticket from './Ticket';
 import ToplistFilmModal from './ToplistFilmModal';
@@ -15,9 +15,9 @@ const FILTERS = [
 ];
 
 export default function ToplistsPage({ movies, user, onTogglePlayed, onSelectMovie, showToast }) {
-  const [years, setYears] = useState([]);
-  const [year, setYear] = useState(null);
-  const [list, setList] = useState(null);
+  const [years, setYears] = useState(readYears);
+  const [year, setYear] = useState(() => readYears()[0] ?? null);
+  const [list, setList] = useState(() => readToplist(year));
   const [error, setError] = useState('');
   const [seenFilms, setSeenFilms] = useState(null); // null: még nincs betöltve, ilyenkor nem menthető
   const [filter, setFilter] = useState('all');
@@ -36,7 +36,7 @@ export default function ToplistsPage({ movies, user, onTogglePlayed, onSelectMov
   useEffect(() => {
     if (!year) return undefined;
     let alive = true;
-    setList(null);
+    setList(readToplist(year));
     setError('');
     loadToplist(year)
       .then((l) => alive && setList(l))
@@ -49,7 +49,7 @@ export default function ToplistsPage({ movies, user, onTogglePlayed, onSelectMov
     setSeenFilms(null);
     if (!user) return undefined;
     let alive = true;
-    loadSeen()
+    loadSeen(user.id)
       .then((s) => alive && setSeenFilms(s))
       .catch((e) => alive && showToast(e.message));
     return () => {
@@ -60,9 +60,9 @@ export default function ToplistsPage({ movies, user, onTogglePlayed, onSelectMov
 
   const index = useMemo(() => libraryIndex(movies), [movies]);
   const rows = useMemo(() => {
-    const seenSet = new Set(seenFilms || []);
+    const seenSet = new Set(seenFilms || readSeen(user?.id) || []);
     return (list?.films || []).map((film) => ({ film, lib: findInLibrary(index, film, year), seen: isSeen(film, year, index, seenSet) }));
-  }, [list, index, seenFilms, year]);
+  }, [list, index, seenFilms, year, user?.id]);
   const seenCount = rows.filter((r) => r.seen).length;
   const libCount = rows.filter((r) => r.lib).length;
   const shown = rows.filter(FILTERS.find((f) => f[0] === filter)[2]);

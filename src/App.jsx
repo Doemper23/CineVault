@@ -51,7 +51,7 @@ import {
   fetchSeriesCount,
   fetchSeriesList,
 } from './services/jellyfinApi';
-import { readSeriesCount, writeSeriesCount, writeSeriesList } from './services/seriesCache';
+import { readSeriesCount, writeSeriesCount, readSeriesList, writeSeriesList } from './services/seriesCache';
 import { generateSmartListFromPrompt } from './services/smartListEngine';
 import MoviePosterCard from './components/MoviePosterCard';
 import MovieListRow from './components/MovieListRow';
@@ -76,6 +76,9 @@ import DeleteMovieModal from './components/DeleteMovieModal';
 import SeriesPage from './components/SeriesPage';
 import BooksPage from './components/BooksPage';
 import { readLibrary, writeLibrary, readCached, writeCached } from './services/libraryCache';
+import { loadBooks } from './services/booksData';
+import { preloadToplists } from './services/toplists';
+import { hideSplash } from './services/splash';
 import SpecsPage from './components/SpecsPage';
 import ToplistsPage from './components/ToplistsPage';
 import ToplistBuilder from './components/ToplistBuilder';
@@ -176,6 +179,7 @@ export default function App() {
       return 'movies';
     }
   });
+  const [seriesReady, setSeriesReady] = useState(false);
   const [seriesRefreshNonce, setSeriesRefreshNonce] = useState(0);
   const chooseMediaMode = (m) => {
     setMediaMode(m);
@@ -191,15 +195,17 @@ export default function App() {
     if (connection.mode !== 'live' || !connection.accessToken || !connection.userId) return undefined;
     let alive = true;
     const args = { baseUrl: connection.baseUrl, accessToken: connection.accessToken, userId: connection.userId };
+    if (readSeriesList(args.userId)) setSeriesReady(true);
     fetchSeriesCount(args)
       .then((n) => {
         if (!alive) return;
         setSeriesCount(n);
         writeSeriesCount(n);
         // A sorozatlistát előre betöltjük, így a Sorozatok nézetre váltáskor már kész.
-        if (n > 0) fetchSeriesList(args).then((l) => writeSeriesList(args.userId, l)).catch(() => {});
+        return n > 0 ? fetchSeriesList(args).then((l) => writeSeriesList(args.userId, l)) : null;
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => alive && setSeriesReady(true));
     return () => {
       alive = false;
     };
@@ -233,6 +239,7 @@ export default function App() {
   const [dataError, setDataError] = useState('');
 
   // A fiókban tárolt Jellyfin-kapcsolattal csatlakozik (a betöltést a fiókadatok effectje indítja).
+  const [librarySettled, setLibrarySettled] = useState(false);
   const jfRunRef = useRef(0);
   const connectStored = async (saved) => {
     const run = ++jfRunRef.current;
@@ -271,6 +278,8 @@ export default function App() {
         if (!cached?.movies?.length) setConnection((prev) => ({ ...prev, mode: 'disconnected' }));
         showToast('A Jellyfin szerver most nem érhető el. Frissítsd később az oldalt.');
       }
+    } finally {
+      setLibrarySettled(true);
     }
   };
   const [jfNeeded, setJfNeeded] = useState(false);
@@ -284,6 +293,20 @@ export default function App() {
     ...(connection.mode === 'live' && seriesCount > 0 ? [['series', 'Sorozatok', Tv, seriesMode]] : []),
     ...(sbUser ? [['books', 'Könyvek', BookOpen, booksMode]] : []),
   ];
+  // Könyvek és toplisták: belépéskor előre betöltjük, hogy a váltás azonnali legyen.
+  const [books, setBooks] = useState(null);
+  const [extrasReady, setExtrasReady] = useState(false);
+  useEffect(() => {
+    setBooks(null);
+    setExtrasReady(false);
+    if (!sbUser) return undefined;
+    let alive = true;
+    Promise.allSettled([loadBooks().then((l) => alive && setBooks((prev) => prev ?? l)), preloadToplists(sbUser.id)]).then(() => alive && setExtrasReady(true));
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sbUser?.id]);
   const [tagMap, setTagMap] = useState(new Map());
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
@@ -1405,6 +1428,19 @@ export default function App() {
   );
 
   const currentSortOption = JELLYFIN_SORT_OPTIONS.find((o) => o.id === sortBy);
+  // A nyitóképernyő addig marad, amíg minden nézet adata megvan (a hibás kérés is lezártnak számít).
+  const appReady =
+    authChecked &&
+    (!sbUser ||
+      dataState === 'error' ||
+      (dataState === 'ready' &&
+        extrasReady &&
+        [crewReadyFor, imdbReadyFor, lbReadyFor].every((id) => id === sbUser.id) &&
+        (jfNeeded || ((librarySettled || rawMovies.length > 0) && (seriesReady || connection.mode !== 'live')))));
+  useEffect(() => {
+    if (appReady) hideSplash();
+  }, [appReady]);
+
   const currentSortLabel = currentSortOption?.short || currentSortOption?.label || 'Név';
 
   return (
@@ -1577,7 +1613,7 @@ export default function App() {
       )}
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 pt-[calc(5rem+env(safe-area-inset-top))] pb-[calc(6rem+env(safe-area-inset-bottom))]">
-        {booksMode && <BooksPage key={sbUser.id} showToast={showToast} />}
+        {booksMode && <BooksPage key={sbUser.id} books={books} setBooks={setBooks} showToast={showToast} />}
         {seriesMode && <SeriesPage conn={connection} showToast={showToast} onOpenSubtitles={setSubtitleMovie} refreshNonce={seriesRefreshNonce} />}
         {movieMode && activeTab === 'library' && (
           <div className="space-y-4">

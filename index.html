@@ -15,8 +15,35 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      #splash { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; background: #020617; animation: splash-out 0.3s 8s forwards; }
+      #splash.done { animation: splash-out 0.25s forwards; }
+      #splash svg { width: 104px; height: 104px; border-radius: 24px; box-shadow: 0 12px 48px #7c3aed66; animation: splash-pulse 1.6s ease-in-out infinite; }
+      #splash b { font: 800 26px Inter, system-ui, sans-serif; letter-spacing: -0.02em; color: #a78bfa; }
+      #splash i { width: 120px; height: 3px; border-radius: 3px; overflow: hidden; background: #1e293b; }
+      #splash i::after { content: ''; display: block; width: 40%; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #3b82f6, #7c3aed); animation: splash-bar 1.1s ease-in-out infinite; }
+      @keyframes splash-out { to { opacity: 0; visibility: hidden; } }
+      @keyframes splash-pulse { 50% { transform: scale(1.06) rotate(-3deg); } }
+      @keyframes splash-bar { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+      @media (prefers-reduced-motion: reduce) { #splash svg { animation: none; } }
+    </style>
   </head>
   <body class="bg-slate-950 text-slate-100 antialiased selection:bg-violet-500/30 selection:text-violet-100">
+    <div id="splash" role="status" aria-label="A Dömetéka betöltése">
+      <svg viewBox="0 0 1024 1024" aria-hidden="true">
+        <defs>
+          <linearGradient id="splash-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a855f7" /><stop offset="1" stop-color="#4c1d95" /></linearGradient>
+          <mask id="splash-holes"><rect x="-600" y="-600" width="1200" height="1200" fill="#fff" /><line x1="170" y1="-200" x2="170" y2="200" stroke="#000" stroke-width="10" stroke-dasharray="22 20" /></mask>
+        </defs>
+        <rect width="1024" height="1024" fill="url(#splash-bg)" />
+        <g transform="translate(512 512)">
+          <path mask="url(#splash-holes)" d="M-330 -230 h660 v160 a70 70 0 0 0 0 140 v160 h-660 v-160 a70 70 0 0 0 0 -140 z" fill="#fff" />
+          <path transform="translate(-80 0) scale(0.95)" d="M-125 -165 h115 a165 165 0 0 1 0 330 h-115 z M-48 -92 h38 a92 92 0 0 1 0 184 h-38 z" fill-rule="evenodd" fill="#6d28d9" />
+        </g>
+      </svg>
+      <b>Dömetéka</b>
+      <i></i>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
