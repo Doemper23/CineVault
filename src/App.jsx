@@ -122,8 +122,11 @@ function readViewPrefs() {
 // Fokozatos kirajzolás: egyszerre csak ennyi kártya kerül a DOM-ba, görgetéskor jön a többi.
 const RENDER_CHUNK = 60;
 
+// Közvetlen link a 3D videotékába: 3dteka.domapp.link, vagy bármelyik címen ?3dteka
+const OPEN_STORE = window.location.hostname.startsWith('3dteka.') || new URLSearchParams(window.location.search).has('3dteka');
+
 export default function App() {
-  const [activeTab, setActiveTab] = useState('library');
+  const [activeTab, setActiveTab] = useState(OPEN_STORE ? 'teka' : 'library');
 
   const [rawMovies, setMovies] = useState([]);
   // Operatőrök a TMDb-ből (tmdbId -> nevek); a Jellyfin-adatokra ráépítve adja a „movies” listát.
@@ -2011,7 +2014,7 @@ export default function App() {
           <ToplistsPage movies={movies} user={sbUser} onTogglePlayed={togglePlayedStable} onSelectMovie={setDetailMovie} showToast={showToast} />
         )}
 
-        {movieMode && activeTab === 'teka' && <TekaPage movies={movies} user={sbUser} showToast={showToast} />}
+        {movieMode && activeTab === 'teka' && <TekaPage movies={movies} user={sbUser} showToast={showToast} autoEnter={OPEN_STORE} />}
 
         {movieMode && activeTab === 'watchlist' && (
           <div className="space-y-4">

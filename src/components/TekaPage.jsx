@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Videotape } from 'lucide-react';
 import { loadSeen, readSeen } from '../services/toplists';
 import { loadTeka, readTeka } from '../services/teka';
@@ -13,7 +13,7 @@ const SORTS = [
   ['year', 'Év', 'legrégebbi elöl', 'legújabb elöl'],
 ];
 
-export default function TekaPage({ movies, user, showToast }) {
+export default function TekaPage({ movies, user, showToast, autoEnter }) {
   const [seen, setSeen] = useState(() => readSeen(user?.id));
   const [films, setFilms] = useState(readTeka);
   const [busy, setBusy] = useState(true);
@@ -46,6 +46,13 @@ export default function TekaPage({ movies, user, showToast }) {
   }, [keys]);
 
   const list = useMemo(() => sortTeka(keys.filter((k) => films[k]).map((k) => films[k]), sort.by, sort.desc), [keys, films, sort]);
+  // Közvetlen linknél magától belép, amint minden adatlap megvan (a bolt a belépéskori listával dolgozik).
+  const entered = useRef(!autoEnter);
+  useEffect(() => {
+    if (entered.current || busy || !list.length) return;
+    entered.current = true;
+    setInStore(true);
+  }, [busy, list.length]);
   const close = useCallback(() => setOpen(null), []);
   const leave = useCallback(() => setInStore(false), []);
 

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { LogOut, RotateCw, Undo2 } from 'lucide-react';
 import { titleOf } from '../services/tekaLogic';
-import { createStore } from './store3d';
+import { SIDE, createStore } from './store3d';
 
 const touch = () => window.matchMedia?.('(pointer: coarse)').matches;
 const btn = 'inline-flex items-center justify-center gap-2 rounded-full bg-black/60 border border-white/20 text-white text-sm font-semibold backdrop-blur-md active:scale-95 transition-transform';
@@ -38,7 +38,7 @@ function Joystick({ stick }) {
       onPointerMove={(e) => e.pointerId === id.current && track(e)}
       onPointerUp={end}
       onPointerCancel={end}
-      className="absolute left-5 bottom-[calc(1.5rem+env(safe-area-inset-bottom))] w-28 h-28 rounded-full bg-white/10 border border-white/25 backdrop-blur-sm touch-none"
+      className="absolute left-[max(1.25rem,env(safe-area-inset-left))] bottom-[calc(1.5rem+env(safe-area-inset-bottom))] w-28 h-28 rounded-full bg-white/10 border border-white/25 backdrop-blur-sm touch-none"
     >
       <span className="absolute left-1/2 top-1/2 w-12 h-12 -ml-6 -mt-6 rounded-full bg-white/40 border border-white/60" style={{ transform: `translate(${knob.x * 34}px, ${knob.y * 34}px)` }} />
     </div>
@@ -49,6 +49,8 @@ export default function TekaStore({ films, onClose }) {
   const host = useRef(null);
   const [store, setStore] = useState(null);
   const [film, setFilm] = useState(null);
+  const [back, setBack] = useState(false);
+  const [side, setSide] = useState(() => window.matchMedia(SIDE).matches);
   const [error, setError] = useState('');
   const [covers, setCovers] = useState(null);
   const [hint, setHint] = useState(true);
@@ -59,8 +61,9 @@ export default function TekaStore({ films, onClose }) {
     let made = null;
     const total = opened.current.length;
     createStore(host.current, opened.current, {
-      onHold: (f) => {
+      onHold: (f, isBack) => {
         setFilm(f);
+        setBack(isBack);
         setHint(false);
       },
       onProgress: (done) => (done % 25 === 0 || done === total) && setCovers(done === total ? null : `${Math.round((done / total) * 100)}%`),
@@ -92,6 +95,12 @@ export default function TekaStore({ films, onClose }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [film, store, onClose]);
   useEffect(() => {
+    const mq = window.matchMedia(SIDE);
+    const on = () => setSide(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  useEffect(() => {
     if (!store) return undefined;
     const t = setTimeout(() => setHint(false), 9000);
     return () => clearTimeout(t);
@@ -108,10 +117,12 @@ export default function TekaStore({ films, onClose }) {
       )}
       {error && <p className="absolute inset-x-6 top-1/2 -translate-y-1/2 text-center text-white">{error}</p>}
 
-      <button type="button" onClick={onClose} className={`${btn} absolute left-4 top-[calc(0.75rem+var(--safe-top))] h-11 px-4`}>
-        <LogOut className="w-4 h-4 -scale-x-100" /> Kilépés
-      </button>
-      {covers && !film && <p className="absolute right-4 top-[calc(1.4rem+var(--safe-top))] text-xs text-white/70">Borítók: {covers}</p>}
+      {!film && (
+        <button type="button" onClick={onClose} className={`${btn} absolute left-[max(1rem,env(safe-area-inset-left))] top-[calc(0.75rem+var(--safe-top))] h-11 px-4`}>
+          <LogOut className="w-4 h-4 -scale-x-100" /> Kilépés
+        </button>
+      )}
+      {covers && !film && <p className="absolute right-[max(1rem,env(safe-area-inset-right))] top-[calc(1.4rem+var(--safe-top))] text-xs text-white/70">Borítók: {covers}</p>}
       {store && hint && !film && (
         <p className="pointer-events-none absolute inset-x-6 top-[calc(4.75rem+var(--safe-top))] mx-auto max-w-sm rounded-2xl bg-black/60 px-4 py-2.5 text-center text-sm text-white">
           {touch() ? 'Húzással nézel körül, a körrel vagy a padlóra bökve jársz. Bökj egy kazettára!' : 'Nézelődés: egérhúzás. Járás: WASD, nyilak vagy kattintás a padlóra. Kattints egy kazettára!'}
@@ -120,11 +131,24 @@ export default function TekaStore({ films, onClose }) {
       )}
       {store && !film && touch() && <Joystick stick={store.stick} />}
       {film && (
-        <>
-          <div className="sr-only" aria-live="polite">
-            {titleOf(film)}, {film.year}. {film.overview} Rendezte: {film.directors?.join(', ')}.
+        <div
+          className={
+            side
+              ? 'absolute left-[50%] right-[max(1rem,env(safe-area-inset-right))] inset-y-0 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] flex flex-col justify-center gap-3'
+              : 'absolute inset-x-0 bottom-[calc(1.25rem+env(safe-area-inset-bottom))]'
+          }
+        >
+          {/* Fektetett telefonon a kazetta hátulja túl apró, ezért ott mellette is olvasható; máskor csak a képernyőolvasónak. */}
+          <div className={side && back ? 'min-h-0 overflow-y-auto text-sm text-slate-100 space-y-2' : 'sr-only'} aria-live="polite">
+            <h3 className="text-lg font-bold">
+              {titleOf(film)} <span className="font-normal text-slate-400">({film.year})</span>
+            </h3>
+            <p className="leading-relaxed">{film.overview}</p>
+            {[[film.tv ? 'Alkotó' : 'Rendezte', film.directors], ['Írta', film.writers], ['Szereplők', film.cast?.map((c) => c.name)]].map(
+              ([label, names]) => names?.length > 0 && <p key={label}><span className="text-amber-400">{label}:</span> {names.join(', ')}</p>
+            )}
           </div>
-          <div className="absolute inset-x-0 bottom-[calc(1.25rem+env(safe-area-inset-bottom))] flex justify-center gap-3">
+          <div className="flex shrink-0 justify-center gap-3">
             <button type="button" onClick={() => store.putBack()} className={`${btn} h-12 px-5`}>
               <Undo2 className="w-4 h-4" /> Visszateszem
             </button>
@@ -132,7 +156,7 @@ export default function TekaStore({ films, onClose }) {
               <RotateCw className="w-4 h-4" /> Megfordítom
             </button>
           </div>
-        </>
+        </div>
       )}
     </div>
   );

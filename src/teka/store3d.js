@@ -9,6 +9,8 @@ import { backCanvas, drawFront, frontCanvas, loadImage, signCanvas, spineCanvas 
 
 const BASE = `${import.meta.env?.BASE_URL || '/'}teka/`;
 const EYE = 1.6;
+// fektetett telefon: a kazetta balra kerül, mellette fér el a szöveg és a gombok (TekaStore)
+export const SIDE = '(orientation: landscape) and (max-height: 520px)';
 const WALK = 1.9;
 const RADIUS = 0.24;
 const color = Object.fromEntries(THEMES.map(([id, , c]) => [id, c]));
@@ -484,6 +486,7 @@ export async function createStore(host, films, { onHold, onProgress, onLost }) {
     mesh.material.needsUpdate = true;
   };
   const zero = new THREE.Matrix4().makeScale(0, 0, 0);
+  const isBack = () => Math.round(held.targetYaw / Math.PI) % 2 !== 0;
   const take = (i) => {
     const it = items[i];
     held = { i, t: 0, yaw: 0, pitch: 0, targetYaw: 0, targetPitch: 0, leaving: false };
@@ -503,18 +506,19 @@ export async function createStore(host, films, { onHold, onProgress, onLost }) {
     tapes.instanceMatrix.needsUpdate = true;
     hand.visible = true;
     walkTo = null;
-    onHold?.(film);
+    onHold(film, false);
   };
   const putBack = () => {
     if (held && !held.leaving) {
       held.leaving = true;
-      onHold?.(null);
+      onHold(null, false);
     }
   };
   const flip = () => {
     if (!held || held.leaving) return;
     held.targetYaw = (Math.round(held.targetYaw / Math.PI) + 1) * Math.PI;
     held.targetPitch = 0;
+    onHold(items[held.i].film, isBack());
   };
 
   // --- mozgás ---
@@ -586,7 +590,11 @@ export async function createStore(host, films, { onHold, onProgress, onLost }) {
     drag = null;
     if (wasTap && e.type === 'pointerup') tap(e);
     // elengedéskor a kazetta a közelebbi oldalára áll
-    else if (held) (held.targetYaw = Math.round(held.targetYaw / Math.PI) * Math.PI), (held.targetPitch = 0);
+    else if (held && !held.leaving) {
+      held.targetYaw = Math.round(held.targetYaw / Math.PI) * Math.PI;
+      held.targetPitch = 0;
+      onHold(items[held.i].film, isBack());
+    }
   };
   const MOVE = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
   const onKey = (e) => {
@@ -612,7 +620,9 @@ export async function createStore(host, films, { onHold, onProgress, onLost }) {
   };
   el.addEventListener('webglcontextlost', lost);
 
+  let lying = false;
   const resize = () => {
+    lying = window.matchMedia(SIDE).matches;
     const w = host.clientWidth || 1;
     const h = host.clientHeight || 1;
     renderer.setSize(w, h, false);
@@ -693,11 +703,12 @@ export async function createStore(host, films, { onHold, onProgress, onLost }) {
       held.yaw += (held.targetYaw - held.yaw) * a;
       held.pitch += (held.targetPitch - held.pitch) * a;
       const tan = Math.tan((camera.fov * Math.PI) / 360);
-      const d = Math.max(TH / 2 / (tan * 0.7), TW / 2 / (tan * camera.aspect * 0.88)) + TD / 2;
+      const d = Math.max(TH / 2 / (tan * (lying ? 0.88 : 0.7)), TW / 2 / (tan * camera.aspect * 0.88)) + TD / 2;
+      const x = lying ? -0.4 * d * tan * camera.aspect : 0;
       const k = ease(held.t);
       const sway = calm ? 0 : Math.sin(clock * 1.1) * 0.02;
-      holdPos.set(0, d * tan * 0.07, -d).applyMatrix4(camera.matrixWorld);
-      holdQ.copy(camera.quaternion).multiply(new THREE.Quaternion().setFromEuler(e1.set(held.pitch + sway * 0.5, held.yaw + sway, 0, 'XYZ')));
+      holdPos.set(x, lying ? 0 : d * tan * 0.07, -d).applyMatrix4(camera.matrixWorld);
+      holdQ.copy(camera.quaternion).multiply(new THREE.Quaternion().setFromEuler(e1.set(held.pitch + sway * 0.5, held.yaw + sway - Math.atan(x / d), 0, 'XYZ')));
       hand.position.lerpVectors(it.pos, holdPos, k).addScaledVector(it.nrm, Math.sin(k * Math.PI) * 0.12);
       hand.quaternion.slerpQuaternions(it.q, holdQ, k);
       key.position.set(-0.35, 0.5, 0.25).applyMatrix4(camera.matrixWorld);
