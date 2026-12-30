@@ -1,5 +1,5 @@
 import { FitIcon } from './FitBadge';
-import { setupFit } from '../services/setupFit';
+import { adviseDuplicates, setupFit } from '../services/setupFit';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, X, RefreshCw, Copy, AlertTriangle, HardDrive, Trash2 } from 'lucide-react';
 import { codecGroup, formatBitrate, formatSize, REPLACE_RULES } from '../services/techSpecs';
@@ -63,6 +63,12 @@ const sourceTags = (src) => {
     src.container && { text: src.container },
     src.size && { text: src.size },
   ].filter(Boolean);
+};
+
+const VERDICT = {
+  keep: { label: 'Ezt tartsd meg', className: 'text-emerald-300', box: 'border-emerald-500/40' },
+  delete: { label: 'Törölhető', className: 'text-red-300', box: 'border-red-500/30' },
+  check: { label: 'Törlés előtt nézd meg', className: 'text-amber-300', box: 'border-amber-500/30' },
 };
 
 function DeleteButton({ movie, onDelete, className = '' }) {
@@ -147,7 +153,14 @@ function findDuplicates(movies, specsMap) {
       (specsMap.get(m.id)?.sources || [{ missing: true }]).map((src) => ({ movie: m, src }))
     );
     if (items.length > 1 || files.length > 1) {
-      out.push({ title: items[0].name, year: items[0].year, separateItems: items.length > 1, files });
+      const advice = adviseDuplicates(files.map((f) => f.src), items.length > 1);
+      const order = { keep: 0, delete: 1, check: 2 };
+      out.push({
+        title: items[0].name,
+        year: items[0].year,
+        separateItems: items.length > 1,
+        files: files.map((f, i) => ({ ...f, advice: advice[i] })).sort((a, b) => order[a.advice.verdict] - order[b.advice.verdict]),
+      });
     }
   }
   return out.sort((a, b) => a.title.localeCompare(b.title, 'hu'));
@@ -163,7 +176,8 @@ export default function SpecsPage({ movies, specsMap, specsStatus, onLoadSpecs, 
   const [fit, setFit] = useState('Mind');
   const [sort, setSort] = useState('name');
   const [showRules, setShowRules] = useState(false);
-  const [dupes, setDupes] = useState(null);
+  const [showDupes, setShowDupes] = useState(false);
+  const dupes = useMemo(() => (showDupes ? findDuplicates(movies, specsMap) : null), [showDupes, movies, specsMap]);
   const [selecting, setSelecting] = useState(false);
   const [selectedIds, setSelectedIds] = useState(new Set());
   const toggleSelected = (id) =>
@@ -388,7 +402,10 @@ export default function SpecsPage({ movies, specsMap, specsStatus, onLoadSpecs, 
             )}
             <button
               type="button"
-              onClick={() => setDupes(dupes ? null : findDuplicates(movies, specsMap))}
+              onClick={() => {
+                if (!showDupes) onLoadSpecs(true); // törlési javaslat csak friss adatból
+                setShowDupes(!showDupes);
+              }}
               className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 px-3 py-1.5 font-semibold text-indigo-300"
             >
               <Copy className="w-3.5 h-3.5" />
@@ -401,6 +418,11 @@ export default function SpecsPage({ movies, specsMap, specsStatus, onLoadSpecs, 
               <p className="text-sm font-semibold text-white">
                 {dupes.length ? `${dupes.length} film több fájllal` : 'Nincs duplikáció: minden filmből egy fájl van fent.'}
               </p>
+              {dupes.length > 0 && (
+                <p className="text-[11px] text-slate-400">
+                  {specsStatus.busy ? specsStatus.text || 'Friss fájladatok betöltése…' : 'A javaslat a te rendszeredhez igazodik: Samsung Q7F, Apple TV 4K, Sony HT-S40R. Törölni mindig te törölsz.'}
+                </p>
+              )}
               {dupes.map((g) => (
                 <div key={`${g.title}-${g.year}-${g.files.length}`} className="space-y-1">
                   <p className="text-sm text-slate-100">
@@ -409,13 +431,19 @@ export default function SpecsPage({ movies, specsMap, specsStatus, onLoadSpecs, 
                       {g.separateItems ? 'külön tételek a Jellyfinben' : 'egy tétel, több verzió'}
                     </span>
                   </p>
-                  {g.files.map(({ movie, src }, i) => (
+                  {g.files.map(({ movie, src, advice }, i) => (
                     <div
                       key={i}
                       onClick={() => onSelectMovie(movie)}
-                      className="ml-2 flex items-start gap-2 rounded-lg border border-slate-800 bg-slate-950/60 px-2.5 py-1.5 cursor-pointer hover:border-slate-700"
+                      className={`ml-2 flex items-start gap-2 rounded-lg border ${VERDICT[advice.verdict].box} bg-slate-950/60 px-2.5 py-1.5 cursor-pointer hover:border-slate-600`}
                     >
                       <div className="min-w-0 flex-1">
+                      <p className="mb-1 text-[11px] text-slate-300">
+                        <b className={VERDICT[advice.verdict].className}>{VERDICT[advice.verdict].label}</b> · {advice.why}
+                        {advice.warnings.map((w) => (
+                          <span key={w} className="block text-amber-200/90">{w}</span>
+                        ))}
+                      </p>
                       {src.missing ? (
                         <span className="text-[11px] text-slate-500">Fájladat még nincs betöltve.</span>
                       ) : (
@@ -435,7 +463,7 @@ export default function SpecsPage({ movies, specsMap, specsStatus, onLoadSpecs, 
                         </>
                       )}
                       </div>
-                      {onDeleteMovie && g.separateItems && <DeleteButton movie={movie} onDelete={onDeleteMovie} />}
+                      {onDeleteMovie && g.separateItems && advice.verdict !== 'keep' && <DeleteButton movie={movie} onDelete={onDeleteMovie} />}
                     </div>
                   ))}
                   {onDeleteMovie && !g.separateItems && (
