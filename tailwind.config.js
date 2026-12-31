@@ -1,6 +1,8 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
+  // Érintőképernyőn a hover-szín koppintás után beragadna, ezért csak egeres eszközön él.
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     extend: {
       // Dömetéka: kék–lila márkaszín (a korábbi arany „amber” helyett)
